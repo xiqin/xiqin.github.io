@@ -227,6 +227,9 @@
       top: 16%;
       left: 50%;
       transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       text-align: center;
       pointer-events: none;
       z-index: 10;
@@ -252,12 +255,13 @@
       align-items: baseline;
       justify-content: center;
       gap: clamp(10px, 2vw, 24px);
-      padding: 10px 26px;
+      padding: 11px 30px;
       border-radius: 999px;
-      background: rgba(6, 8, 14, 0.36);
-      border: 1px solid rgba(232, 196, 122, 0.22);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: linear-gradient(180deg, rgba(16, 15, 22, 0.72) 0%, rgba(7, 9, 16, 0.82) 100%);
+      border: 1px solid rgba(242, 204, 128, 0.42);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.52), 0 0 28px rgba(232, 196, 122, 0.14), inset 0 1px 0 rgba(255, 240, 200, 0.25);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
     }
 
     .cd-unit {
@@ -271,24 +275,29 @@
       font-size: clamp(24px, 3.6vw, 48px);
       font-weight: 600;
       font-variant-numeric: tabular-nums;
-      color: var(--gold-bright);
+      color: #fff3d2;
       letter-spacing: 0.04em;
-      text-shadow: 0 0 24px rgba(232, 196, 122, 0.38);
+      text-shadow: 0 0 24px rgba(245, 200, 108, 0.58), 0 2px 10px rgba(0, 0, 0, 0.75);
       line-height: 1;
     }
 
     .cd-label {
       font-size: clamp(11px, 1vw, 13px);
-      color: var(--text-secondary);
+      color: rgba(238, 212, 160, 0.82);
       letter-spacing: 0.08em;
     }
 
     .plaque-poem {
+      display: inline-block;
       margin-top: 10px;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(6, 8, 15, 0.42);
+      backdrop-filter: blur(6px);
       font-family: var(--font-serif);
       font-size: clamp(13px, 1.3vw, 16px);
       letter-spacing: 0.22em;
-      color: rgba(247, 243, 234, 0.78);
+      color: rgba(252, 244, 226, 0.92);
       text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
     }
 
@@ -1173,21 +1182,29 @@
         isPanoramic: false,
         waterY: 540,
         time: 0,
-        autoFwTimer: 1.6,
+        autoFwTimer: 0.9,
+        meteorTimer: 3.5,
         skyFlash: 0,
         skyFlashColor: '#f5cf82',
-        hearthEnergy: 0.45,
+        skyFlashes: [],
+        hearthEnergy: 0.58,
         windX: 0,
         windY: 0,
         hasInteracted: false,
         selectedWish: '2027万事胜意',
 
         stars: [],
+        nebulaPuffs: [],
+        clouds: [],
+        meteors: [],
         mountains: [],
         snowflakes: [],
         rockets: [],
         sparks: [],
+        bursts: [],
         lanterns: [],
+        farLanterns: [],
+        fireflies: [],
         embers: [],
         trails: [],
         ripples: [],
@@ -1202,76 +1219,143 @@
       function rebuildBackdrop() {
         const w = state.w;
         const h = state.h;
-        state.waterY = Math.floor(h * (state.isPanoramic ? 0.74 : 0.76));
+        state.waterY = Math.floor(h * (state.isPanoramic ? 0.72 : 0.74));
 
-        // Stars
-        const starCount = config.quality === 'high' ? (state.isPanoramic ? 190 : 120) : 65;
+        // Layered Starfield (micro-stars + diamond hero stars + Milky Way diagonal cluster)
+        const starCount = config.quality === 'high' ? (state.isPanoramic ? 300 : 190) : 95;
         state.stars = [];
         for (let i = 0; i < starCount; i++) {
+          const inBand = i < starCount * 0.42;
+          const t = Math.random();
+          const x = inBand ? t * w : Math.random() * w;
+          const bandY = state.waterY * (0.72 - t * 0.52) + (Math.random() - 0.5) * state.waterY * 0.32;
+          const y = inBand ? Math.max(8, Math.min(state.waterY * 0.9, bandY)) : Math.random() * (state.waterY * 0.88);
           state.stars.push({
-            x: Math.random() * w,
-            y: Math.random() * (state.waterY * 0.85),
-            r: 0.5 + Math.random() * 1.45,
+            x,
+            y,
+            r: (inBand ? 0.55 : 0.65) + Math.random() * (inBand ? 1.35 : 1.75),
             phase: Math.random() * Math.PI * 2,
-            speed: 0.8 + Math.random() * 2.2,
-            gold: Math.random() < 0.35
+            speed: 0.9 + Math.random() * 2.6,
+            gold: Math.random() < 0.42,
+            flare: Math.random() < 0.12
           });
         }
 
-        // Layered Eastern Mountain Silhouettes (3 depth layers, adapts to ultra-wide width)
+        // Diagonal Milky Way / Golden-Indigo Nebula Haze Puffs
+        state.nebulaPuffs = [];
+        const puffCount = state.isPanoramic ? 14 : 9;
+        for (let i = 0; i < puffCount; i++) {
+          const t = i / Math.max(1, puffCount - 1);
+          state.nebulaPuffs.push({
+            x: w * (0.04 + t * 0.92),
+            y: state.waterY * (0.72 - t * 0.50 + Math.sin(t * 5) * 0.06),
+            rx: w * (0.12 + Math.random() * 0.09),
+            ry: h * (0.13 + Math.random() * 0.10),
+            warm: i % 3 === 1
+          });
+        }
+
+        // Translucent Drifting Ink-Wash Sky Clouds
+        state.clouds = [];
+        for (let i = 0; i < 8; i++) {
+          state.clouds.push({
+            x: Math.random() * w,
+            y: h * (0.11 + (i % 4) * 0.085),
+            rx: w * (0.10 + Math.random() * 0.11),
+            ry: h * (0.028 + Math.random() * 0.024),
+            vx: 4 + Math.random() * 9,
+            alpha: 0.05 + Math.random() * 0.06
+          });
+        }
+
+        // 4-Layer Eastern Ink-Wash Mountain Silhouettes (Far Haze -> Mid Peaks -> Deep Peaks -> Shore)
         state.mountains = [];
         const layers = [
-          { baseY: state.waterY - h * 0.08, amp: h * 0.19, freq: state.isPanoramic ? 0.0022 : 0.0036, seed: 1.2 },
-          { baseY: state.waterY - h * 0.04, amp: h * 0.13, freq: state.isPanoramic ? 0.0034 : 0.0052, seed: 3.7 },
-          { baseY: state.waterY + 2,        amp: h * 0.08, freq: state.isPanoramic ? 0.0046 : 0.0072, seed: 6.1 }
+          { baseY: state.waterY - h * 0.11, amp: h * 0.25, freq: state.isPanoramic ? 0.0018 : 0.0031, seed: 0.9 },
+          { baseY: state.waterY - h * 0.06, amp: h * 0.19, freq: state.isPanoramic ? 0.0027 : 0.0044, seed: 2.8 },
+          { baseY: state.waterY - h * 0.02, amp: h * 0.13, freq: state.isPanoramic ? 0.0039 : 0.0061, seed: 5.1 },
+          { baseY: state.waterY + 3,        amp: h * 0.07, freq: state.isPanoramic ? 0.0054 : 0.0085, seed: 7.4 }
         ];
-        const step = Math.max(12, Math.floor(w / (state.isPanoramic ? 140 : 90)));
+        const step = Math.max(10, Math.floor(w / (state.isPanoramic ? 160 : 100)));
         layers.forEach((L) => {
           const pts = [];
           for (let x = -step; x <= w + step; x += step) {
             const n1 = Math.sin(x * L.freq + L.seed);
-            const n2 = Math.sin(x * L.freq * 2.3 + L.seed * 1.7) * 0.45;
-            const n3 = Math.cos(x * L.freq * 4.1 + L.seed * 0.5) * 0.18;
-            // Subtle valley dip in center so countdown & hero view breathe cleanly
+            const n2 = Math.sin(x * L.freq * 2.25 + L.seed * 1.6) * 0.48;
+            const n3 = Math.cos(x * L.freq * 4.3 + L.seed * 0.7) * 0.22;
+            const n4 = Math.sin(x * L.freq * 7.8 + L.seed * 2.1) * 0.09;
+            // Dramatic flanking peaks with an open central lake vista so countdown & fireworks breathe
             const centerNorm = (x / w - 0.5) * 2;
-            const envelope = 0.55 + 0.55 * Math.min(1, centerNorm * centerNorm * 1.15);
-            const ridge = Math.max(0, (n1 + n2 + n3 + 1.15) * 0.5) * L.amp * envelope;
+            const envelope = 0.48 + 0.68 * Math.min(1, centerNorm * centerNorm * 1.25);
+            const ridge = Math.max(0, (n1 + n2 + n3 + n4 + 1.22) * 0.48) * L.amp * envelope;
             pts.push({ x, y: L.baseY - ridge });
           }
           state.mountains.push(pts);
         });
 
-        // Snowflakes
-        const snowCount = config.quality === 'high' ? (state.isPanoramic ? 180 : 120) : 65;
+        // Multi-Depth Bokeh Snowflakes (background crisp + mid + large soft foreground)
+        const snowCount = config.quality === 'high' ? (state.isPanoramic ? 240 : 160) : 85;
         state.snowflakes = [];
         for (let i = 0; i < snowCount; i++) {
+          const depth = Math.random(); // 0 = far, 1 = close bokeh
           state.snowflakes.push({
             x: Math.random() * w,
             y: Math.random() * h,
-            r: 1.0 + Math.random() * 2.8,
-            vy: 18 + Math.random() * 44,
-            vx: -10 + Math.random() * 20,
-            alpha: 0.25 + Math.random() * 0.65,
+            r: depth > 0.86 ? (3.2 + Math.random() * 3.4) : (0.9 + depth * 2.1),
+            depth,
+            vy: 16 + depth * 56,
+            vx: -12 + Math.random() * 24,
+            alpha: depth > 0.86 ? (0.18 + Math.random() * 0.22) : (0.3 + depth * 0.58),
             sway: Math.random() * Math.PI * 2
           });
         }
 
-        // Mist Ribbons
+        // Organic Billowing Valley Cloud-Sea Puffs (replaces boxy mist bands!)
         state.mistBands = [];
-        for (let i = 0; i < 6; i++) {
+        const mistCount = state.isPanoramic ? 18 : 12;
+        for (let i = 0; i < mistCount; i++) {
           state.mistBands.push({
-            x: Math.random() * w,
-            y: state.waterY - h * (0.04 + i * 0.035),
-            w: w * (0.28 + Math.random() * 0.24),
-            h: 22 + Math.random() * 28,
-            vx: (8 + Math.random() * 14) * (i % 2 === 0 ? 1 : -1),
-            alpha: 0.04 + Math.random() * 0.05
+            x: (i / mistCount) * w + (Math.random() - 0.5) * 120,
+            y: state.waterY - h * (0.015 + (i % 3) * 0.048),
+            rx: w * (0.11 + Math.random() * 0.12),
+            ry: h * (0.032 + Math.random() * 0.038),
+            vx: (6 + Math.random() * 14) * (i % 2 === 0 ? 1 : -1),
+            alpha: 0.055 + Math.random() * 0.065,
+            layer: i % 3
           });
         }
 
-        // Ensure ambient lanterns exist
-        if (state.lanterns.length === 0) {
-          seedAmbientLanterns(state.isPanoramic ? 24 : 15);
+        // Flowing Golden Fireflies / Mineral Dust (glows in Landscape & Lanterns & Fireworks)
+        const ffCount = config.quality === 'high' ? (state.isPanoramic ? 70 : 45) : 25;
+        state.fireflies = [];
+        for (let i = 0; i < ffCount; i++) {
+          state.fireflies.push({
+            x: Math.random() * w,
+            y: state.waterY * (0.35 + Math.random() * 0.65),
+            vx: 10 + Math.random() * 24,
+            phase: Math.random() * Math.PI * 2,
+            r: 1.1 + Math.random() * 2.2,
+            hue: Math.random() < 0.3 ? 'jade' : 'gold'
+          });
+        }
+
+        // Distant Horizon Sea of "万家" Tiny Rising Sky Lanterns
+        const farCount = state.isPanoramic ? 85 : 52;
+        state.farLanterns = [];
+        for (let i = 0; i < farCount; i++) {
+          state.farLanterns.push({
+            x: Math.random() * w,
+            y: state.waterY - Math.random() * (state.waterY * 0.78),
+            vy: -(5 + Math.random() * 11),
+            r: 1.4 + Math.random() * 2.1,
+            phase: Math.random() * Math.PI * 2,
+            alpha: 0.35 + Math.random() * 0.55
+          });
+        }
+
+        // Ensure lush foreground/midground lanterns exist
+        if (state.lanterns.length < (state.isPanoramic ? 34 : 22)) {
+          seedAmbientLanterns((state.isPanoramic ? 36 : 24) - state.lanterns.length);
         }
       }
 
@@ -1281,12 +1365,12 @@
             x: Math.random() * state.w,
             y: Math.random() * state.waterY,
             vx: (Math.random() - 0.5) * 10,
-            vy: -(12 + Math.random() * 18),
-            scale: 0.42 + Math.random() * 0.52,
+            vy: -(11 + Math.random() * 18),
+            scale: 0.45 + Math.random() * 0.68,
             swayPhase: Math.random() * Math.PI * 2,
             text: '',
             hero: false,
-            alpha: 0.55 + Math.random() * 0.4
+            alpha: 0.62 + Math.random() * 0.36
           });
         }
       }
@@ -1297,19 +1381,19 @@
           x,
           y: state.waterY - 12,
           vx: (Math.random() - 0.5) * 12,
-          vy: -(34 + Math.random() * 14),
-          scale: 1.25,
+          vy: -(32 + Math.random() * 14),
+          scale: Math.max(1.25, Math.min(2.1, state.h / 480)),
           swayPhase: Math.random() * Math.PI * 2,
           text: wishText || state.selectedWish,
           hero: true,
           alpha: 1
         });
-        if (state.lanterns.length > 52) {
+        if (state.lanterns.length > 68) {
           const idx = state.lanterns.findIndex((l) => !l.hero);
           if (idx >= 0) state.lanterns.splice(idx, 1);
         }
         audio.playPentatonicNote(0.85, 5);
-        emitGoldTrail(x, state.waterY - 16, 12);
+        emitGoldTrail(x, state.waterY - 16, 16);
       }
 
       function resize() {
@@ -1331,24 +1415,25 @@
       }
 
       /* =========================================================
-         5. Firework & Particle Physics Engine
+         5. Cinema-Grade Firework & Particle Physics Engine
       ========================================================= */
       const FW_PALETTES = [
-        ['#fff6d6', '#f7cf78', '#e39b3b'], // Antique Gilded Gold
-        ['#fff0e0', '#ff8b5c', '#e64938'], // New Year Cinnabar Gold
-        ['#f5fffd', '#7ae8d5', '#e8c47a'], // Jade & Gold Leaf
-        ['#ffffff', '#ffe5a3', '#a6d8ff']  // Starlight Champagne
+        ['#fffaf0', '#ffd982', '#e89b35', '#ff6e3a'], // Royal Gilded Gold
+        ['#fff3e8', '#ff9468', '#eb4248', '#ffd178'], // Cinnabar New Year Crimson
+        ['#f2fffc', '#76f2de', '#f0ca78', '#42c5ff'], // Jade & Gold Leaf
+        ['#ffffff', '#ffe7aa', '#9fd4ff', '#c9a6ff'], // Starlight Champagne Violet
+        ['#fff8e6', '#ffb86b', '#ff5e8c', '#ffe299']  // Peach Blossom Gold
       ];
 
       function launchFirework(targetX, targetY, forcedStyle = null) {
-        const sx = targetX + (Math.random() - 0.5) * 90;
-        const sy = state.waterY - 4;
-        const ty = Math.max(state.h * 0.1, Math.min(state.waterY - 90, targetY));
+        const sx = targetX + (Math.random() - 0.5) * 110;
+        const sy = state.waterY - 2;
+        const ty = Math.max(state.h * 0.11, Math.min(state.waterY - state.h * 0.16, targetY));
         const palette = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
-        const stylePool = ['peony', 'ring', 'willow', 'double'];
+        const stylePool = ['peony', 'ring', 'willow', 'double', 'brocade'];
         const style = forcedStyle || (config.fwStyle === 'mix' ? stylePool[Math.floor(Math.random() * stylePool.length)] : config.fwStyle);
 
-        const duration = 0.52 + Math.random() * 0.25;
+        const duration = 0.5 + Math.random() * 0.24;
         state.rockets.push({
           x: sx,
           y: sy,
@@ -1365,69 +1450,86 @@
         audio.playFireworkLaunch();
       }
 
-      function explodeFirework(rx, ry, palette, style) {
-        audio.playFireworkBurst();
-        state.skyFlash = 0.34;
-        state.skyFlashColor = palette[1];
+      function explodeFirework(rx, ry, palette, style, isSub = false) {
+        if (!isSub) {
+          audio.playFireworkBurst();
+          state.skyFlash = 0.52;
+          state.skyFlashColor = palette[1];
+          state.skyFlashes.push({ x: rx, y: ry, color: palette[1], life: 0.72, maxLife: 0.72, r: Math.max(state.w * 0.26, state.h * 0.48) });
+          if (state.skyFlashes.length > 6) state.skyFlashes.shift();
+        }
+
+        const scaleK = Math.max(0.85, Math.min(1.85, state.h / 560));
+        // Core ignition bloom + expanding shockwave ring
+        state.bursts.push({
+          x: rx, y: ry,
+          color: palette[1], core: palette[0],
+          r: (isSub ? 8 : 16) * scaleK,
+          maxR: (isSub ? 64 : 165) * scaleK,
+          life: isSub ? 0.34 : 0.56,
+          maxLife: isSub ? 0.34 : 0.56
+        });
 
         const dense = config.quality === 'high' ? 1 : 0.62;
-        const maxSparks = config.quality === 'high' ? 950 : 520;
+        const maxSparks = config.quality === 'high' ? 1450 : 750;
+        const pushSpark = (ang, spd, color, size, life, drag, gravity, glitter, subBurst = false) => {
+          state.sparks.push({
+            x: rx, y: ry,
+            vx: Math.cos(ang) * spd * scaleK,
+            vy: Math.sin(ang) * spd * scaleK,
+            color,
+            size: size * Math.min(1.5, scaleK),
+            life, maxLife: life,
+            drag, gravity: gravity * scaleK,
+            glitter, subBurst, palette,
+            trail: [{ x: rx, y: ry }]
+          });
+        };
 
-        if (style === 'ring') {
-          // Signature Li Auto Star-Ring Double Concentric Halo Explosion!
-          const outerCount = Math.floor(68 * dense);
-          const innerCount = Math.floor(34 * dense);
+        if (isSub) {
+          const cnt = Math.floor(20 * dense);
+          for (let i = 0; i < cnt; i++) {
+            const ang = (i / cnt) * Math.PI * 2 + Math.random() * 0.2;
+            pushSpark(ang, 48 + Math.random() * 68, palette[i % 2], 1.7, 0.58 + Math.random() * 0.28, 0.94, 48, true, false);
+          }
+        } else if (style === 'ring') {
+          // Signature Li Auto Star-Ring Double Concentric Halo Explosion
+          const outerCount = Math.floor(84 * dense);
+          const innerCount = Math.floor(42 * dense);
           for (let i = 0; i < outerCount; i++) {
             const ang = (i / outerCount) * Math.PI * 2;
-            const spd = 195 + (Math.random() - 0.5) * 14;
-            state.sparks.push({
-              x: rx, y: ry,
-              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-              color: palette[0], size: 2.3, life: 1.55 + Math.random() * 0.35, maxLife: 1.9,
-              drag: 0.962, gravity: 48, glitter: true, prevX: rx, prevY: ry
-            });
+            const spd = 250 + (Math.random() - 0.5) * 18;
+            pushSpark(ang, spd, i % 4 === 0 ? '#ffffff' : palette[1], 2.7, 1.75 + Math.random() * 0.4, 0.962, 52, true, i % 14 === 0);
           }
           for (let i = 0; i < innerCount; i++) {
             const ang = (i / innerCount) * Math.PI * 2;
-            const spd = 105 + (Math.random() - 0.5) * 10;
-            state.sparks.push({
-              x: rx, y: ry,
-              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-              color: '#f5c76b', size: 2.0, life: 1.25 + Math.random() * 0.25, maxLife: 1.5,
-              drag: 0.96, gravity: 44, glitter: false, prevX: rx, prevY: ry
-            });
+            const spd = 135 + (Math.random() - 0.5) * 12;
+            pushSpark(ang, spd, palette[0], 2.3, 1.35 + Math.random() * 0.3, 0.958, 46, false, false);
           }
         } else if (style === 'willow') {
-          // Long weeping gilded willow trails
-          const count = Math.floor(78 * dense);
+          // Grand weeping gilded willow streamers
+          const count = Math.floor(96 * dense);
           for (let i = 0; i < count; i++) {
             const ang = Math.random() * Math.PI * 2;
-            const spd = 60 + Math.random() * 190;
-            state.sparks.push({
-              x: rx, y: ry,
-              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 24,
-              color: i % 3 === 0 ? '#fff3cc' : '#e8b95c',
-              size: 1.9 + Math.random() * 1.1,
-              life: 2.1 + Math.random() * 0.9, maxLife: 3.0,
-              drag: 0.972, gravity: 88, glitter: true, willow: true, prevX: rx, prevY: ry
-            });
+            const spd = 75 + Math.random() * 245;
+            pushSpark(ang, spd, i % 3 === 0 ? '#fff6d8' : '#f2c263', 2.2 + Math.random() * 1.1, 2.35 + Math.random() * 0.95, 0.974, 96, true, false);
+          }
+        } else if (style === 'brocade') {
+          // Secondary crackling brocade crown
+          const count = Math.floor(88 * dense);
+          for (let i = 0; i < count; i++) {
+            const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.14;
+            const spd = 140 + Math.random() * 155;
+            pushSpark(ang, spd, palette[i % palette.length], 2.4, 1.4 + Math.random() * 0.45, 0.96, 62, true, i % 11 === 0);
           }
         } else {
-          // Peony / Double Chrysanthemum Blossom
-          const count = Math.floor((style === 'double' ? 96 : 78) * dense);
+          // Lush Peony / Double Chrysanthemum Blossom
+          const count = Math.floor((style === 'double' ? 116 : 92) * dense);
           for (let i = 0; i < count; i++) {
             const ang = Math.random() * Math.PI * 2;
-            const ringBias = style === 'double' && i % 3 === 0 ? 0.55 : 1.0;
-            const spd = (55 + Math.random() * 210) * ringBias;
-            const col = palette[i % palette.length];
-            state.sparks.push({
-              x: rx, y: ry,
-              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-              color: col,
-              size: 1.7 + Math.random() * 1.7,
-              life: 1.25 + Math.random() * 0.75, maxLife: 2.0,
-              drag: 0.962, gravity: 64, glitter: Math.random() < 0.45, prevX: rx, prevY: ry
-            });
+            const ringBias = style === 'double' && i % 3 === 0 ? 0.54 : 1.0;
+            const spd = (70 + Math.random() * 255) * ringBias;
+            pushSpark(ang, spd, palette[i % palette.length], 1.9 + Math.random() * 1.8, 1.45 + Math.random() * 0.85, 0.962, 68, Math.random() < 0.5, style === 'double' && i % 19 === 0);
           }
         }
 
@@ -1439,56 +1541,57 @@
       function emitGoldTrail(x, y, count = 4, vxBias = 0, vyBias = 0) {
         for (let i = 0; i < count; i++) {
           state.trails.push({
-            x: x + (Math.random() - 0.5) * 10,
-            y: y + (Math.random() - 0.5) * 10,
-            vx: vxBias * 0.18 + (Math.random() - 0.5) * 38,
-            vy: vyBias * 0.18 - 10 + (Math.random() - 0.5) * 34,
-            size: 1.2 + Math.random() * 2.4,
-            color: Math.random() < 0.35 ? '#fff8df' : '#f0c97a',
-            life: 0.55 + Math.random() * 0.55,
-            maxLife: 1.1
+            x: x + (Math.random() - 0.5) * 12,
+            y: y + (Math.random() - 0.5) * 12,
+            vx: vxBias * 0.18 + (Math.random() - 0.5) * 44,
+            vy: vyBias * 0.18 - 12 + (Math.random() - 0.5) * 38,
+            size: 1.5 + Math.random() * 2.8,
+            color: Math.random() < 0.35 ? '#fff8df' : '#f4cf80',
+            life: 0.65 + Math.random() * 0.6,
+            maxLife: 1.25
           });
         }
-        if (state.trails.length > 260) state.trails.splice(0, state.trails.length - 260);
+        if (state.trails.length > 320) state.trails.splice(0, state.trails.length - 320);
       }
 
       function emitWaterRipple(x, y) {
         state.ripples.push({
           x,
           y: Math.max(state.waterY + 10, Math.min(state.h - 14, y)),
-          r: 6,
-          maxR: 95 + Math.random() * 55,
-          alpha: 0.85
+          r: 8,
+          maxR: 120 + Math.random() * 75,
+          alpha: 0.92
         });
         audio.playPentatonicNote(0.55);
       }
 
       function stokeHearth(cx, cy) {
-        state.hearthEnergy = Math.min(1.45, state.hearthEnergy + 0.55);
+        state.hearthEnergy = Math.min(1.65, state.hearthEnergy + 0.62);
         audio.playCrackle(1.8);
         audio.playCrackle(1.4);
-        for (let i = 0; i < 28; i++) {
+        for (let i = 0; i < 36; i++) {
           state.embers.push({
-            x: cx + (Math.random() - 0.5) * 90,
-            y: cy - 10 + (Math.random() - 0.5) * 20,
-            vx: (Math.random() - 0.5) * 85,
-            vy: -(75 + Math.random() * 165),
-            size: 1.5 + Math.random() * 2.8,
-            life: 1.2 + Math.random() * 1.4,
-            maxLife: 2.6
+            x: cx + (Math.random() - 0.5) * 110,
+            y: cy - 10 + (Math.random() - 0.5) * 24,
+            vx: (Math.random() - 0.5) * 95,
+            vy: -(85 + Math.random() * 190),
+            size: 1.6 + Math.random() * 3.0,
+            life: 1.3 + Math.random() * 1.6,
+            maxLife: 2.9
           });
         }
       }
 
       function launchSalvo() {
         audio.unlock();
-        const count = state.isPanoramic ? 5 : 3;
+        const count = state.isPanoramic ? 7 : 4;
+        const styles = ['ring', 'willow', 'brocade', 'double', 'peony', 'willow', 'ring'];
         for (let i = 0; i < count; i++) {
           setTimeout(() => {
-            const tx = state.w * (0.14 + (i + 0.5) * (0.72 / count) + (Math.random() - 0.5) * 0.06);
+            const tx = state.w * (0.10 + (i + 0.5) * (0.80 / count) + (Math.random() - 0.5) * 0.05);
             const ty = state.h * (0.16 + Math.random() * 0.28);
-            launchFirework(tx, ty);
-          }, i * 210);
+            launchFirework(tx, ty, styles[i % styles.length]);
+          }, i * 175);
         }
       }
 
@@ -1587,10 +1690,10 @@
       }
 
       function getHearthPos() {
-        const scale = Math.max(0.66, Math.min(1, state.h / 560));
+        const scale = Math.max(0.68, Math.min(2.35, state.h / 560));
         return {
           x: state.w * 0.5,
-          y: Math.min(state.h - 94 * scale, state.waterY + Math.max(10, (state.h - state.waterY) * 0.22)),
+          y: Math.min(state.h - 96 * scale, state.waterY + Math.max(12, (state.h - state.waterY) * 0.28)),
           scale
         };
       }
@@ -1617,7 +1720,6 @@
 
         cdRow.style.display = 'inline-flex';
         const now = new Date();
-        // 2027-01-01 00:00:00 local or 2027-02-06 00:00:00 (2027 Lunar New Year)
         const target = config.countdownMode === 'spring'
           ? new Date(2027, 1, 6, 0, 0, 0)
           : new Date(2027, 0, 1, 0, 0, 0);
@@ -1659,16 +1761,62 @@
         state.windX *= Math.pow(0.95, dt * 60);
         state.windY *= Math.pow(0.95, dt * 60);
         if (state.skyFlash > 0) state.skyFlash = Math.max(0, state.skyFlash - dt * 0.9);
-        state.hearthEnergy += (0.48 - state.hearthEnergy) * Math.min(1, dt * 0.65);
+        state.hearthEnergy += (0.58 - state.hearthEnergy) * Math.min(1, dt * 0.65);
 
-        // Auto ambient fireworks
+        // Localized sky illumination flashes
+        for (let i = state.skyFlashes.length - 1; i >= 0; i--) {
+          state.skyFlashes[i].life -= dt;
+          if (state.skyFlashes[i].life <= 0) state.skyFlashes.splice(i, 1);
+        }
+
+        // Core firework ignition shockwaves
+        for (let i = state.bursts.length - 1; i >= 0; i--) {
+          const b = state.bursts[i];
+          b.life -= dt;
+          b.r += (b.maxR - b.r) * Math.min(1, dt * 7.5);
+          if (b.life <= 0) state.bursts.splice(i, 1);
+        }
+
+        // Occasional graceful shooting stars
+        state.meteorTimer -= dt;
+        if (state.meteorTimer <= 0) {
+          state.meteors.push({
+            x: state.w * (0.1 + Math.random() * 0.65),
+            y: state.h * (0.04 + Math.random() * 0.22),
+            vx: (260 + Math.random() * 190) * (Math.random() < 0.75 ? 1 : -1),
+            vy: 95 + Math.random() * 75,
+            life: 0.75 + Math.random() * 0.45,
+            maxLife: 1.15
+          });
+          state.meteorTimer = 4.2 + Math.random() * 5.2;
+        }
+        for (let i = state.meteors.length - 1; i >= 0; i--) {
+          const m = state.meteors[i];
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.life -= dt;
+          if (m.life <= 0) state.meteors.splice(i, 1);
+        }
+
+        // Drifting moonlit sky clouds
+        for (const c of state.clouds) {
+          c.x += (c.vx + state.windX * 0.15) * dt;
+          if (c.x - c.rx > state.w) c.x = -c.rx;
+          if (c.x + c.rx < 0) c.x = state.w + c.rx;
+        }
+
+        // Lively auto ambient fireworks (fills ultrawide cleanly without overwhelming)
         if (config.autoFireworks && (config.scene === 'fireworks' || config.scene === 'lanterns')) {
           state.autoFwTimer -= dt;
           if (state.autoFwTimer <= 0) {
-            const tx = state.w * (0.14 + Math.random() * 0.72);
-            const ty = state.h * (0.14 + Math.random() * 0.34);
+            const tx = state.w * (0.10 + Math.random() * 0.80);
+            const ty = state.h * (0.14 + Math.random() * 0.30);
             launchFirework(tx, ty);
-            state.autoFwTimer = config.scene === 'fireworks' ? (2.1 + Math.random() * 2.2) : (5.5 + Math.random() * 4.0);
+            if (config.scene === 'fireworks' && state.isPanoramic && Math.random() < 0.48) {
+              const tx2 = tx < state.w * 0.5 ? state.w * (0.58 + Math.random() * 0.32) : state.w * (0.10 + Math.random() * 0.32);
+              setTimeout(() => launchFirework(tx2, state.h * (0.16 + Math.random() * 0.28)), 220);
+            }
+            state.autoFwTimer = config.scene === 'fireworks' ? (1.35 + Math.random() * 1.45) : (4.2 + Math.random() * 3.4);
           }
         }
 
@@ -1677,80 +1825,102 @@
           const r = state.rockets[i];
           r.t += dt;
           const p = Math.min(1, r.t / r.duration);
-          const ease = 1 - Math.pow(1 - p, 2.4);
+          const ease = 1 - Math.pow(1 - p, 2.3);
           r.x = r.startX + (r.targetX - r.startX) * ease + state.windX * 0.08 * p;
           r.y = r.startY + (r.targetY - r.startY) * ease;
           r.trail.push({ x: r.x, y: r.y });
-          if (r.trail.length > 14) r.trail.shift();
+          if (r.trail.length > 18) r.trail.shift();
 
           if (p >= 1) {
-            explodeFirework(r.x, r.y, r.palette, r.style);
+            explodeFirework(r.x, r.y, r.palette, r.style, false);
             state.rockets.splice(i, 1);
           }
         }
 
-        // Update firework sparks
+        // Update firework sparks with multi-segment comet trails & secondary crackles
         for (let i = state.sparks.length - 1; i >= 0; i--) {
           const s = state.sparks[i];
-          s.prevX = s.x;
-          s.prevY = s.y;
           const drag = Math.pow(s.drag, dt * 60);
           s.vx = s.vx * drag + state.windX * 0.45 * dt;
           s.vy = s.vy * drag + s.gravity * dt;
           s.x += s.vx * dt;
           s.y += s.vy * dt;
+          s.trail.push({ x: s.x, y: s.y });
+          if (s.trail.length > 7) s.trail.shift();
           s.life -= dt;
-          if (s.life <= 0) state.sparks.splice(i, 1);
+          if (s.life <= 0) {
+            if (s.subBurst && state.sparks.length < 1100) {
+              explodeFirework(s.x, s.y, s.palette, 'peony', true);
+            }
+            state.sparks.splice(i, 1);
+          }
         }
 
-        // Update Snowflakes (strong in hearth, subtle winter dust in fireworks)
+        // Update Snowflakes (rich in hearth, gentle silver stardust-snow in fireworks)
         if (config.scene === 'hearth' || config.scene === 'fireworks') {
-          const activeSnow = config.scene === 'hearth' ? state.snowflakes.length : Math.floor(state.snowflakes.length * 0.32);
+          const activeSnow = config.scene === 'hearth' ? state.snowflakes.length : Math.floor(state.snowflakes.length * 0.25);
           for (let i = 0; i < activeSnow; i++) {
             const f = state.snowflakes[i];
-            f.sway += dt * 1.4;
-            f.x += (f.vx + Math.sin(f.sway) * 14 + state.windX * 1.2) * dt;
+            f.sway += dt * (1.2 + f.depth * 0.8);
+            f.x += (f.vx + Math.sin(f.sway) * (12 + f.depth * 14) + state.windX * (0.8 + f.depth * 0.8)) * dt;
             f.y += (f.vy + state.windY * 0.35) * dt;
-            if (f.y > state.h + 6) { f.y = -6; f.x = Math.random() * state.w; }
-            if (f.x > state.w + 8) f.x = -8;
-            if (f.x < -8) f.x = state.w + 8;
+            if (f.y > state.h + 10) { f.y = -10; f.x = Math.random() * state.w; }
+            if (f.x > state.w + 12) f.x = -12;
+            if (f.x < -12) f.x = state.w + 12;
           }
+        }
+
+        // Update Flowing Fireflies / Golden Mineral Dust
+        for (const ff of state.fireflies) {
+          ff.phase += dt * 1.9;
+          ff.x += (ff.vx + state.windX * 0.4) * dt;
+          ff.y += Math.sin(ff.phase) * 14 * dt;
+          if (ff.x > state.w + 20) ff.x = -20;
+          if (ff.x < -20) ff.x = state.w + 20;
         }
 
         // Update Hearth Embers
         if (config.scene === 'hearth') {
-          if (Math.random() < 0.45 * state.hearthEnergy) {
+          if (Math.random() < 0.65 * state.hearthEnergy) {
             const hearth = getHearthPos();
             state.embers.push({
-              x: hearth.x + (Math.random() - 0.5) * 70 * hearth.scale,
-              y: hearth.y - 12 * hearth.scale,
-              vx: (Math.random() - 0.5) * 28,
-              vy: -(48 + Math.random() * 88 * state.hearthEnergy),
-              size: 1.2 + Math.random() * 2.2,
-              life: 1.4 + Math.random() * 1.2,
-              maxLife: 2.6
+              x: hearth.x + (Math.random() - 0.5) * 86 * hearth.scale,
+              y: hearth.y - 16 * hearth.scale,
+              vx: (Math.random() - 0.5) * 34,
+              vy: -(52 + Math.random() * 105 * state.hearthEnergy),
+              size: 1.4 + Math.random() * 2.5,
+              life: 1.5 + Math.random() * 1.3,
+              maxLife: 2.8
             });
           }
         }
         for (let i = state.embers.length - 1; i >= 0; i--) {
           const e = state.embers[i];
-          e.x += (e.vx + state.windX * 0.9 + Math.sin(state.time * 4 + i) * 12) * dt;
+          e.x += (e.vx + state.windX * 0.9 + Math.sin(state.time * 4.5 + i) * 14) * dt;
           e.y += e.vy * dt;
           e.life -= dt;
           if (e.life <= 0) state.embers.splice(i, 1);
         }
 
-        // Update Sky Lanterns
+        // Update Distant & Foreground Sky Lanterns
+        if (config.scene === 'lanterns') {
+          for (const fl of state.farLanterns) {
+            fl.phase += dt * 1.4;
+            fl.y += fl.vy * dt;
+            fl.x += (Math.sin(fl.phase) * 5 + state.windX * 0.2) * dt;
+            if (fl.y < -12) { fl.y = state.waterY - 4; fl.x = Math.random() * state.w; }
+          }
+        }
         for (let i = state.lanterns.length - 1; i >= 0; i--) {
           const l = state.lanterns[i];
           l.swayPhase += dt * 1.1;
-          l.x += (l.vx + Math.sin(l.swayPhase) * 9 + state.windX * 0.55) * dt;
+          l.x += (l.vx + Math.sin(l.swayPhase) * 10 + state.windX * 0.55) * dt;
           l.y += l.vy * dt;
-          if (l.y < -80) {
+          if (l.y < -90) {
             if (l.hero) {
               state.lanterns.splice(i, 1);
             } else {
-              l.y = state.waterY + 10;
+              l.y = state.waterY + 12;
               l.x = Math.random() * state.w;
             }
           }
@@ -1772,21 +1942,21 @@
         // Update Water Ripples
         for (let i = state.ripples.length - 1; i >= 0; i--) {
           const rp = state.ripples[i];
-          rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 3.2);
-          rp.alpha -= dt * 0.65;
+          rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 3.0);
+          rp.alpha -= dt * 0.58;
           if (rp.alpha <= 0) state.ripples.splice(i, 1);
         }
 
-        // Mist drift
+        // Organic valley cloud-sea drift
         for (const m of state.mistBands) {
           m.x += (m.vx + state.windX * 0.25) * dt;
-          if (m.x - m.w > state.w) m.x = -m.w;
-          if (m.x + m.w < 0) m.x = state.w + m.w;
+          if (m.x - m.rx > state.w) m.x = -m.rx;
+          if (m.x + m.rx < 0) m.x = state.w + m.rx;
         }
       }
 
       /* =========================================================
-         8. High-Craft Eastern Black-Gold OLED Renderer
+         8. Cinema-Grade Eastern Black-Gold & Ink-Wash OLED Renderer
       ========================================================= */
       function drawSky() {
         const w = state.w;
@@ -1796,57 +1966,172 @@
 
         if (config.scene === 'landscape') {
           const [r, g, b] = term.tint;
-          skyGrad.addColorStop(0, '#04060b');
-          skyGrad.addColorStop(0.55, `rgb(${Math.floor(r * 0.22)}, ${Math.floor(g * 0.28)}, ${Math.floor(b * 0.34)})`);
-          skyGrad.addColorStop(1, `rgb(${Math.floor(r * 0.42)}, ${Math.floor(g * 0.46)}, ${Math.floor(b * 0.42)})`);
+          skyGrad.addColorStop(0, '#050914');
+          skyGrad.addColorStop(0.42, `rgb(${Math.floor(r * 0.24)}, ${Math.floor(g * 0.34)}, ${Math.floor(b * 0.42)})`);
+          skyGrad.addColorStop(0.82, `rgb(${Math.floor(r * 0.44)}, ${Math.floor(g * 0.52)}, ${Math.floor(b * 0.48)})`);
+          skyGrad.addColorStop(1, 'rgba(232, 198, 134, 0.42)');
         } else if (config.scene === 'hearth') {
-          skyGrad.addColorStop(0, '#03050a');
-          skyGrad.addColorStop(0.65, '#0b101b');
-          skyGrad.addColorStop(1, '#1d1412');
+          skyGrad.addColorStop(0, '#050916');
+          skyGrad.addColorStop(0.52, '#101b33');
+          skyGrad.addColorStop(0.85, '#1e253b');
+          skyGrad.addColorStop(1, '#342420');
         } else if (config.scene === 'lanterns') {
-          skyGrad.addColorStop(0, '#03040a');
-          skyGrad.addColorStop(0.6, '#0a0f1d');
-          skyGrad.addColorStop(1, '#1c1512');
+          skyGrad.addColorStop(0, '#050814');
+          skyGrad.addColorStop(0.48, '#101830');
+          skyGrad.addColorStop(0.82, '#241b26');
+          skyGrad.addColorStop(1, '#43281d');
         } else {
-          skyGrad.addColorStop(0, '#020307');
-          skyGrad.addColorStop(0.68, '#080c16');
-          skyGrad.addColorStop(1, '#161314');
+          skyGrad.addColorStop(0, '#040712');
+          skyGrad.addColorStop(0.48, '#0c142a');
+          skyGrad.addColorStop(0.82, '#1b182c');
+          skyGrad.addColorStop(1, '#352220');
         }
         ctx.fillStyle = skyGrad;
         ctx.fillRect(0, 0, w, wy + 2);
 
-        // Ambient firework illumination flash
-        if (state.skyFlash > 0.01) {
+        // Warm Horizon Twilight Glow (adds immediate depth behind mountain valley)
+        const hzGlow = ctx.createRadialGradient(w * 0.5, wy, 10, w * 0.5, wy, w * 0.55);
+        if (config.scene === 'landscape') {
+          hzGlow.addColorStop(0, 'rgba(130, 232, 206, 0.22)');
+          hzGlow.addColorStop(0.5, 'rgba(232, 196, 122, 0.10)');
+        } else if (config.scene === 'hearth') {
+          hzGlow.addColorStop(0, 'rgba(255, 166, 84, 0.26)');
+          hzGlow.addColorStop(0.5, 'rgba(105, 150, 220, 0.08)');
+        } else {
+          hzGlow.addColorStop(0, 'rgba(245, 188, 104, 0.22)');
+          hzGlow.addColorStop(0.55, 'rgba(148, 104, 210, 0.08)');
+        }
+        hzGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = hzGlow;
+        ctx.fillRect(0, 0, w, wy + 2);
+
+        // Diagonal Milky Way Nebula Haze
+        ctx.save();
+        for (const np of state.nebulaPuffs) {
           ctx.save();
-          ctx.globalAlpha = state.skyFlash * 0.22;
-          ctx.fillStyle = state.skyFlashColor;
-          ctx.fillRect(0, 0, w, wy);
+          ctx.translate(np.x, np.y);
+          ctx.scale(1, np.ry / Math.max(1, np.rx));
+          const ng = ctx.createRadialGradient(0, 0, 4, 0, 0, np.rx);
+          if (config.scene === 'landscape') {
+            ng.addColorStop(0, np.warm ? 'rgba(235, 205, 138, 0.09)' : 'rgba(90, 210, 195, 0.09)');
+          } else {
+            ng.addColorStop(0, np.warm ? 'rgba(240, 192, 128, 0.075)' : 'rgba(98, 148, 245, 0.085)');
+          }
+          ng.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = ng;
+          ctx.beginPath();
+          ctx.arc(0, 0, np.rx, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
         }
+        ctx.restore();
 
-        // Subtle glowing moon positioned clear of top-left seal and top-right controls
-        const moon = getMoonPos();
-        const moonGlow = ctx.createRadialGradient(moon.x, moon.y, 6, moon.x, moon.y, 92);
-        moonGlow.addColorStop(0, 'rgba(251, 226, 168, 0.24)');
-        moonGlow.addColorStop(0.45, 'rgba(232, 196, 122, 0.06)');
-        moonGlow.addColorStop(1, 'rgba(232, 196, 122, 0)');
-        ctx.fillStyle = moonGlow;
-        ctx.beginPath();
-        ctx.arc(moon.x, moon.y, 92, 0, Math.PI * 2);
-        ctx.fill();
+        // Localized Radial Firework Sky Illumination Blooms
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const sf of state.skyFlashes) {
+          const ratio = Math.max(0, sf.life / sf.maxLife);
+          const fg = ctx.createRadialGradient(sf.x, sf.y, 6, sf.x, sf.y, sf.r);
+          fg.addColorStop(0, sf.color);
+          fg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.globalAlpha = ratio * 0.24;
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
 
-        ctx.fillStyle = '#fdf0cc';
-        ctx.beginPath();
-        ctx.arc(moon.x, moon.y, 12, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Twinkling Stars
+        // Layered Twinkling Starfield + 4-Point Diamond Hero Star Flares
         for (const st of state.stars) {
-          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.time * st.speed + st.phase));
-          ctx.fillStyle = st.gold ? `rgba(248, 220, 152, ${tw * 0.85})` : `rgba(235, 242, 255, ${tw * 0.68})`;
+          const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(state.time * st.speed + st.phase));
+          ctx.fillStyle = st.gold ? `rgba(255, 232, 168, ${(tw * 0.92).toFixed(2)})` : `rgba(225, 238, 255, ${(tw * 0.78).toFixed(2)})`;
           ctx.beginPath();
           ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
           ctx.fill();
+
+          if (st.flare && tw > 0.65) {
+            const fl = st.r * (3.6 + tw * 2.2);
+            ctx.strokeStyle = st.gold ? `rgba(255, 236, 185, ${(tw * 0.55).toFixed(2)})` : `rgba(210, 235, 255, ${(tw * 0.45).toFixed(2)})`;
+            ctx.lineWidth = 0.9;
+            ctx.beginPath();
+            ctx.moveTo(st.x - fl, st.y); ctx.lineTo(st.x + fl, st.y);
+            ctx.moveTo(st.x, st.y - fl); ctx.lineTo(st.x, st.y + fl);
+            ctx.stroke();
+          }
+        }
+
+        // Graceful Shooting Stars
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const m of state.meteors) {
+          const a = Math.min(1, m.life / m.maxLife);
+          const tailX = m.x - m.vx * 0.22;
+          const tailY = m.y - m.vy * 0.22;
+          const mg = ctx.createLinearGradient(m.x, m.y, tailX, tailY);
+          mg.addColorStop(0, `rgba(255, 250, 230, ${a.toFixed(2)})`);
+          mg.addColorStop(0.35, `rgba(245, 206, 132, ${(a * 0.55).toFixed(2)})`);
+          mg.addColorStop(1, 'rgba(245, 206, 132, 0)');
+          ctx.strokeStyle = mg;
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(m.x, m.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Luminous Textured Full Moon with Multi-Layer Atmospheric Corona
+        const moon = getMoonPos();
+        const mScale = Math.max(0.85, Math.min(1.85, state.h / 560));
+        const moonR = 16 * mScale;
+        const coronaR = 135 * mScale;
+
+        const corona = ctx.createRadialGradient(moon.x, moon.y, moonR * 0.6, moon.x, moon.y, coronaR);
+        corona.addColorStop(0, 'rgba(255, 238, 192, 0.36)');
+        corona.addColorStop(0.28, 'rgba(242, 206, 136, 0.14)');
+        corona.addColorStop(0.62, 'rgba(162, 192, 240, 0.05)');
+        corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = corona;
+        ctx.beginPath();
+        ctx.arc(moon.x, moon.y, coronaR, 0, Math.PI * 2);
+        ctx.fill();
+
+        const moonGrad = ctx.createRadialGradient(moon.x - moonR * 0.25, moon.y - moonR * 0.25, moonR * 0.1, moon.x, moon.y, moonR);
+        moonGrad.addColorStop(0, '#fffdf5');
+        moonGrad.addColorStop(0.68, '#fae7bd');
+        moonGrad.addColorStop(1, '#dfc085');
+        ctx.fillStyle = moonGrad;
+        ctx.beginPath();
+        ctx.arc(moon.x, moon.y, moonR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Subtle Lunar Mare Shading
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(moon.x, moon.y, moonR, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.fillStyle = 'rgba(155, 132, 92, 0.16)';
+        ctx.beginPath(); ctx.arc(moon.x - moonR * 0.3, moon.y - moonR * 0.1, moonR * 0.36, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(moon.x + moonR * 0.25, moon.y + moonR * 0.28, moonR * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Translucent Drifting Ink-Wash Clouds (some drifting softly past the moon!)
+        for (const c of state.clouds) {
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.scale(1, c.ry / Math.max(1, c.rx));
+          const cg = ctx.createRadialGradient(0, 0, 2, 0, 0, c.rx);
+          const col = config.scene === 'landscape' ? 'rgba(220, 232, 224,' : 'rgba(176, 194, 228,';
+          cg.addColorStop(0, `${col}${c.alpha})`);
+          cg.addColorStop(0.6, `${col}${c.alpha * 0.4})`);
+          cg.addColorStop(1, `${col}0)`);
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.arc(0, 0, c.rx, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
       }
 
@@ -1854,7 +2139,29 @@
         const w = state.w;
         const wy = state.waterY;
         const isLandscape = config.scene === 'landscape';
+        const isHearth = config.scene === 'hearth';
         const [tr, tg, tb] = SOLAR_TERMS[config.solarTermIdx].tint;
+        const fwLift = Math.min(0.45, state.skyFlash * 0.75);
+
+        const drawMistLayer = (layerIdx) => {
+          for (const m of state.mistBands) {
+            if (m.layer !== layerIdx) continue;
+            ctx.save();
+            ctx.translate(m.x, m.y + Math.sin(state.time * 0.45 + m.x * 0.01) * 5);
+            ctx.scale(1, m.ry / Math.max(1, m.rx));
+            const mg = ctx.createRadialGradient(0, 0, 2, 0, 0, m.rx);
+            const col = isLandscape ? 'rgba(218, 238, 212,' : (isHearth ? 'rgba(205, 222, 248,' : 'rgba(235, 206, 162,');
+            const boost = isLandscape ? 1.85 : (1.15 + fwLift);
+            mg.addColorStop(0, `${col}${(m.alpha * boost).toFixed(3)})`);
+            mg.addColorStop(0.55, `${col}${(m.alpha * boost * 0.38).toFixed(3)})`);
+            mg.addColorStop(1, `${col}0)`);
+            ctx.fillStyle = mg;
+            ctx.beginPath();
+            ctx.arc(0, 0, m.rx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        };
 
         state.mountains.forEach((pts, idx) => {
           ctx.beginPath();
@@ -1869,23 +2176,33 @@
           ctx.lineTo(w + 20, wy + 2);
           ctx.closePath();
 
+          const grad = ctx.createLinearGradient(0, wy - state.h * 0.34, 0, wy);
           if (isLandscape) {
-            const grad = ctx.createLinearGradient(0, wy - state.h * 0.28, 0, wy);
-            const depth = (idx + 1) / 3;
-            grad.addColorStop(0, `rgba(${Math.floor(tr * (1.05 - depth * 0.35))}, ${Math.floor(tg * (1.05 - depth * 0.35))}, ${Math.floor(tb * (1.05 - depth * 0.35))}, ${0.72 + depth * 0.25})`);
-            grad.addColorStop(1, `rgba(6, 12, 16, ${0.88 + depth * 0.1})`);
-            ctx.fillStyle = grad;
+            const d = idx / 3;
+            grad.addColorStop(0, `rgba(${Math.floor(tr * (1.15 - d * 0.38))}, ${Math.floor(tg * (1.18 - d * 0.38))}, ${Math.floor(tb * (1.12 - d * 0.35))}, ${0.78 + d * 0.2})`);
+            grad.addColorStop(0.65, `rgba(${Math.floor(tr * 0.32)}, ${Math.floor(tg * 0.42)}, ${Math.floor(tb * 0.45)}, 0.92)`);
+            grad.addColorStop(1, '#060c14');
+          } else if (isHearth) {
+            const tops = ['#243452', '#1a253d', '#12192b', '#0a0f1a'];
+            const bots = ['#0c1220', '#090e18', '#060912', '#04060c'];
+            grad.addColorStop(0, tops[idx]);
+            grad.addColorStop(1, bots[idx]);
           } else {
-            const shades = ['#0a0d16', '#070910', '#040509'];
-            ctx.fillStyle = shades[idx];
+            const tops = ['#222540', '#181c32', '#111424', '#090b14'];
+            const bots = ['#0b0d18', '#080a12', '#06070d', '#040508'];
+            grad.addColorStop(0, tops[idx]);
+            grad.addColorStop(1, bots[idx]);
           }
+          ctx.fillStyle = grad;
           ctx.fill();
 
-          // Antique gold-leaf ridge highlight (stronger in Qianli Jiangshan landscape mode)
+          // Gilded mineral-gold ridge rim-light (brightens dynamically when fireworks burst!)
           ctx.strokeStyle = isLandscape
-            ? `rgba(240, 204, 126, ${0.58 - idx * 0.12})`
-            : `rgba(232, 196, 122, ${0.18 - idx * 0.04})`;
-          ctx.lineWidth = isLandscape ? 1.8 : 1.1;
+            ? `rgba(248, 214, 136, ${(0.72 - idx * 0.12).toFixed(2)})`
+            : isHearth
+              ? `rgba(220, 236, 255, ${(0.42 - idx * 0.06).toFixed(2)})`
+              : `rgba(245, 206, 132, ${(0.28 + fwLift * 0.45 - idx * 0.04).toFixed(2)})`;
+          ctx.lineWidth = isLandscape ? (2.2 - idx * 0.25) : (1.5 - idx * 0.15);
           ctx.beginPath();
           for (let i = 0; i < pts.length; i++) {
             const p = pts[i];
@@ -1893,69 +2210,130 @@
             else ctx.lineTo(p.x, p.y);
           }
           ctx.stroke();
+
+          // Interleave organic cloud-sea puffs between mountain layers for true atmospheric depth!
+          if (idx < 3) drawMistLayer(idx);
         });
 
-        // Floating Golden Mist Ribbons between mountain layers
-        for (const m of state.mistBands) {
-          const mg = ctx.createRadialGradient(m.x, m.y, 4, m.x, m.y, m.w * 0.55);
-          const col = isLandscape ? 'rgba(232, 212, 158,' : 'rgba(195, 208, 232,';
-          mg.addColorStop(0, `${col}${m.alpha * (isLandscape ? 2.1 : 1)})`);
-          mg.addColorStop(1, `${col}0)`);
-          ctx.fillStyle = mg;
-          ctx.fillRect(m.x - m.w * 0.6, m.y - m.h, m.w * 1.2, m.h * 2);
+        // Flowing Gilded Light Ribbons ("千里流光") in Landscape Mode!
+        if (isLandscape) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (let r = 0; r < 3; r++) {
+            const baseY = wy - state.h * (0.09 + r * 0.075);
+            const g = ctx.createLinearGradient(0, baseY, w, baseY);
+            g.addColorStop(0, 'rgba(245, 210, 128, 0)');
+            g.addColorStop(0.28, r === 1 ? 'rgba(118, 240, 216, 0.42)' : 'rgba(245, 210, 128, 0.45)');
+            g.addColorStop(0.55, 'rgba(255, 244, 205, 0.65)');
+            g.addColorStop(0.82, r === 1 ? 'rgba(118, 240, 216, 0.32)' : 'rgba(245, 210, 128, 0.35)');
+            g.addColorStop(1, 'rgba(245, 210, 128, 0)');
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 2.6 - r * 0.45;
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 24) {
+              const y = baseY + Math.sin(x * 0.0045 + state.time * (0.7 + r * 0.25) + r * 2.1) * (14 + r * 6);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Drifting Golden Fireflies / Mineral Dust across valley
+        if (config.scene !== 'hearth') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const ff of state.fireflies) {
+            const pulse = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(ff.phase * 2.1));
+            const col = (isLandscape && ff.hue === 'jade') ? `rgba(126, 248, 224, ${(pulse * 0.78).toFixed(2)})` : `rgba(255, 222, 138, ${(pulse * 0.72).toFixed(2)})`;
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.arc(ff.x, ff.y, ff.r * (0.8 + pulse * 0.5), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         }
       }
 
       function drawLanterns(forReflection = false) {
-        const showAll = config.scene === 'lanterns';
+        const isLanternScene = config.scene === 'lanterns';
+        const allowHero = isLanternScene || config.scene === 'fireworks';
+
+        // 1. Distant "万家" Horizon Sea of Tiny Rising Lantern Points (in 万家孔明灯 scene)
+        if (isLanternScene && !forReflection) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          for (const fl of state.farLanterns) {
+            const flick = 0.75 + 0.25 * Math.sin(state.time * 5 + fl.phase);
+            const g = ctx.createRadialGradient(fl.x, fl.y, 0.5, fl.x, fl.y, fl.r * 5.2);
+            g.addColorStop(0, `rgba(255, 232, 165, ${(fl.alpha * flick).toFixed(2)})`);
+            g.addColorStop(0.45, `rgba(245, 148, 62, ${(fl.alpha * 0.36 * flick).toFixed(2)})`);
+            g.addColorStop(1, 'rgba(245, 148, 62, 0)');
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(fl.x, fl.y, fl.r * 5.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 2. Midground & Foreground Translucent Paper Lanterns with Flickering Inner Flame
         for (const l of state.lanterns) {
-          if (!showAll && !l.hero) continue;
+          if (!isLanternScene && (!l.hero || !allowHero)) continue;
           const x = l.x;
-          const y = forReflection ? state.waterY + (state.waterY - l.y) * 0.65 : l.y;
-          if (forReflection && (y < state.waterY || y > state.h + 40)) continue;
+          const y = forReflection ? state.waterY + (state.waterY - l.y) * 0.58 : l.y;
+          if (forReflection && (y < state.waterY || y > state.h + 45)) continue;
 
           const s = l.scale * (forReflection ? 0.85 : 1);
-          const flicker = 0.92 + 0.08 * Math.sin(state.time * 7 + l.swayPhase);
+          const flicker = 0.88 + 0.12 * Math.sin(state.time * 8.5 + l.swayPhase);
 
           ctx.save();
           ctx.translate(x, y);
-          if (forReflection) ctx.scale(1, -0.55);
-          ctx.globalAlpha = l.alpha * (forReflection ? 0.34 : 1);
+          if (forReflection) ctx.scale(1, -0.5);
+          ctx.globalAlpha = l.alpha * (forReflection ? 0.38 : 1);
 
-          // Warm outer lantern halo
-          const glow = ctx.createRadialGradient(0, 0, 2 * s, 0, 0, 34 * s);
-          glow.addColorStop(0, `rgba(255, 198, 92, ${0.42 * flicker})`);
-          glow.addColorStop(0.5, `rgba(230, 122, 46, ${0.14 * flicker})`);
-          glow.addColorStop(1, 'rgba(230, 122, 46, 0)');
+          // Lush warm outer halo
+          const glow = ctx.createRadialGradient(0, 0, 2 * s, 0, 0, 44 * s);
+          glow.addColorStop(0, `rgba(255, 214, 118, ${(0.52 * flicker).toFixed(2)})`);
+          glow.addColorStop(0.45, `rgba(235, 126, 46, ${(0.20 * flicker).toFixed(2)})`);
+          glow.addColorStop(1, 'rgba(235, 126, 46, 0)');
           ctx.fillStyle = glow;
           ctx.beginPath();
-          ctx.arc(0, 0, 34 * s, 0, Math.PI * 2);
+          ctx.arc(0, 0, 44 * s, 0, Math.PI * 2);
           ctx.fill();
 
-          // Lantern paper silhouette
+          // Translucent paper lantern body
           const wL = 15 * s;
-          const hL = 21 * s;
+          const hL = 22 * s;
           const lg = ctx.createLinearGradient(0, -hL * 0.6, 0, hL * 0.6);
-          lg.addColorStop(0, '#d86634');
-          lg.addColorStop(0.55, '#f6b152');
-          lg.addColorStop(1, '#fff3c4');
+          lg.addColorStop(0, '#c85024');
+          lg.addColorStop(0.48, '#f5a142');
+          lg.addColorStop(0.85, '#ffe599');
+          lg.addColorStop(1, '#fffbe6');
           ctx.fillStyle = lg;
           ctx.beginPath();
-          ctx.moveTo(-wL * 0.55, hL * 0.5);
-          ctx.quadraticCurveTo(-wL, 0, -wL * 0.72, -hL * 0.55);
-          ctx.quadraticCurveTo(0, -hL * 0.78, wL * 0.72, -hL * 0.55);
-          ctx.quadraticCurveTo(wL, 0, wL * 0.55, hL * 0.5);
+          ctx.moveTo(-wL * 0.52, hL * 0.5);
+          ctx.quadraticCurveTo(-wL * 1.04, -hL * 0.05, -wL * 0.72, -hL * 0.56);
+          ctx.quadraticCurveTo(0, -hL * 0.8, wL * 0.72, -hL * 0.56);
+          ctx.quadraticCurveTo(wL * 1.04, -hL * 0.05, wL * 0.52, hL * 0.5);
           ctx.closePath();
           ctx.fill();
 
-          // Hero blessing calligraphy ribbon below lantern
+          // Bright flickering inner candle core
+          ctx.fillStyle = `rgba(255, 252, 232, ${(0.88 * flicker).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.arc(0, hL * 0.25, 4.2 * s * flicker, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Hero blessing calligraphy badge below lantern
           if (l.hero && l.text && !forReflection) {
-            ctx.font = `600 ${Math.round(13 * Math.min(2.8, s))}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-serif')}`;
+            ctx.font = `600 ${Math.round(13 * Math.min(2.6, s))}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-serif')}`;
             ctx.textAlign = 'center';
-            ctx.fillStyle = 'rgba(251, 226, 168, 0.92)';
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-            ctx.shadowBlur = 8;
-            ctx.fillText(l.text, 0, hL * 0.5 + 18);
+            ctx.fillStyle = 'rgba(255, 236, 184, 0.96)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.95)';
+            ctx.shadowBlur = 10;
+            ctx.fillText(l.text, 0, hL * 0.5 + 18 * Math.min(1.8, s));
           }
           ctx.restore();
         }
@@ -1966,63 +2344,137 @@
         const h = state.h;
         const wy = state.waterY;
 
-        // Dark Obsidian Mirror Water Base
+        // Deep Obsidian-Indigo Mirror Lake Base (tinted per scene)
         const wg = ctx.createLinearGradient(0, wy, 0, h);
-        wg.addColorStop(0, '#070a12');
-        wg.addColorStop(0.5, '#04060c');
-        wg.addColorStop(1, '#020306');
+        if (config.scene === 'landscape') {
+          wg.addColorStop(0, '#0d1d24');
+          wg.addColorStop(0.5, '#071016');
+          wg.addColorStop(1, '#030609');
+        } else if (config.scene === 'hearth') {
+          wg.addColorStop(0, '#141a28');
+          wg.addColorStop(0.5, '#0a0d16');
+          wg.addColorStop(1, '#04050a');
+        } else {
+          wg.addColorStop(0, '#0f1324');
+          wg.addColorStop(0.5, '#070914');
+          wg.addColorStop(1, '#030408');
+        }
         ctx.fillStyle = wg;
         ctx.fillRect(0, wy, w, h - wy);
 
-        // Horizon golden shimmer line
-        ctx.strokeStyle = 'rgba(232, 196, 122, 0.25)';
-        ctx.lineWidth = 1;
+        // Soft Inverted Mountain Reflection on Water
+        if (state.mountains.length > 0) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, wy, w, h - wy);
+          ctx.clip();
+          const pts = state.mountains[0];
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, wy);
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            ctx.lineTo(p.x, wy + (wy - p.y) * 0.42);
+          }
+          ctx.lineTo(w + 20, wy);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(2, 4, 10, 0.48)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Luminous Horizon Shimmer Line
+        const hl = ctx.createLinearGradient(0, wy, w, wy);
+        hl.addColorStop(0, 'rgba(232, 196, 122, 0.12)');
+        hl.addColorStop(0.5, 'rgba(255, 224, 152, 0.48)');
+        hl.addColorStop(1, 'rgba(232, 196, 122, 0.12)');
+        ctx.strokeStyle = hl;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(0, wy + 0.5);
         ctx.lineTo(w, wy + 0.5);
         ctx.stroke();
 
-        // Moon vertical water shimmer
+        // Fluid Undulating Moonlit Water Path (replaces flat dash ladder!)
         const moon = getMoonPos();
-        for (let i = 0; i < 12; i++) {
-          const yOff = wy + 8 + i * ((h - wy) / 13);
-          const halfW = (26 - i * 1.4) + Math.sin(state.time * 2.4 + i) * 6;
-          ctx.strokeStyle = `rgba(248, 222, 160, ${0.22 - i * 0.015})`;
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.moveTo(moon.x - halfW, yOff);
-          ctx.lineTo(moon.x + halfW, yOff);
-          ctx.stroke();
-        }
-
-        // Reflect Sky Lanterns
-        drawLanterns(true);
-
-        // Reflect Bright Firework Sparks on Water Surface
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, wy, w, h - wy);
         ctx.clip();
+        ctx.globalCompositeOperation = 'lighter';
+
+        const moonPool = ctx.createRadialGradient(moon.x, wy + (h - wy) * 0.22, 4, moon.x, wy + (h - wy) * 0.36, Math.max(70, (h - wy) * 0.85));
+        moonPool.addColorStop(0, 'rgba(255, 234, 178, 0.22)');
+        moonPool.addColorStop(0.5, 'rgba(232, 196, 122, 0.08)');
+        moonPool.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = moonPool;
+        ctx.fillRect(moon.x - 160, wy, 320, h - wy);
+
+        for (let i = 0; i < 16; i++) {
+          const frac = i / 16;
+          const yOff = wy + 6 + frac * (h - wy - 12);
+          const wave = Math.sin(state.time * 2.3 + i * 0.85) * (8 + frac * 18);
+          const halfW = (32 - frac * 16) + Math.cos(state.time * 1.9 + i) * 9;
+          ctx.fillStyle = `rgba(255, 232, 172, ${(0.24 * (1 - frac * 0.72)).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.ellipse(moon.x + wave, yOff, Math.max(6, halfW), 1.6 + frac * 1.4, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Localized Firework Color Glow Pools Reflecting on Water Surface!
+        for (const sf of state.skyFlashes) {
+          const ratio = Math.max(0, sf.life / sf.maxLife);
+          const ry = wy + (h - wy) * 0.35;
+          const rx = Math.max(90, sf.r * 0.52);
+          const wg2 = ctx.createRadialGradient(sf.x, ry, 6, sf.x, ry, rx);
+          wg2.addColorStop(0, sf.color);
+          wg2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.globalAlpha = ratio * 0.28;
+          ctx.fillStyle = wg2;
+          ctx.beginPath();
+          ctx.ellipse(sf.x, ry, rx, (h - wy) * 0.55, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Reflect Sky Lanterns
+        drawLanterns(true);
+
+        // Shimmering Firework Spark Reflections
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, wy, w, h - wy);
+        ctx.clip();
+        ctx.globalCompositeOperation = 'lighter';
         for (let i = 0; i < state.sparks.length; i += 2) {
           const s = state.sparks[i];
-          const ry = wy + (wy - s.y) * 0.48;
+          const ry = wy + (wy - s.y) * 0.45;
           if (ry > wy && ry < h) {
-            const alpha = Math.max(0, s.life / s.maxLife) * 0.3;
+            const alpha = Math.max(0, s.life / s.maxLife) * 0.42;
+            const waveX = Math.sin(state.time * 7 + i) * 5;
             ctx.fillStyle = s.color;
             ctx.globalAlpha = alpha;
-            ctx.fillRect(s.x - 2.5, ry, 5 + Math.sin(state.time * 8 + i) * 2, 1.8);
+            ctx.beginPath();
+            ctx.ellipse(s.x + waveX, ry, 5 + (ry - wy) * 0.04, 1.5, 0, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
         ctx.restore();
 
-        // Interactive Golden Concentric Water Ripples
+        // Interactive Double-Ring Golden Water Ripples
         for (const rp of state.ripples) {
           ctx.save();
-          ctx.strokeStyle = `rgba(240, 206, 134, ${Math.max(0, rp.alpha)})`;
-          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = `rgba(248, 214, 142, ${Math.max(0, rp.alpha).toFixed(2)})`;
+          ctx.lineWidth = 1.6;
           ctx.beginPath();
-          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.26, 0, 0, Math.PI * 2);
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.25, 0, 0, Math.PI * 2);
           ctx.stroke();
+          if (rp.r > 18) {
+            ctx.strokeStyle = `rgba(248, 214, 142, ${(Math.max(0, rp.alpha) * 0.45).toFixed(2)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(rp.x, rp.y, rp.r * 0.68, rp.r * 0.17, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          }
           ctx.restore();
         }
       }
@@ -2035,102 +2487,176 @@
         const sc = hearth.scale;
         const energy = state.hearthEnergy;
 
-        // Warm firelight aura bathing the cockpit bottom
-        const auraR = (210 + energy * 110 + Math.sin(state.time * 9) * 14) * sc;
-        const aura = ctx.createRadialGradient(cx, cy - 22 * sc, 10 * sc, cx, cy - 22 * sc, auraR);
-        aura.addColorStop(0, `rgba(255, 168, 72, ${0.36 * Math.min(1.2, energy)})`);
-        aura.addColorStop(0.45, `rgba(217, 78, 42, ${0.14 * Math.min(1.2, energy)})`);
+        // Grounded Snowy Riverside Stone Terrace under the brazier
+        const terrW = Math.min(state.w * 0.62, 420 * sc);
+        const terrH = 44 * sc;
+        const tg = ctx.createRadialGradient(cx, cy + 16 * sc, 20 * sc, cx, cy + 20 * sc, terrW * 0.62);
+        tg.addColorStop(0, `rgba(255, 198, 128, ${(0.28 * Math.min(1.25, energy)).toFixed(2)})`);
+        tg.addColorStop(0.45, 'rgba(135, 155, 185, 0.24)');
+        tg.addColorStop(1, 'rgba(14, 20, 34, 0)');
+        ctx.fillStyle = tg;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 20 * sc, terrW * 0.62, terrH, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Warm firelight aura bathing the cockpit & snow
+        const auraR = (260 + energy * 140 + Math.sin(state.time * 9) * 18) * sc;
+        const aura = ctx.createRadialGradient(cx, cy - 26 * sc, 12 * sc, cx, cy - 26 * sc, auraR);
+        aura.addColorStop(0, `rgba(255, 186, 92, ${(0.44 * Math.min(1.3, energy)).toFixed(2)})`);
+        aura.addColorStop(0.42, `rgba(228, 92, 42, ${(0.18 * Math.min(1.3, energy)).toFixed(2)})`);
         aura.addColorStop(1, 'rgba(217, 78, 42, 0)');
         ctx.fillStyle = aura;
         ctx.beginPath();
-        ctx.arc(cx, cy - 22 * sc, auraR, 0, Math.PI * 2);
+        ctx.arc(cx, cy - 26 * sc, auraR, 0, Math.PI * 2);
         ctx.fill();
 
-        // Dancing layered volumetric flame tongues
-        for (let i = 0; i < 7; i++) {
-          const offX = (i - 3) * 14 * sc;
-          const phase = state.time * (5.5 + (i % 3) * 1.4) + i * 1.3;
-          const sway = (Math.sin(phase) * 9 + state.windX * 0.14) * sc;
-          const flameH = ((42 + (3 - Math.abs(i - 3)) * 17) * (0.75 + energy * 0.52) + Math.cos(phase * 1.3) * 7) * sc;
-          const flameW = (15 + (3 - Math.abs(i - 3)) * 4) * sc;
+        // Volumetric additive layered flame tongues (outer crimson -> mid amber -> white-hot core)
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 9; i++) {
+          const offX = (i - 4) * 12 * sc;
+          const phase = state.time * (5.2 + (i % 3) * 1.5) + i * 1.25;
+          const sway = (Math.sin(phase) * 10 + state.windX * 0.16) * sc;
+          const centerWeight = 1 - Math.abs(i - 4) / 5;
+          const flameH = ((38 + centerWeight * 64) * (0.78 + energy * 0.52) + Math.cos(phase * 1.4) * 9) * sc;
+          const flameW = (14 + centerWeight * 16) * sc;
 
-          const fg = ctx.createLinearGradient(cx + offX, cy - 10 * sc, cx + offX + sway, cy - 10 * sc - flameH);
-          fg.addColorStop(0, '#fff4cf');
-          fg.addColorStop(0.35, '#ffad42');
-          fg.addColorStop(0.75, 'rgba(224, 72, 38, 0.78)');
-          fg.addColorStop(1, 'rgba(224, 72, 38, 0)');
+          const fg = ctx.createLinearGradient(cx + offX, cy - 8 * sc, cx + offX + sway, cy - 8 * sc - flameH);
+          fg.addColorStop(0, 'rgba(255, 248, 220, 0.95)');
+          fg.addColorStop(0.32, 'rgba(255, 174, 66, 0.88)');
+          fg.addColorStop(0.72, 'rgba(232, 74, 34, 0.55)');
+          fg.addColorStop(1, 'rgba(232, 74, 34, 0)');
 
           ctx.fillStyle = fg;
           ctx.beginPath();
-          ctx.moveTo(cx + offX - flameW, cy - 8 * sc);
-          ctx.quadraticCurveTo(cx + offX - flameW * 0.5, cy - 10 * sc - flameH * 0.55, cx + offX + sway, cy - 10 * sc - flameH);
-          ctx.quadraticCurveTo(cx + offX + flameW * 0.5, cy - 10 * sc - flameH * 0.55, cx + offX + flameW, cy - 8 * sc);
+          ctx.moveTo(cx + offX - flameW, cy - 6 * sc);
+          ctx.bezierCurveTo(
+            cx + offX - flameW * 0.85, cy - 10 * sc - flameH * 0.45,
+            cx + offX + sway * 0.5 - flameW * 0.25, cy - 10 * sc - flameH * 0.8,
+            cx + offX + sway, cy - 10 * sc - flameH
+          );
+          ctx.bezierCurveTo(
+            cx + offX + sway * 0.5 + flameW * 0.25, cy - 10 * sc - flameH * 0.8,
+            cx + offX + flameW * 0.85, cy - 10 * sc - flameH * 0.45,
+            cx + offX + flameW, cy - 6 * sc
+          );
           ctx.closePath();
           ctx.fill();
         }
+        ctx.restore();
 
-        // Antique Charcoal Brazier Bowl Silhouette
+        // Glowing charcoal bed + Antique Bronze Brazier Bowl
         ctx.save();
-        ctx.fillStyle = '#141010';
-        ctx.strokeStyle = 'rgba(232, 196, 122, 0.48)';
-        ctx.lineWidth = 1.6;
+        const coalG = ctx.createRadialGradient(cx, cy - 6 * sc, 4 * sc, cx, cy - 6 * sc, 64 * sc);
+        coalG.addColorStop(0, '#ffe294');
+        coalG.addColorStop(0.5, '#e85a24');
+        coalG.addColorStop(1, '#261310');
+        ctx.fillStyle = coalG;
         ctx.beginPath();
-        ctx.ellipse(cx, cy - 5 * sc, 72 * sc, 12 * sc, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy - 5 * sc, 74 * sc, 13 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bowlG = ctx.createLinearGradient(cx - 72 * sc, cy, cx + 72 * sc, cy + 32 * sc);
+        bowlG.addColorStop(0, '#2a201b');
+        bowlG.addColorStop(0.5, '#130e0c');
+        bowlG.addColorStop(1, '#281d18');
+        ctx.fillStyle = bowlG;
+        ctx.strokeStyle = 'rgba(242, 204, 128, 0.58)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - 74 * sc, cy - 3 * sc);
+        ctx.quadraticCurveTo(cx - 56 * sc, cy + 34 * sc, cx, cy + 36 * sc);
+        ctx.quadraticCurveTo(cx + 56 * sc, cy + 34 * sc, cx + 74 * sc, cy - 3 * sc);
+        ctx.closePath();
         ctx.fill();
         ctx.stroke();
 
+        // Subtle gold rim accent on brazier
         ctx.beginPath();
-        ctx.moveTo(cx - 70 * sc, cy - 3 * sc);
-        ctx.quadraticCurveTo(cx - 54 * sc, cy + 32 * sc, cx, cy + 34 * sc);
-        ctx.quadraticCurveTo(cx + 54 * sc, cy + 32 * sc, cx + 70 * sc, cy - 3 * sc);
-        ctx.closePath();
-        ctx.fillStyle = '#0c0909';
-        ctx.fill();
+        ctx.ellipse(cx, cy - 5 * sc, 74 * sc, 13 * sc, 0, 0, Math.PI);
         ctx.stroke();
         ctx.restore();
       }
 
       function drawFireworksAndParticles() {
-        // Ascending rockets
+        // Ascending luminous rockets with tapered golden plume
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         for (const r of state.rockets) {
           if (r.trail.length > 1) {
             for (let t = 1; t < r.trail.length; t++) {
               const ratio = t / r.trail.length;
-              ctx.strokeStyle = `rgba(255, 224, 152, ${ratio * 0.85})`;
-              ctx.lineWidth = 2.5 * ratio;
+              ctx.strokeStyle = `rgba(255, 224, 152, ${(ratio * 0.92).toFixed(2)})`;
+              ctx.lineWidth = 3.4 * ratio;
+              ctx.lineCap = 'round';
               ctx.beginPath();
               ctx.moveTo(r.trail[t - 1].x, r.trail[t - 1].y);
               ctx.lineTo(r.trail[t].x, r.trail[t].y);
               ctx.stroke();
             }
           }
-          ctx.fillStyle = '#ffffff';
+          const rg = ctx.createRadialGradient(r.x, r.y, 1, r.x, r.y, 12);
+          rg.addColorStop(0, '#ffffff');
+          rg.addColorStop(0.45, 'rgba(255, 214, 128, 0.75)');
+          rg.addColorStop(1, 'rgba(255, 214, 128, 0)');
+          ctx.fillStyle = rg;
           ctx.beginPath();
-          ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2);
+          ctx.arc(r.x, r.y, 12, 0, Math.PI * 2);
           ctx.fill();
         }
 
-        // Blooming sparks
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        for (const s of state.sparks) {
-          let alpha = Math.max(0, s.life / s.maxLife);
-          if (s.glitter && alpha < 0.55 && Math.random() < 0.35) alpha *= 0.25;
-          ctx.globalAlpha = alpha;
-          ctx.strokeStyle = s.color;
-          ctx.lineWidth = s.size;
-          ctx.lineCap = 'round';
+        // Core Firework Ignition Blooms & Expanding Shockwave Rings
+        for (const b of state.bursts) {
+          const ratio = Math.max(0, b.life / b.maxLife);
+          const cg = ctx.createRadialGradient(b.x, b.y, 2, b.x, b.y, b.r * 0.85);
+          cg.addColorStop(0, b.core);
+          cg.addColorStop(0.35, b.color);
+          cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.globalAlpha = ratio * 0.62;
+          ctx.fillStyle = cg;
           ctx.beginPath();
-          ctx.moveTo(s.prevX, s.prevY);
-          ctx.lineTo(s.x, s.y);
+          ctx.arc(b.x, b.y, b.r * 0.85, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = ratio * 0.48;
+          ctx.strokeStyle = b.core;
+          ctx.lineWidth = 2.2 * ratio;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
           ctx.stroke();
         }
 
-        // Embers
+        // Blooming Sparks with Lush Multi-Segment Comet Trails
+        for (const s of state.sparks) {
+          let alpha = Math.max(0, s.life / s.maxLife);
+          if (s.glitter && alpha < 0.58 && Math.random() < 0.35) alpha *= 0.25;
+          const tr = s.trail;
+          if (tr.length > 1) {
+            ctx.strokeStyle = s.color;
+            ctx.lineCap = 'round';
+            for (let k = 1; k < tr.length; k++) {
+              const segRatio = k / tr.length;
+              ctx.globalAlpha = alpha * segRatio * 0.85;
+              ctx.lineWidth = Math.max(0.7, s.size * segRatio);
+              ctx.beginPath();
+              ctx.moveTo(tr[k - 1].x, tr[k - 1].y);
+              ctx.lineTo(tr[k].x, tr[k].y);
+              ctx.stroke();
+            }
+          }
+          // Bright hot tip head
+          ctx.globalAlpha = Math.min(1, alpha * 1.15);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, Math.max(0.9, s.size * 0.55), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Glowing Hearth Embers
         for (const e of state.embers) {
           const alpha = Math.max(0, e.life / e.maxLife);
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = alpha > 0.5 ? '#ffd480' : '#ff6b38';
+          ctx.fillStyle = alpha > 0.5 ? '#ffe094' : '#ff6b38';
           ctx.beginPath();
           ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
           ctx.fill();
@@ -2139,7 +2665,7 @@
         // Finger Gold Stardust Trails
         for (const tr of state.trails) {
           const alpha = Math.max(0, tr.life / tr.maxLife);
-          ctx.globalAlpha = alpha * 0.9;
+          ctx.globalAlpha = alpha * 0.95;
           ctx.fillStyle = tr.color;
           ctx.beginPath();
           ctx.arc(tr.x, tr.y, tr.size * alpha, 0, Math.PI * 2);
@@ -2147,12 +2673,20 @@
         }
         ctx.restore();
 
-        // Snowflakes
+        // Soft Multi-Depth Bokeh Snowflakes
         if (config.scene === 'hearth' || config.scene === 'fireworks') {
-          const activeSnow = config.scene === 'hearth' ? state.snowflakes.length : Math.floor(state.snowflakes.length * 0.32);
+          const activeSnow = config.scene === 'hearth' ? state.snowflakes.length : Math.floor(state.snowflakes.length * 0.25);
           for (let i = 0; i < activeSnow; i++) {
             const f = state.snowflakes[i];
-            ctx.fillStyle = `rgba(242, 246, 255, ${f.alpha * (config.scene === 'hearth' ? 0.9 : 0.42)})`;
+            const a = f.alpha * (config.scene === 'hearth' ? 0.95 : 0.42);
+            if (f.depth > 0.84) {
+              const sg = ctx.createRadialGradient(f.x, f.y, 0.5, f.x, f.y, f.r);
+              sg.addColorStop(0, `rgba(248, 250, 255, ${a.toFixed(2)})`);
+              sg.addColorStop(1, 'rgba(248, 250, 255, 0)');
+              ctx.fillStyle = sg;
+            } else {
+              ctx.fillStyle = `rgba(242, 246, 255, ${a.toFixed(2)})`;
+            }
             ctx.beginPath();
             ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
             ctx.fill();
