@@ -472,8 +472,81 @@
       .track-grid { grid-template-columns: 1fr; }
     }
   
+    /* Interactive Playable 8-Note Ribbon */
+    #note-ribbon {
+      position: absolute;
+      bottom: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 24;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: rgba(8, 13, 22, 0.72);
+      border: 1px solid rgba(242, 203, 120, 0.28);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      touch-action: none;
+    }
+
+    .note-key {
+      position: relative;
+      height: 36px;
+      min-width: 48px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(18, 24, 38, 0.65) 100%);
+      color: rgba(248, 242, 232, 0.9);
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.05;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .note-key .nk-num {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .note-key .nk-sol {
+      font-size: 9px;
+      opacity: 0.7;
+      margin-top: 1px;
+    }
+
+    .note-key:hover {
+      border-color: rgba(242, 203, 120, 0.55);
+      background: rgba(242, 203, 120, 0.16);
+    }
+
+    .note-key.lit {
+      transform: translateY(-4px) scale(1.08);
+      border-color: #ffe39e;
+      background: linear-gradient(135deg, rgba(242, 203, 120, 0.45), rgba(87, 220, 255, 0.38));
+      color: #ffffff;
+      box-shadow: 0 0 20px rgba(242, 203, 120, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .note-key.lit .nk-sol { opacity: 1; color: #fff8de; }
+
+    #stage-frame.compact-h #note-ribbon { bottom: 52px; padding: 4px 6px; gap: 4px; }
+    #stage-frame.compact-h .note-key { height: 30px; min-width: 42px; padding: 0 8px; }
+    #stage-frame.compact-h .note-key .nk-num { font-size: 12px; }
+    #stage-frame.compact-h .note-key .nk-sol { font-size: 8px; }
+    #touch-hint { bottom: 118px; }
+    #stage-frame.compact-h #touch-hint { bottom: 94px; }
+
     /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
-    #hud-top, #capsule-info, #touch-hint, #dock-bottom, .drawer-panel, .modal-card {
+    #hud-top, #capsule-info, #touch-hint, #note-ribbon, #dock-bottom, .drawer-panel, .modal-card {
       zoom: var(--ui-scale, 1);
     }
   </style>
@@ -514,7 +587,7 @@
         <div class="cap-poem" id="cap-poem">星河长明迎新岁 · 音律随光舞长空</div>
       </section>
 
-      <div id="touch-hint" class="ui-chrome">🎵 点击下方「播放音乐」唤醒星环频谱跳动 · 轻触主景触发节日特效</div>
+      <div id="touch-hint" class="ui-chrome">🎹 点击或滑动下方音符弹出节日特效 · 点击「播放音乐」观看实时音律谱演奏</div>
 
       <!-- Built-in Music & Ambient Mixer Drawer -->
       <div id="drawer-music" class="drawer-panel" role="dialog" aria-label="内置原创乐库与声景混音台">
@@ -544,6 +617,9 @@
           <span class="mixer-val" id="val-harp">75%</span>
         </div>
       </div>
+
+      <!-- Interactive Playable 8-Note Festival Ribbon -->
+      <div id="note-ribbon" class="ui-chrome" role="group" aria-label="可滑动与点击的节日音符琴键"></div>
 
       <!-- Bottom Interactive Dock -->
       <nav id="dock-bottom" class="ui-chrome" aria-label="节日场景与音乐律动控制栏">
@@ -737,10 +813,16 @@
           id: 'newyear_overture',
           name: '《2027 星河迎新曲》',
           shortName: '星河迎新',
+          keyName: '1=C · 钟琴',
           meta: '欢快元旦 · 明亮钟琴律动 · 108 BPM',
           bpm: 108,
           leadWave: 'triangle',
-          // 32-step (2 bars of 16th/8th) uplifting C-major / Am / F / G progression
+          scale: [
+            { midi: 72, num: '1', sol: 'Do' }, { midi: 74, num: '2', sol: 'Re' },
+            { midi: 76, num: '3', sol: 'Mi' }, { midi: 77, num: '4', sol: 'Fa' },
+            { midi: 79, num: '5', sol: 'Sol' }, { midi: 81, num: '6', sol: 'La' },
+            { midi: 83, num: '7', sol: 'Si' }, { midi: 84, num: 'i', sol: "Do'" }
+          ],
           chords: [
             [60, 64, 67, 71], [60, 64, 67, 71], [57, 60, 64, 67], [57, 60, 64, 67],
             [53, 57, 60, 64], [53, 57, 60, 64], [55, 59, 62, 67], [55, 59, 62, 67]
@@ -759,11 +841,17 @@
           id: 'spring_guzheng',
           name: '《丁未贺岁 · 东方雅韵》',
           shortName: '丁未贺岁',
+          keyName: '1=D 五声 · 古筝',
           meta: '喜庆新春 · 五声古筝拨弦 · 102 BPM',
           bpm: 102,
           leadWave: 'sawtooth',
           pluck: true,
-          // Joyous D-major Chinese Pentatonic (D E F# A B)
+          scale: [
+            { midi: 71, num: '6̣', sol: 'La,' }, { midi: 74, num: '1', sol: 'Do' },
+            { midi: 76, num: '2', sol: 'Re' }, { midi: 78, num: '3', sol: 'Mi' },
+            { midi: 81, num: '5', sol: 'Sol' }, { midi: 83, num: '6', sol: 'La' },
+            { midi: 86, num: 'i', sol: "Do'" }, { midi: 88, num: '2̇', sol: "Re'" }
+          ],
           chords: [
             [62, 66, 69], [62, 66, 69], [59, 62, 66], [59, 62, 66],
             [55, 59, 62], [57, 61, 64], [62, 66, 69], [57, 62, 69]
@@ -773,28 +861,35 @@
             74, 76, 78, 81, 86, 0, 81, 78,
             76, 74, 71, 74, 76, 0, 81, 0,
             78, 81, 83, 81, 78, 76, 74, 71,
-            74, 0, 76, 78, 74, 0, 81, 0
+            74, 0, 76, 78, 86, 0, 81, 0
           ],
           kick:   [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0],
           hat:    [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]
         },
         {
           id: 'aurora_lofi',
-          name: '《极光漫步 · 暖冬小憩》',
-          shortName: '极光漫步',
-          meta: '治愈弛放 · 零重力午休电钢 · 80 BPM',
-          bpm: 80,
+          name: '《梅雪寻芳 · 清韵琴诗》',
+          shortName: '梅雪寻芳',
+          keyName: '1=D · 晶莹电钢',
+          meta: '梅雪雅韵 · 清澈电钢小憩 · 82 BPM',
+          bpm: 82,
           leadWave: 'sine',
+          scale: [
+            { midi: 71, num: '6̣', sol: 'La,' }, { midi: 73, num: '7̣', sol: 'Si,' },
+            { midi: 74, num: '1', sol: 'Do' }, { midi: 76, num: '2', sol: 'Re' },
+            { midi: 78, num: '3', sol: 'Mi' }, { midi: 79, num: '4', sol: 'Fa' },
+            { midi: 81, num: '5', sol: 'Sol' }, { midi: 83, num: '6', sol: 'La' }
+          ],
           chords: [
             [62, 66, 69, 73], [62, 66, 69, 73], [59, 62, 66, 69], [59, 62, 66, 69],
             [55, 59, 62, 66], [55, 59, 62, 66], [57, 61, 64, 67], [57, 61, 64, 69]
           ],
           bass:   [50, 0, 0, 50, 47, 0, 0, 47, 43, 0, 0, 43, 45, 0, 52, 0],
           melody: [
-            78, 0, 0, 76, 74, 0, 73, 0,
-            71, 0, 74, 0, 78, 0, 0, 0,
-            79, 0, 78, 0, 74, 0, 71, 0,
-            73, 0, 76, 0, 74, 0, 0, 0
+            78, 0, 79, 76, 74, 0, 73, 0,
+            71, 0, 74, 76, 78, 0, 81, 0,
+            79, 0, 78, 76, 74, 0, 71, 0,
+            73, 0, 76, 78, 74, 0, 0, 0
           ],
           kick:   [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
           hat:    [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
@@ -803,9 +898,16 @@
           id: 'campfire_waltz',
           name: '《雪夜围炉 · 星空八音盒》',
           shortName: '雪夜围炉',
+          keyName: '1=C · 八音盒',
           meta: '温馨露营 · 清澈竖琴摇篮 · 88 BPM',
           bpm: 88,
           leadWave: 'triangle',
+          scale: [
+            { midi: 72, num: '1', sol: 'Do' }, { midi: 74, num: '2', sol: 'Re' },
+            { midi: 76, num: '3', sol: 'Mi' }, { midi: 77, num: '4', sol: 'Fa' },
+            { midi: 79, num: '5', sol: 'Sol' }, { midi: 81, num: '6', sol: 'La' },
+            { midi: 83, num: '7', sol: 'Si' }, { midi: 84, num: 'i', sol: "Do'" }
+          ],
           chords: [
             [60, 64, 67], [59, 62, 67], [57, 60, 64], [55, 59, 62],
             [53, 57, 60], [52, 55, 60], [50, 53, 57], [55, 59, 62]
@@ -825,7 +927,7 @@
       const FORTUNES = [
         { rank: '上上签 · 2027 元旦吉运', title: '满电出发', verse: '山海万里皆坦途，星环相伴灯火明。\n冬夜听乐迎新岁，岁岁安澜满载归。', tip: '今日宜：播放《2027 星河迎新曲》· 满电开启好心情' },
         { rank: '上吉签 · 丁未新春', title: '万事胜意', verse: '朱灯映雪千门暖，极光漫卷照清寒。\n一家围坐欢声笑，人间至味是团圆。', tip: '今日宜：切换新春灯笼主景 · 与家人共赏东方雅乐' },
-        { rank: '大吉签 · 岁时雅趣', title: '暗香浮雪', verse: '梅开岁暮报春早，清韵流光入画屏。\n舒心自在无忧虑，所行之处皆花开。', tip: '今日宜：在零重力座椅小憩十分钟 · 听一曲极光漫步' },
+        { rank: '大吉签 · 岁时雅趣', title: '暗香浮雪', verse: '梅开岁暮报春早，清韵流光入画屏。\n舒心自在无忧虑，所行之处皆花开。', tip: '今日宜：弹奏梅雪音符 · 聆听清韵琴诗' },
         { rank: '上上签 · 露营顺遂', title: '薪火兴旺', verse: '添得新柴暖岁寒，鎏金星火映星河。\n前程似锦多欢喜，出入平安福绵延。', tip: '今日宜：给篝火添一把旺柴 · 分享温暖给身边人' }
       ];
 
@@ -840,6 +942,7 @@
           this.trackIdx = 0;
           this.step = 0;
           this.nextStepTime = 0;
+          this.playOriginTime = 0;
           this.levels = { music: 0.78, fire: 0.30, wind: 0.22, harp: 0.75 };
           this.analyser = null;
           this.freqData = new Uint8Array(64);
@@ -849,6 +952,7 @@
           this.nodes = {};
           this.crackleTimer = 0;
           this.lastHarpMs = 0;
+          this.onNotePlayed = null;
         }
 
         unlock() {
@@ -912,7 +1016,10 @@
           this.trackIdx = idx;
           this.isPlaying = true;
           this.step = 0;
-          if (this.ctx) this.nextStepTime = this.ctx.currentTime + 0.04;
+          if (this.ctx) {
+            this.nextStepTime = this.ctx.currentTime + 0.04;
+            this.playOriginTime = this.nextStepTime;
+          }
         }
 
         togglePlay() {
@@ -921,9 +1028,22 @@
             this.isPlaying = false;
           } else {
             this.isPlaying = true;
-            if (this.ctx) this.nextStepTime = this.ctx.currentTime + 0.04;
+            if (this.ctx) {
+              const tr = TRACKS[this.trackIdx];
+              const stepDur = (60 / tr.bpm) / 2;
+              this.nextStepTime = this.ctx.currentTime + 0.04;
+              this.playOriginTime = this.nextStepTime - this.step * stepDur;
+            }
           }
           return this.isPlaying;
+        }
+
+        getPlaybackStepFloat() {
+          if (!this.isPlaying || !this.ctx) return this.step;
+          const tr = TRACKS[this.trackIdx];
+          const stepDur = (60 / tr.bpm) / 2;
+          const elapsed = Math.max(0, (this.ctx.currentTime - this.playOriginTime) / stepDur);
+          return elapsed % tr.melody.length;
         }
 
         _scheduleStep(time, step) {
@@ -991,6 +1111,18 @@
             filt.connect(g); g.connect(this.musicGain);
             osc.start(time); ov.start(time);
             osc.stop(time + stepDur * 2.4); ov.stop(time + stepDur * 2.4);
+
+            // Sync visual score & note-ribbon key flash to exact audio playback timestamp
+            if (typeof this.onNotePlayed === 'function') {
+              const delayMs = Math.max(0, (time - this.ctx.currentTime) * 1000);
+              const capturedTrack = this.trackIdx;
+              const capturedStep = step;
+              setTimeout(() => {
+                if (this.isPlaying && this.trackIdx === capturedTrack) {
+                  this.onNotePlayed(mMidi, capturedStep, capturedTrack);
+                }
+              }, delayMs);
+            }
           }
 
           // 4. Soft Kick Drum Pulse (Drives Bass Visualizer Bounce!)
@@ -1020,7 +1152,6 @@
 
         tick(dt, festival, energy) {
           if (this.ctx && this.ctx.state === 'running') {
-            // Schedule upcoming music steps with lookahead
             if (this.isPlaying) {
               const tr = TRACKS[this.trackIdx];
               const stepDur = (60 / tr.bpm) / 2;
@@ -1031,7 +1162,6 @@
               }
             }
 
-            // Ambient wind & subtle hearth crackle (stronger in campfire mode)
             if (this.nodes.wFilt) {
               this.nodes.wFilt.frequency.setTargetAtTime(290 + Math.sin(performance.now() * 0.0004) * 105, this.ctx.currentTime, 0.3);
             }
@@ -1044,15 +1174,12 @@
             }
           }
 
-          // Sample real FFT frequency spectrum into 32 smooth bars
           let bassSum = 0, midSum = 0;
           if (this.analyser && this.ctx && this.ctx.state === 'running') {
             this.analyser.getByteFrequencyData(this.freqData);
             for (let i = 0; i < 32; i++) {
-              // Map 0..31 across active musical bins 1..42
               const bin = Math.min(this.freqData.length - 1, Math.floor(1 + i * 1.25));
               const target = this.freqData[bin] / 255;
-              // Fast attack, graceful decay
               this.smoothBars[i] += (target - this.smoothBars[i]) * (target > this.smoothBars[i] ? 0.45 : 0.14);
               if (i < 7) bassSum += this.smoothBars[i];
               else if (i < 20) midSum += this.smoothBars[i];
@@ -1072,21 +1199,47 @@
           o.connect(g); g.connect(this.ctx.destination); o.start(n); o.stop(n + 0.026);
         }
 
+        playManualNote(midi, trackIdx = this.trackIdx) {
+          this.unlock();
+          if (!this.ctx || this.levels.harp <= 0.02) return;
+          const tr = TRACKS[trackIdx] || TRACKS[0];
+          const n = this.ctx.currentTime;
+          const freq = m2f(midi);
+          const osc = this.ctx.createOscillator();
+          const ov = this.ctx.createOscillator();
+          const filt = this.ctx.createBiquadFilter();
+          const g = this.ctx.createGain();
+          const ovG = this.ctx.createGain();
+
+          osc.type = tr.leadWave || 'triangle';
+          ov.type = 'sine';
+          osc.frequency.setValueAtTime(freq, n);
+          ov.frequency.setValueAtTime(freq * 2, n);
+          ovG.gain.value = 0.24;
+
+          filt.type = 'lowpass';
+          filt.frequency.setValueAtTime(tr.pluck ? 3600 : 2500, n);
+          filt.frequency.exponentialRampToValueAtTime(tr.pluck ? 680 : 1100, n + 0.9);
+
+          const peak = Math.max(0.08, this.levels.harp * (tr.pluck ? 0.22 : 0.18));
+          g.gain.setValueAtTime(0.0005, n);
+          g.gain.linearRampToValueAtTime(peak, n + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0006, n + 1.45);
+
+          osc.connect(filt); ov.connect(ovG); ovG.connect(filt);
+          filt.connect(g); g.connect(this.analyser || this.ctx.destination);
+          osc.start(n); ov.start(n);
+          osc.stop(n + 1.5); ov.stop(n + 1.5);
+        }
+
         playAuroraNote(nx, ny = 0.5) {
           if (!this.ctx || this.levels.harp <= 0.02) return;
           const ms = performance.now();
           if (ms - this.lastHarpMs < 75) return;
           this.lastHarpMs = ms;
-          const sc = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0, 987.77, 1174.66];
-          const f = sc[Math.max(0, Math.min(sc.length - 1, Math.floor(nx * sc.length)))];
-          const n = this.ctx.currentTime;
-          const o = this.ctx.createOscillator(), sh = this.ctx.createOscillator(), g = this.ctx.createGain(), sg = this.ctx.createGain();
-          o.type = 'sine'; sh.type = 'triangle'; o.frequency.setValueAtTime(f, n); sh.frequency.setValueAtTime(f * 2, n);
-          g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(this.levels.harp * (0.12 + (1 - ny) * 0.05), n + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, n + 2.2);
-          sg.gain.value = 0.16; o.connect(g); sh.connect(sg); sg.connect(g);
-          // Route interactive harp notes through analyser too so strumming makes the visualizer dance!
-          g.connect(this.analyser || this.ctx.destination);
-          o.start(n); sh.start(n); o.stop(n + 2.3); sh.stop(n + 2.3);
+          const tr = TRACKS[this.trackIdx] || TRACKS[0];
+          const noteObj = tr.scale[Math.max(0, Math.min(tr.scale.length - 1, Math.floor(nx * tr.scale.length)))];
+          this.playManualNote(noteObj.midi, this.trackIdx);
         }
 
         playFestiveBurst(festival) {
@@ -1149,6 +1302,7 @@
         windX: 0,
         hasInteracted: false,
         fortuneIdx: 0,
+        scoreVisAlpha: 0,
 
         stars: [],
         pines: [],
@@ -1158,6 +1312,8 @@
         petals: [],
         auroraWaves: [],
         stardust: [],
+        festivePops: [],
+        recentManualNotes: [],
         pointers: new Map()
       };
 
@@ -1165,7 +1321,9 @@
         const sc = Math.max(0.62, Math.min(2.9, state.h / 560));
         // Panoramic 32:9 positions festive centerpiece on left-third for dramatic 3-zone balance
         const x = state.isPanoramic ? state.w * 0.25 : state.w * 0.5;
-        const y = Math.min(state.h - 92 * sc, state.horizonY + Math.max(16, (state.h - state.horizonY) * 0.34));
+        const y = state.isPanoramic
+          ? Math.min(state.h - 102 * sc, state.horizonY + Math.max(16, (state.h - state.horizonY) * 0.30))
+          : Math.min(state.h - 152 * sc, state.horizonY + Math.max(4, (state.h - state.horizonY) * 0.14));
         return { x, y, scale: sc };
       }
 
@@ -1308,6 +1466,64 @@
         }
       }
 
+      function spawnFestivePop(x, y, festival, count = 3, noteNum = '') {
+        const uiSc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
+        const sc = Math.max(0.85, Math.min(2.2, uiSc));
+        const palettes = {
+          newyear: [
+            { kind: 'ny_coin', label: '2027', color: '#ffe699', glow: '#f2cb78' },
+            { kind: 'star4', label: '', color: '#57dcff', glow: '#57dcff' },
+            { kind: 'confetti_burst', label: '', color: '#ff9666', glow: '#ffe699' },
+            { kind: 'note_glyph', label: noteNum || '♪', color: '#fff3c4', glow: '#57dcff' }
+          ],
+          spring: [
+            { kind: 'mini_lantern', label: '福', color: '#ff523b', glow: '#ff6a4d' },
+            { kind: 'medallion', label: ['福', '春', '吉', '禧'][Math.floor(Math.random() * 4)], color: '#ffe294', glow: '#ff6a4d' },
+            { kind: 'cloud', label: '', color: '#f6cc74', glow: '#f2cb78' },
+            { kind: 'note_glyph', label: noteNum || '♫', color: '#ffe294', glow: '#ff5e40' }
+          ],
+          solstice: [
+            { kind: 'plum5', label: '', color: '#ff7b93', glow: '#ffb3c1' },
+            { kind: 'snowflake6', label: '', color: '#c4f5ff', glow: '#57dcff' },
+            { kind: 'jade_drop', label: '', color: '#4be8b8', glow: '#4be8b8' },
+            { kind: 'note_glyph', label: noteNum || '♪', color: '#ffd6de', glow: '#ff7b93' }
+          ],
+          campfire: [
+            { kind: 'firefly', label: '', color: '#b4ff7a', glow: '#4be8b8' },
+            { kind: 'star_ring', label: '', color: '#ffe699', glow: '#f2cb78' },
+            { kind: 'ember_star', label: '', color: '#ff9f4d', glow: '#ff7338' },
+            { kind: 'note_glyph', label: noteNum || '♫', color: '#ffe6aa', glow: '#4be8b8' }
+          ]
+        };
+        const pool = palettes[festival] || palettes.newyear;
+        for (let i = 0; i < count; i++) {
+          const tpl = (i === 0 && noteNum)
+            ? pool[Math.floor(Math.random() * (pool.length - 1))]
+            : pool[(i + Math.floor(Math.random() * pool.length)) % pool.length];
+          const spread = (Math.random() - 0.5) * 115 * sc;
+          const lift = -(82 + Math.random() * 115) * sc;
+          state.festivePops.push({
+            kind: tpl.kind,
+            label: tpl.label,
+            color: tpl.color,
+            glow: tpl.glow,
+            x: x + (Math.random() - 0.5) * 28 * sc,
+            y: y + (Math.random() - 0.5) * 14 * sc,
+            vx: spread,
+            vy: lift,
+            size: (11 + Math.random() * 9) * sc,
+            rot: (Math.random() - 0.5) * 0.6,
+            vrot: (Math.random() - 0.5) * 2.4,
+            swayPhase: Math.random() * Math.PI * 2,
+            life: 1.55 + Math.random() * 0.95,
+            maxLife: 2.5
+          });
+        }
+        if (state.festivePops.length > 96) {
+          state.festivePops.splice(0, state.festivePops.length - 96);
+        }
+      }
+
       function triggerAuroraRipple(x, y, playAudio = true) {
         const fest = FESTIVALS[config.festival];
         state.auroraWaves.push({
@@ -1332,7 +1548,22 @@
           });
         }
         if (state.stardust.length > 220) state.stardust.splice(0, state.stardust.length - 220);
-        if (playAudio) audio.playAuroraNote(x / state.w, y / Math.max(1, state.horizonY));
+        if (playAudio) {
+          const tr = TRACKS[audio.trackIdx] || TRACKS[0];
+          const sIdx = Math.max(0, Math.min(tr.scale.length - 1, Math.floor((x / Math.max(1, state.w)) * tr.scale.length)));
+          const noteObj = tr.scale[sIdx];
+          audio.playAuroraNote(x / state.w, y / Math.max(1, state.horizonY));
+          spawnFestivePop(x, y, config.festival, 2, noteObj ? noteObj.num : '');
+          if (noteObj) {
+            state.recentManualNotes.push({
+              scaleIdx: sIdx,
+              num: noteObj.num,
+              sol: noteObj.sol,
+              bornAt: state.time
+            });
+            if (state.recentManualNotes.length > 18) state.recentManualNotes.shift();
+          }
+        }
       }
 
       /* =========================================================
@@ -1470,6 +1701,28 @@
           sd.life -= dt;
           if (sd.life <= 0) state.stardust.splice(i, 1);
         }
+
+        // Update Festive Pop-Out Elements
+        for (let i = state.festivePops.length - 1; i >= 0; i--) {
+          const fp = state.festivePops[i];
+          fp.vx *= Math.pow(0.96, dt * 60);
+          fp.vy *= Math.pow(0.975, dt * 60);
+          if (fp.kind === 'confetti_burst') fp.vy += 58 * dt;
+          else if (fp.kind === 'plum5' || fp.kind === 'snowflake6') fp.vy += 22 * dt;
+          else fp.vy -= 8 * dt; // lanterns, fireflies, badges gently buoy upward
+          fp.x += (fp.vx + Math.sin(state.time * 3.2 + fp.swayPhase) * 26 + state.windX * 0.45) * dt;
+          fp.y += fp.vy * dt;
+          fp.rot += fp.vrot * dt;
+          fp.life -= dt;
+          if (fp.life <= 0) state.festivePops.splice(i, 1);
+        }
+
+        // Prune manual notes older than 5.5s & smooth score visibility alpha
+        while (state.recentManualNotes.length && state.time - state.recentManualNotes[0].bornAt > 5.5) {
+          state.recentManualNotes.shift();
+        }
+        const wantScore = (audio.isPlaying || state.recentManualNotes.length > 0) ? 1 : 0;
+        state.scoreVisAlpha += (wantScore - state.scoreVisAlpha) * Math.min(1, dt * 4.5);
       }
 
       /* =========================================================
@@ -1842,12 +2095,325 @@
         }
       }
 
+      function drawLiveNoteScore() {
+        if (state.scoreVisAlpha < 0.02) return;
+        const tr = TRACKS[audio.trackIdx] || TRACKS[0];
+        const fest = FESTIVALS[config.festival] || FESTIVALS.newyear;
+        const uiSc = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-scale')) || 1;
+        const sc = Math.max(0.82, Math.min(2.2, uiSc));
+        const serifFont = getComputedStyle(document.documentElement).getPropertyValue('--font-serif') || 'serif';
+
+        // Position cleanly in the upper-mid aurora sky, clear of #hud-top, #capsule-info, and centerpiece
+        const panelW = state.isPanoramic
+          ? Math.min(state.w * 0.44, 720 * sc)
+          : Math.min(state.w * 0.78, 740 * sc);
+        const panelH = state.isPanoramic
+          ? Math.min(122 * sc, Math.max(82 * sc, state.horizonY * 0.29))
+          : Math.min(108 * sc, Math.max(76 * sc, state.horizonY * 0.23));
+        const panelX = state.isPanoramic
+          ? Math.max(state.w * 0.34, (state.w - panelW) * 0.52)
+          : (state.w - panelW) * 0.5;
+        let panelY = state.isPanoramic
+          ? Math.max(70 * sc, state.horizonY * 0.16)
+          : Math.max(210 * sc, state.horizonY * 0.40);
+        if (!state.isPanoramic) {
+          const capEl = document.getElementById('capsule-info');
+          if (capEl && !capEl.classList.contains('hidden')) {
+            const cr = canvas.getBoundingClientRect();
+            const capR = capEl.getBoundingClientRect();
+            const capBotY = ((capR.bottom - cr.top) / Math.max(1, cr.height)) * state.h;
+            panelY = Math.max(panelY, capBotY + 12 * sc);
+          }
+        }
+
+        ctx.save();
+        ctx.globalAlpha = state.scoreVisAlpha;
+
+        // Translucent frosted musical staff backdrop
+        const bgGrad = ctx.createLinearGradient(panelX, panelY, panelX + panelW, panelY + panelH);
+        bgGrad.addColorStop(0, 'rgba(8, 13, 22, 0.52)');
+        bgGrad.addColorStop(0.5, 'rgba(12, 19, 32, 0.62)');
+        bgGrad.addColorStop(1, 'rgba(8, 13, 22, 0.52)');
+        ctx.fillStyle = bgGrad;
+        ctx.strokeStyle = 'rgba(242, 203, 120, 0.26)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(panelX, panelY, panelW, panelH, 16 * sc);
+        ctx.fill();
+        ctx.stroke();
+
+        // Header bar inside staff card
+        const padX = 16 * sc;
+        const headerY = panelY + 15 * sc;
+        ctx.font = `600 ${Math.round(11.5 * sc)}px ${serifFont}`;
+        ctx.fillStyle = '#ffe5a3';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        const modeTag = audio.isPlaying ? '♪ 实时音律谱' : '♪ 自由弹奏谱';
+        ctx.fillText(`${modeTag} · ${tr.name}`, panelX + padX, headerY);
+
+        ctx.font = `500 ${Math.round(10.5 * sc)}px sans-serif`;
+        ctx.fillStyle = fest.accent;
+        ctx.textAlign = 'right';
+        ctx.fillText(tr.keyName || 'C大调', panelX + panelW - padX, headerY);
+
+        // 5-line golden musical staff
+        const staffLeft = panelX + padX;
+        const staffRight = panelX + panelW - padX;
+        const staffTop = panelY + 32 * sc;
+        const staffBot = panelY + panelH - 16 * sc;
+        const staffH = Math.max(36 * sc, staffBot - staffTop);
+
+        ctx.strokeStyle = 'rgba(242, 203, 120, 0.22)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 5; i++) {
+          const ly = staffTop + (i / 4) * staffH;
+          ctx.beginPath();
+          ctx.moveTo(staffLeft, ly);
+          ctx.lineTo(staffRight, ly);
+          ctx.stroke();
+        }
+
+        // Clip note rendering strictly inside the staff area
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(staffLeft, panelY + 22 * sc, staffRight - staffLeft, panelH - 26 * sc);
+        ctx.clip();
+
+        const playheadX = staffLeft + (staffRight - staffLeft) * 0.26;
+
+        // Luminous playhead bar
+        const phGrad = ctx.createLinearGradient(0, staffTop - 6 * sc, 0, staffBot + 6 * sc);
+        phGrad.addColorStop(0, 'rgba(242, 203, 120, 0)');
+        phGrad.addColorStop(0.5, fest.barColorA);
+        phGrad.addColorStop(1, 'rgba(242, 203, 120, 0)');
+        ctx.strokeStyle = phGrad;
+        ctx.lineWidth = 2.2 * sc;
+        ctx.beginPath();
+        ctx.moveTo(playheadX, staffTop - 6 * sc);
+        ctx.lineTo(playheadX, staffBot + 6 * sc);
+        ctx.stroke();
+
+        const scaleLen = Math.max(2, tr.scale.length);
+        const pitchToY = (sIdx) => {
+          const norm = Math.max(0, Math.min(1, sIdx / (scaleLen - 1)));
+          return staffBot - norm * staffH;
+        };
+        const findScaleIndex = (midi) => {
+          let bestIdx = 0, bestDiff = 999;
+          for (let i = 0; i < tr.scale.length; i++) {
+            const d = Math.abs(tr.scale[i].midi - midi);
+            if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+          }
+          return bestIdx;
+        };
+
+        const pts = [];
+        if (audio.isPlaying && tr.melody && tr.melody.length) {
+          const curStep = audio.getPlaybackStepFloat();
+          const stepPx = Math.max(24 * sc, (staffRight - staffLeft) / 15.5);
+          const melLen = tr.melody.length;
+          const startStep = Math.floor(curStep) - 5;
+          const endStep = Math.ceil(curStep) + 14;
+
+          for (let s = startStep; s <= endStep; s++) {
+            const mIdx = ((s % melLen) + melLen) % melLen;
+            const midi = tr.melody[mIdx];
+            if (!midi || midi <= 0) continue;
+            const sIdx = findScaleIndex(midi);
+            const noteObj = tr.scale[sIdx];
+            const nx = playheadX + (s - curStep) * stepPx;
+            const ny = pitchToY(sIdx);
+            const dist = Math.abs(s - curStep);
+            const isActive = dist < 0.65;
+            const isPast = s < curStep - 0.35;
+            pts.push({ x: nx, y: ny, num: noteObj.num, sol: noteObj.sol, isActive, isPast, dist });
+          }
+        } else if (state.recentManualNotes.length) {
+          const pxPerSec = 95 * sc;
+          for (const mn of state.recentManualNotes) {
+            const age = state.time - mn.bornAt;
+            const nx = playheadX + 38 * sc - age * pxPerSec;
+            const ny = pitchToY(mn.scaleIdx);
+            const isActive = age < 0.35;
+            pts.push({ x: nx, y: ny, num: mn.num, sol: mn.sol, isActive, isPast: age >= 0.35, dist: age });
+          }
+        }
+
+        // Melodic connecting ribbon
+        if (pts.length > 1) {
+          ctx.save();
+          ctx.strokeStyle = fest.barColorB;
+          ctx.globalAlpha = state.scoreVisAlpha * 0.42;
+          ctx.lineWidth = 2 * sc;
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Individual glowing Jianpu noteheads
+        for (const p of pts) {
+          const baseR = (p.isActive ? 11.5 : 8.8) * sc;
+          if (p.isActive) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const halo = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, baseR * 2.5);
+            halo.addColorStop(0, fest.barColorA);
+            halo.addColorStop(0.5, fest.barColorB);
+            halo.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, baseR * 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.save();
+          ctx.fillStyle = p.isActive ? '#fff7dc' : (p.isPast ? 'rgba(242, 203, 120, 0.34)' : 'rgba(20, 32, 48, 0.88)');
+          ctx.strokeStyle = p.isActive ? fest.barColorA : (p.isPast ? 'rgba(242, 203, 120, 0.45)' : fest.barColorB);
+          ctx.lineWidth = (p.isActive ? 2.2 : 1.4) * sc;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, baseR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = p.isActive ? '#121824' : '#f4f8ff';
+          ctx.font = `700 ${Math.round((p.isActive ? 11 : 9.5) * sc)}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(p.num, p.x, p.y + 0.5);
+          ctx.restore();
+        }
+
+        ctx.restore(); // end clip
+        ctx.restore();
+      }
+
+      function drawFestivePops() {
+        if (!state.festivePops.length) return;
+        const serifFont = getComputedStyle(document.documentElement).getPropertyValue('--font-serif') || 'serif';
+        for (const fp of state.festivePops) {
+          const progress = 1 - fp.life / fp.maxLife;
+          const fadeIn = Math.min(1, progress / 0.14);
+          const fadeOut = Math.min(1, fp.life / (fp.maxLife * 0.38));
+          const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut));
+          const scalePop = progress < 0.18 ? 0.55 + (progress / 0.18) * 0.55 : 1.1 - progress * 0.18;
+          const r = fp.size * scalePop;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(fp.x, fp.y);
+          ctx.rotate(fp.rot);
+
+          if (fp.kind === 'ny_coin') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 14;
+            ctx.fillStyle = 'rgba(24, 18, 10, 0.78)';
+            ctx.strokeStyle = fp.color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, r * 1.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fff5d1';
+            ctx.font = `700 ${Math.round(r * 0.78)}px ${serifFont}`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(fp.label, 0, 0.5);
+          } else if (fp.kind === 'star4' || fp.kind === 'ember_star') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 14;
+            ctx.fillStyle = fp.color;
+            ctx.beginPath();
+            for (let k = 0; k < 8; k++) {
+              const ang = (k / 8) * Math.PI * 2;
+              const rad = k % 2 === 0 ? r * 1.15 : r * 0.34;
+              if (k === 0) ctx.moveTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+              else ctx.lineTo(Math.cos(ang) * rad, Math.sin(ang) * rad);
+            }
+            ctx.closePath(); ctx.fill();
+          } else if (fp.kind === 'confetti_burst') {
+            ctx.fillStyle = fp.color;
+            ctx.fillRect(-r * 0.65, -r * 0.34, r * 1.3, r * 0.68);
+          } else if (fp.kind === 'mini_lantern') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 14;
+            const lg = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r * 1.1);
+            lg.addColorStop(0, '#ffd480'); lg.addColorStop(0.55, '#e84532'); lg.addColorStop(1, '#991812');
+            ctx.fillStyle = lg;
+            ctx.beginPath(); ctx.ellipse(0, 0, r * 0.82, r * 0.96, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#f2cb78';
+            ctx.fillRect(-r * 0.42, -r * 1.05, r * 0.84, r * 0.18);
+            ctx.fillRect(-r * 0.36, r * 0.88, r * 0.72, r * 0.18);
+            ctx.strokeStyle = '#f2cb78'; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.moveTo(0, r * 1.05); ctx.lineTo(0, r * 1.55); ctx.stroke();
+          } else if (fp.kind === 'medallion') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 14;
+            ctx.fillStyle = 'rgba(148, 22, 16, 0.88)';
+            ctx.strokeStyle = '#ffe294'; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.roundRect(-r * 0.82, -r * 0.82, r * 1.64, r * 1.64, r * 0.25); ctx.fill(); ctx.stroke();
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fff5d1';
+            ctx.font = `700 ${Math.round(r * 0.96)}px ${serifFont}`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(fp.label, 0, 1);
+          } else if (fp.kind === 'cloud') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 10;
+            ctx.strokeStyle = fp.color; ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(-r * 0.45, 0, r * 0.42, Math.PI * 0.6, Math.PI * 1.9);
+            ctx.arc(0, -r * 0.18, r * 0.52, Math.PI * 1.05, Math.PI * 1.95);
+            ctx.arc(r * 0.5, 0, r * 0.38, Math.PI * 1.2, Math.PI * 0.4);
+            ctx.stroke();
+          } else if (fp.kind === 'plum5') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 12;
+            ctx.fillStyle = fp.color;
+            for (let k = 0; k < 5; k++) {
+              const ang = (k / 5) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.arc(Math.cos(ang) * r * 0.48, Math.sin(ang) * r * 0.48, r * 0.42, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#fff2b2';
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.24, 0, Math.PI * 2); ctx.fill();
+          } else if (fp.kind === 'snowflake6') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 12;
+            ctx.strokeStyle = fp.color; ctx.lineWidth = 1.6;
+            for (let k = 0; k < 6; k++) {
+              const ang = (k / 6) * Math.PI * 2;
+              ctx.beginPath();
+              ctx.moveTo(0, 0);
+              ctx.lineTo(Math.cos(ang) * r, Math.sin(ang) * r);
+              ctx.stroke();
+            }
+          } else if (fp.kind === 'jade_drop' || fp.kind === 'firefly') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 16;
+            ctx.fillStyle = fp.color;
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.46, 0, Math.PI * 2); ctx.fill();
+          } else if (fp.kind === 'star_ring') {
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 14;
+            ctx.strokeStyle = fp.color; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(0, 0, r * 0.85, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            // note_glyph
+            ctx.shadowColor = fp.glow; ctx.shadowBlur = 14;
+            ctx.fillStyle = fp.color;
+            ctx.font = `700 ${Math.round(r * 1.15)}px ${serifFont}`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(fp.label || '♪', 0, 0);
+          }
+
+          ctx.restore();
+        }
+      }
+
       function render() {
         drawAuroraSky();
         drawTerrain();
         drawAudioSpectrumVisualizer();
+        drawLiveNoteScore();
         drawFestiveCenterpiece();
         drawParticles();
+        drawFestivePops();
       }
 
       /* =========================================================
@@ -1868,6 +2434,122 @@
       const playMusicLabel = document.getElementById('play-music-label');
       const drawerMusic = document.getElementById('drawer-music');
       const btnOpenMusic = document.getElementById('btn-open-music');
+      const noteRibbon = document.getElementById('note-ribbon');
+      let lastRibbonTrackIdx = -1;
+      const keyFlashTimers = new Map();
+
+      function getKeyCanvasPos(keyEl) {
+        const cr = canvas.getBoundingClientRect();
+        const kr = keyEl.getBoundingClientRect();
+        const cx = ((kr.left + kr.width * 0.5 - cr.left) / Math.max(1, cr.width)) * state.w;
+        const cy = ((kr.top - cr.top) / Math.max(1, cr.height)) * state.h;
+        return {
+          x: Math.max(40, Math.min(state.w - 40, cx)),
+          y: Math.max(60, Math.min(state.h - 75, cy - 10))
+        };
+      }
+
+      function flashNoteKey(idx, durationMs = 260) {
+        const keyEl = noteRibbon.querySelector(`.note-key[data-idx="${idx}"]`);
+        if (!keyEl) return null;
+        keyEl.classList.add('lit');
+        if (keyFlashTimers.has(idx)) clearTimeout(keyFlashTimers.get(idx));
+        keyFlashTimers.set(idx, setTimeout(() => {
+          keyEl.classList.remove('lit');
+          keyFlashTimers.delete(idx);
+        }, durationMs));
+        return keyEl;
+      }
+
+      function triggerNoteKeyPlay(idx) {
+        const tr = TRACKS[audio.trackIdx] || TRACKS[0];
+        const noteObj = tr.scale[idx];
+        if (!noteObj) return;
+        audio.unlock();
+        dismissHint();
+        audio.playManualNote(noteObj.midi, audio.trackIdx);
+        const keyEl = flashNoteKey(idx, 300);
+        const pos = keyEl ? getKeyCanvasPos(keyEl) : { x: state.w * ((idx + 0.5) / tr.scale.length), y: state.h - 110 };
+        state.recentManualNotes.push({
+          scaleIdx: idx,
+          num: noteObj.num,
+          sol: noteObj.sol,
+          bornAt: state.time
+        });
+        if (state.recentManualNotes.length > 18) state.recentManualNotes.shift();
+        triggerAuroraRipple(pos.x, Math.min(state.horizonY - 28, pos.y - 45), false);
+        spawnFestivePop(pos.x, pos.y, config.festival, 4, noteObj.num);
+        state.heroEnergy = Math.min(1.5, state.heroEnergy + 0.14);
+      }
+
+      function renderNoteRibbon() {
+        if (lastRibbonTrackIdx === audio.trackIdx && noteRibbon.children.length > 0) return;
+        lastRibbonTrackIdx = audio.trackIdx;
+        const tr = TRACKS[audio.trackIdx] || TRACKS[0];
+        noteRibbon.innerHTML = '';
+        tr.scale.forEach((n, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'note-key';
+          btn.dataset.idx = String(idx);
+          btn.dataset.midi = String(n.midi);
+          btn.setAttribute('aria-label', `音符 ${n.num} ${n.sol}`);
+          btn.innerHTML = `<span class="nk-num">${n.num}</span><span class="nk-sol">${n.sol}</span>`;
+          noteRibbon.appendChild(btn);
+        });
+      }
+
+      // Click & Continuous Slide Glissando across #note-ribbon
+      let activeRibbonPointer = null;
+      let lastSlidKeyIdx = -1;
+
+      noteRibbon.addEventListener('pointerdown', (e) => {
+        const keyEl = e.target.closest('.note-key');
+        if (!keyEl) return;
+        e.stopPropagation();
+        activeRibbonPointer = e.pointerId;
+        const idx = Number(keyEl.dataset.idx);
+        lastSlidKeyIdx = idx;
+        triggerNoteKeyPlay(idx);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (activeRibbonPointer === null || e.pointerId !== activeRibbonPointer) return;
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        const keyEl = hit && hit.closest ? hit.closest('.note-key') : null;
+        if (!keyEl || !noteRibbon.contains(keyEl)) return;
+        const idx = Number(keyEl.dataset.idx);
+        if (idx !== lastSlidKeyIdx) {
+          lastSlidKeyIdx = idx;
+          triggerNoteKeyPlay(idx);
+        }
+      });
+
+      const endRibbonSlide = (e) => {
+        if (activeRibbonPointer !== null && e.pointerId === activeRibbonPointer) {
+          activeRibbonPointer = null;
+          lastSlidKeyIdx = -1;
+        }
+      };
+      window.addEventListener('pointerup', endRibbonSlide);
+      window.addEventListener('pointercancel', endRibbonSlide);
+
+      // Sync automatic melody playback to #note-ribbon keys & festive pop bursts
+      audio.onNotePlayed = (midi, step, trackIdx) => {
+        if (trackIdx !== audio.trackIdx) return;
+        const tr = TRACKS[trackIdx] || TRACKS[0];
+        let bestIdx = 0, bestDiff = 999;
+        for (let i = 0; i < tr.scale.length; i++) {
+          const d = Math.abs(tr.scale[i].midi - midi);
+          if (d < bestDiff) { bestDiff = d; bestIdx = i; }
+        }
+        const noteObj = tr.scale[bestIdx];
+        const keyEl = flashNoteKey(bestIdx, 260);
+        if (keyEl && noteObj) {
+          const pos = getKeyCanvasPos(keyEl);
+          spawnFestivePop(pos.x, pos.y, config.festival, 2, noteObj.num);
+        }
+      };
 
       function syncPlayButton() {
         const tr = TRACKS[audio.trackIdx];
@@ -1876,6 +2558,7 @@
         document.querySelectorAll('.track-card').forEach((el, idx) => {
           el.classList.toggle('active', idx === audio.trackIdx);
         });
+        renderNoteRibbon();
       }
 
       function closeMusicDrawer() {
