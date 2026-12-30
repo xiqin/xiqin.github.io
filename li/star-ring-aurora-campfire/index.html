@@ -471,6 +471,11 @@
       .setting-row { flex-direction: column; align-items: flex-start; }
       .track-grid { grid-template-columns: 1fr; }
     }
+  
+    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
+    #hud-top, #capsule-info, #touch-hint, #dock-bottom, .drawer-panel, .modal-card {
+      zoom: var(--ui-scale, 1);
+    }
   </style>
 </head>
 <body>
@@ -1157,7 +1162,7 @@
       };
 
       function getHeroPos() {
-        const sc = Math.max(0.62, Math.min(1.06, state.h / 560));
+        const sc = Math.max(0.62, Math.min(2.9, state.h / 560));
         // Panoramic 32:9 positions festive centerpiece on left-third for dramatic 3-zone balance
         const x = state.isPanoramic ? state.w * 0.25 : state.w * 0.5;
         const y = Math.min(state.h - 92 * sc, state.horizonY + Math.max(16, (state.h - state.horizonY) * 0.34));
@@ -2027,6 +2032,22 @@
       syncPlayButton();
       requestAnimationFrame(loop);
     })();
+  </script>
+  <script>
+      // Adaptive car-screen UI scale (scales cleanly on 2.5K/3K/6K Li Auto screens without affecting canvas pointer math)
+      (function initCarScreenScale() {
+        function applyCarScale() {
+          const vw = window.innerWidth || document.documentElement.clientWidth;
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          const aspect = vw / Math.max(1, vh);
+          const refW = aspect > 2.2 ? 1920 : 1280;
+          const refH = aspect > 2.2 ? 560 : 720;
+          const s = Math.max(1, Math.min(2.8, Math.min(vw / refW, vh / refH)));
+          document.documentElement.style.setProperty('--ui-scale', s.toFixed(3));
+        }
+        applyCarScale();
+        window.addEventListener('resize', applyCarScale);
+      })();
   </script>
 </body>
 </html>

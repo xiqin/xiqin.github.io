@@ -876,6 +876,11 @@
       color: var(--muted);
       margin-top: 10px;
     }
+  
+    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
+    #hud-top, .side-panel, .p2-strip, .p2-controls, .zen-toolbar, .board-banner, .combo-toast, .modal-box {
+      zoom: var(--ui-scale, 1);
+    }
   </style>
 </head>
 <body>
@@ -2537,6 +2542,22 @@
       updateHUD();
       requestAnimationFrame(tick);
     })();
+  </script>
+  <script>
+      // Adaptive car-screen UI scale (scales cleanly on 2.5K/3K/6K Li Auto screens without affecting canvas pointer math)
+      (function initCarScreenScale() {
+        function applyCarScale() {
+          const vw = window.innerWidth || document.documentElement.clientWidth;
+          const vh = window.innerHeight || document.documentElement.clientHeight;
+          const aspect = vw / Math.max(1, vh);
+          const refW = aspect > 2.2 ? 1920 : 1280;
+          const refH = aspect > 2.2 ? 560 : 720;
+          const s = Math.max(1, Math.min(2.8, Math.min(vw / refW, vh / refH)));
+          document.documentElement.style.setProperty('--ui-scale', s.toFixed(3));
+        }
+        applyCarScale();
+        window.addEventListener('resize', applyCarScale);
+      })();
   </script>
 </body>
 </html>
