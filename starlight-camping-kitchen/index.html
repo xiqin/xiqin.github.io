@@ -1,0 +1,2055 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>移动的家 · 星空露营料理台 | 理想大屏AI创意大赛</title>
+  <meta name="description" content="专为理想汽车全景屏与双联屏打造的亲子协作露营烹饪游戏：多点触控烤棉花糖、煎牛排堡、冲热可可、做鲜果松饼，招待原创森林小伙伴。原创作者：老田有理想啊。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080d17'/%3E%3Ccircle cx='32' cy='36' r='16' fill='%23f5b85c'/%3E%3Ccircle cx='32' cy='36' r='9' fill='%23fff3cf'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-oled: #050810;
+      --surface: rgba(16, 20, 30, 0.86);
+      --surface-strong: rgba(18, 22, 32, 0.96);
+      --border-hairline: rgba(245, 198, 118, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.13);
+      --text-primary: #fbf6ec;
+      --text-secondary: rgba(244, 234, 216, 0.72);
+      --text-muted: rgba(226, 214, 194, 0.48);
+      --amber: #f5b85c;
+      --amber-bright: #ffe09e;
+      --coral: #ff7750;
+      --mint: #4ce0a8;
+      --cyan: #57d8f5;
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-oled);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      touch-action: none;
+    }
+
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #101728 0%, #050810 78%);
+    }
+
+    #stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060a14;
+      transition: width 0.22s ease, height 0.22s ease, border-radius 0.22s ease;
+    }
+
+    #stage-frame.sim-panoramic {
+      width: min(98vw, calc(94vh * 32 / 9));
+      height: min(94vh, calc(98vw * 9 / 32));
+      border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(245, 198, 118, 0.25), 0 24px 80px rgba(0, 0, 0, 0.88);
+    }
+
+    #stage-frame.sim-single {
+      width: min(96vw, calc(94vh * 16 / 9));
+      height: min(94vh, calc(96vw * 9 / 16));
+      border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(245, 198, 118, 0.25), 0 24px 80px rgba(0, 0, 0, 0.88);
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Top HUD (z-index 40 above home/result overlays) */
+    #hud-top {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 40;
+      gap: 10px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      height: 40px;
+      min-width: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(30, 36, 52, 0.92);
+      border-color: var(--border-hairline);
+    }
+
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+    /* Center Status Bar */
+    #status-pill {
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 46px;
+      padding: 0 20px;
+      border-radius: 999px;
+      background: rgba(12, 16, 26, 0.84);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.24s ease, transform 0.24s ease;
+    }
+
+    #status-pill.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--amber-bright);
+    }
+
+    .stat-val.mint { color: var(--mint); }
+    .stat-val.cyan { color: var(--cyan); }
+
+    .fever-meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .fever-bar-bg {
+      width: 78px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+
+    .fever-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f5b85c 0%, #4ce0a8 100%);
+      transition: width 0.2s ease;
+    }
+
+    /* Event Banner */
+    #toast-banner {
+      position: absolute;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(16, 22, 34, 0.92);
+      border: 1px solid rgba(245, 184, 92, 0.45);
+      color: var(--amber-bright);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 25;
+      white-space: nowrap;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    #toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Home Overlay */
+    #overlay-home {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 64px 24px 20px;
+      background: radial-gradient(ellipse at 50% 42%, rgba(15, 23, 38, 0.72) 0%, rgba(5, 8, 16, 0.92) 78%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #overlay-home.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .hero-block {
+      text-align: center;
+      max-width: 760px;
+      margin-bottom: 22px;
+    }
+
+    .hero-kicker {
+      font-size: 12px;
+      letter-spacing: 0.24em;
+      color: var(--amber);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-size: clamp(26px, 3.6vw, 44px);
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      color: #fffaf0;
+      line-height: 1.18;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      font-size: clamp(13px, 1.3vw, 15px);
+      color: var(--text-secondary);
+      line-height: 1.55;
+      letter-spacing: 0.03em;
+    }
+
+    .mode-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      width: min(760px, 92%);
+      margin-bottom: 18px;
+    }
+
+    .mode-card {
+      text-align: left;
+      padding: 20px 22px 18px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(26, 30, 42, 0.9) 0%, rgba(12, 15, 24, 0.96) 100%);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(245, 184, 92, 0.55);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .mode-card:active { transform: scale(0.98); }
+
+    .mode-card.featured {
+      background: linear-gradient(155deg, rgba(44, 34, 24, 0.92) 0%, rgba(14, 17, 26, 0.96) 100%);
+      border-color: rgba(245, 184, 92, 0.42);
+    }
+
+    .mode-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+    }
+
+    .mode-card[data-mode="relax"] .mode-tag { color: var(--mint); }
+    .mode-name { font-size: 20px; font-weight: 800; letter-spacing: 0.03em; }
+    .mode-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; flex: 1; }
+    .mode-cta { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--amber-bright); }
+    .mode-card[data-mode="relax"] .mode-cta { color: var(--mint); }
+
+    .home-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px 22px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .home-footer strong { color: var(--text-secondary); }
+
+    /* Result Overlay */
+    #overlay-result {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 8, 16, 0.8);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.26s ease, visibility 0.26s ease;
+    }
+
+    #overlay-result.visible { opacity: 1; visibility: visible; }
+
+    .result-box {
+      width: min(460px, 90%);
+      padding: 28px 26px;
+      border-radius: 24px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-hairline);
+      text-align: center;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
+    }
+
+    .result-stars {
+      font-size: 32px;
+      letter-spacing: 8px;
+      color: var(--amber-bright);
+      margin-bottom: 8px;
+    }
+
+    .result-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+    .result-score { font-size: 40px; font-weight: 800; color: var(--amber-bright); font-variant-numeric: tabular-nums; margin: 8px 0; }
+    .result-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 22px; }
+    .result-actions { display: flex; gap: 12px; justify-content: center; }
+
+    .btn-amber, .btn-ghost {
+      height: 44px;
+      padding: 0 24px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-amber { background: linear-gradient(135deg, #f8cf7c 0%, #e59c43 100%); color: #191005; }
+    .btn-ghost { background: rgba(255, 255, 255, 0.09); color: var(--text-primary); border: 1px solid var(--border-subtle); }
+
+    /* Settings Modal */
+    #modal-settings {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(3, 5, 11, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    #modal-settings.open { opacity: 1; visibility: visible; }
+
+    .settings-sheet {
+      width: min(550px, 94%);
+      max-height: 88%;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+      padding: 20px 22px 22px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 14px;
+    }
+
+    .sheet-title { font-size: 18px; font-weight: 700; letter-spacing: 0.05em; color: var(--amber-bright); }
+    .sheet-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.07); color: var(--text-primary); font-size: 18px; cursor: pointer; }
+
+    .creator-card {
+      padding: 13px 15px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(245, 184, 92, 0.14) 0%, rgba(76, 224, 168, 0.08) 100%);
+      border: 1px solid rgba(245, 184, 92, 0.34);
+      margin-bottom: 14px;
+    }
+
+    .creator-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+    .creator-row:last-child { margin-bottom: 0; }
+    .creator-label { font-size: 12px; color: var(--text-secondary); }
+    .creator-value { font-size: 14px; font-weight: 700; color: var(--amber-bright); }
+    .creator-note { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .setting-row:last-of-type { border-bottom: none; }
+    .setting-info { display: flex; flex-direction: column; gap: 2px; }
+    .setting-name { font-size: 14px; font-weight: 600; }
+    .setting-hint { font-size: 12px; color: var(--text-muted); }
+
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active { background: var(--amber); color: #191005; }
+    .screen-badge { font-size: 12px; color: var(--mint); font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(76, 224, 168, 0.14); border: 1px solid rgba(76, 224, 168, 0.3); }
+
+    .volume-wrap { display: flex; align-items: center; gap: 10px; }
+    .volume-slider { width: 112px; accent-color: var(--amber); cursor: pointer; }
+
+    /* Compact Height Rules for 32:9 Panoramic Displays */
+    #stage-frame.compact-height #overlay-home { padding: 46px 20px 10px; }
+    #stage-frame.compact-height .hero-block { margin-bottom: 10px; }
+    #stage-frame.compact-height .hero-kicker { font-size: 11px; margin-bottom: 3px; }
+    #stage-frame.compact-height .hero-title { font-size: clamp(20px, 2.6vw, 28px); margin-bottom: 4px; }
+    #stage-frame.compact-height .hero-sub { font-size: 12px; line-height: 1.35; }
+    #stage-frame.compact-height .mode-row { gap: 12px; margin-bottom: 10px; }
+    #stage-frame.compact-height .mode-card { padding: 11px 15px; gap: 4px; border-radius: 14px; }
+    #stage-frame.compact-height .mode-name { font-size: 16px; }
+    #stage-frame.compact-height .mode-desc { font-size: 11.5px; line-height: 1.35; }
+    #stage-frame.compact-height .mode-cta { margin-top: 2px; font-size: 12px; }
+    #stage-frame.compact-height .home-footer { font-size: 11px; gap: 6px 16px; }
+    #stage-frame.compact-height #hud-top { top: 8px; }
+    #stage-frame.compact-height .hud-btn { height: 34px; padding: 0 11px; font-size: 12px; }
+    #stage-frame.compact-height #status-pill { height: 36px; padding: 0 14px; gap: 12px; }
+    #stage-frame.compact-height .stat-val { font-size: 17px; }
+
+    @media (max-width: 720px) {
+      .mode-row { grid-template-columns: 1fr; gap: 10px; }
+      .hud-btn span.btn-text { display: none; }
+      .setting-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="stage-frame">
+      <canvas id="game-canvas" aria-label="移动的家星空露营料理台画布"></canvas>
+
+      <!-- Top HUD -->
+      <header id="hud-top">
+        <div class="hud-group">
+          <button id="btn-home" class="hud-btn" type="button" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span class="btn-text">模式</span>
+          </button>
+          <button id="btn-restart" class="hud-btn" type="button" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="btn-text">重开</span>
+          </button>
+        </div>
+
+        <div id="status-pill" aria-live="polite">
+          <div class="stat-item">
+            <span class="stat-label">评分</span>
+            <span class="stat-val" id="hud-score">0</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label" id="hud-time-label">剩余</span>
+            <span class="stat-val cyan" id="hud-time">90s</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">连击</span>
+            <span class="stat-val mint" id="hud-combo">×1</span>
+          </div>
+          <div class="fever-meter-wrap" title="极光狂欢热度">
+            <span class="stat-label" id="hud-fever-label">极光热度</span>
+            <div class="fever-bar-bg"><div class="fever-bar-fill" id="fever-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <button id="btn-mute" class="hud-btn" type="button" title="音效开关">
+            <svg id="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <button id="btn-fullscreen" class="hud-btn" type="button" title="切换全屏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span class="btn-text" id="fullscreen-text">全屏</span>
+          </button>
+          <button id="btn-settings" class="hud-btn" type="button" title="设置与创作者信息">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="btn-text">设置</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="toast-banner" role="status">星空极光狂欢时刻 · 双倍得分！</div>
+
+      <!-- Home Overlay -->
+      <main id="overlay-home">
+        <div class="hero-block">
+          <div class="hero-kicker">理想大屏AI创意大赛 · A赛道 亲子互动游戏</div>
+          <h1 class="hero-title">移动的家 · 星空露营料理台</h1>
+          <p class="hero-sub">在星空营地开一家森林露营餐车！支持多指分工协作，轻点或拖拽食材：篝火烤棉花糖、滋滋牛排堡、暖冬热可可、鲜果松饼，一起招待可爱的森林小伙伴。</p>
+        </div>
+
+        <section class="mode-row" aria-label="选择游戏模式">
+          <button class="mode-card featured" type="button" data-mode="challenge" id="mode-btn-challenge">
+            <span class="mode-tag">双人默契协作 · 90秒冲三星</span>
+            <span class="mode-name">星空营业挑战</span>
+            <span class="mode-desc">全景屏下左烤台 + 右甜品吧台分工协作！注意把控烤网火候，连击出餐触发「极光双倍狂欢」。</span>
+            <span class="mode-cta">开张营业 →</span>
+          </button>
+          <button class="mode-card" type="button" data-mode="relax" id="mode-btn-relax">
+            <span class="mode-tag">低龄宝宝友好 · 永不烤焦</span>
+            <span class="mode-name">轻松亲子模式</span>
+            <span class="mode-desc">无时间焦虑、不烤焦食材，森林小动物耐心等候。适合带娃在露营或充电等待时轻松互动。</span>
+            <span class="mode-cta">温馨开玩 →</span>
+          </button>
+        </section>
+
+        <div class="home-footer">
+          <span>安全提示：<strong>请确保车辆处于驻车（P挡）状态下体验</strong></span>
+          <span>适配状态：<strong id="home-screen-status">自动识别中</strong></span>
+          <span>点击下方食材开始制作 · 熟透后点击或拖拽送给对应小动物</span>
+        </div>
+      </main>
+
+      <!-- Result Overlay -->
+      <section id="overlay-result" aria-live="assertive">
+        <div class="result-box">
+          <div class="result-stars" id="result-stars">★★★</div>
+          <h2 class="result-title" id="result-title">今晚营地大丰收！</h2>
+          <div class="result-score" id="result-score">1,280 分</div>
+          <p class="result-sub" id="result-sub">共招待 14 位森林小伙伴 · 最高连击 ×6 · 历史最佳 1,280 分</p>
+          <div class="result-actions">
+            <button class="btn-amber" type="button" id="btn-rematch">再开一局</button>
+            <button class="btn-ghost" type="button" id="btn-back-menu">切换模式</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+        <div class="settings-sheet">
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="settings-heading">设置与作品信息</h2>
+            <button class="sheet-close" type="button" id="btn-close-settings" aria-label="关闭设置">×</button>
+          </div>
+
+          <div class="creator-card">
+            <div class="creator-row">
+              <span class="creator-label">原创作者（理想社区昵称）</span>
+              <span class="creator-value" id="creator-nickname">老田有理想啊</span>
+            </div>
+            <div class="creator-row">
+              <span class="creator-label">参赛作品</span>
+              <span class="creator-value" style="color:var(--text-primary);font-weight:600;">移动的家 · 星空露营料理台</span>
+            </div>
+            <div class="creator-row">
+              <span class="creator-label">参赛赛道</span>
+              <span class="creator-value" style="color:var(--mint);font-weight:600;">A赛道 · 互动游戏方向</span>
+            </div>
+            <p class="creator-note">
+              全部角色、美食插画与音效均为 100% 原创纯前端实时绘制与合成，无第三方知名 IP 侵权、零外链、零登录、零隐私数据收集、不调用车控接口。请于安全驻车状态下体验。
+            </p>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">当前屏幕适配状态</span>
+              <span class="setting-hint">全景屏自动展开四工位双人流水线，单屏自动紧凑适配</span>
+            </div>
+            <span class="screen-badge" id="settings-screen-badge">自动适配</span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">屏幕比例视图（方便演示测试）</span>
+              <span class="setting-hint">车机上保持「自动填满」即可</span>
+            </div>
+            <div class="seg-group" id="seg-viewport">
+              <button class="seg-btn active" type="button" data-val="auto">自动填满</button>
+              <button class="seg-btn" type="button" data-val="panoramic">全景 32:9</button>
+              <button class="seg-btn" type="button" data-val="single">单屏 16:9</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">挑战模式局时长</span>
+              <span class="setting-hint">设置星空营业挑战的倒计时长</span>
+            </div>
+            <div class="seg-group" id="seg-duration">
+              <button class="seg-btn" type="button" data-val="60">60秒</button>
+              <button class="seg-btn active" type="button" data-val="90">90秒</button>
+              <button class="seg-btn" type="button" data-val="120">120秒</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">合成音效音量</span>
+              <span class="setting-hint">篝火滋滋烤制声、出餐清脆叮咚与极光和弦</span>
+            </div>
+            <div class="volume-wrap">
+              <input id="slider-volume" class="volume-slider" type="range" min="0" max="100" value="75" />
+              <span id="volume-readout" style="font-size:12px;color:var(--text-secondary);min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">75%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. Procedural Cozy Camping SFX Engine (Web Audio)
+      ========================================================= */
+      class KitchenAudio {
+        constructor() {
+          this.ctx = null;
+          this.master = null;
+          this.muted = false;
+          this.volume = 0.75;
+        }
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.muted ? 0 : this.volume;
+            this.master.connect(this.ctx.destination);
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        }
+        setVolume(v) {
+          this.volume = Math.max(0, Math.min(1, v));
+          if (this.master && !this.muted) this.master.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+        }
+        setMuted(m) {
+          this.muted = m;
+          if (this.master) this.master.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, 0.02);
+        }
+        playPop(pitch = 420) {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(pitch, now); osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.075);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.2, now + 0.008); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          osc.connect(g); g.connect(this.master); osc.start(now); osc.stop(now + 0.1);
+        }
+        playSizzle() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime, sr = this.ctx.sampleRate, len = Math.floor(sr * 0.24), buf = this.ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+          const src = this.ctx.createBufferSource(); src.buffer = buf;
+          const filt = this.ctx.createBiquadFilter(); filt.type = 'highpass'; filt.frequency.value = 2600;
+          const g = this.ctx.createGain(); g.gain.value = 0.14;
+          src.connect(filt); filt.connect(g); g.connect(this.master); src.start(now);
+        }
+        playReady() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          [659.25, 880].forEach((f, i) => {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.06;
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.24);
+          });
+        }
+        playServe(combo = 1) {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime, scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
+          const base = scale[Math.min(scale.length - 1, Math.max(0, combo - 1))];
+          [base, base * 1.25, base * 1.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.055;
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+            osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.36);
+          });
+        }
+        playBurn() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, now); osc.frequency.exponentialRampToValueAtTime(95, now + 0.22);
+          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(g); g.connect(this.master); osc.start(now); osc.stop(now + 0.26);
+        }
+        playFever() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.07;
+            osc.type = 'sine'; osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+            osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.58);
+          });
+        }
+      }
+      const sfx = new KitchenAudio();
+
+      /* =========================================================
+         2. Recipes & Original Forest Friends Catalog
+      ========================================================= */
+      const RECIPES = [
+        { id: 'marshmallow', name: '烤棉花糖', cookTime: 3.0, burnTime: 7.5, points: 100, accent: '#ffe8b8', stationName: '篝火烤架' },
+        { id: 'burger',      name: '露营牛排堡', cookTime: 3.8, burnTime: 8.5, points: 130, accent: '#ff9058', stationName: '铁板烤炉' },
+        { id: 'cocoa',       name: '暖冬热可可', cookTime: 2.6, burnTime: 99,  points: 95,  accent: '#d99a6c', stationName: '热可可壶' },
+        { id: 'pancake',     name: '鲜果松饼',   cookTime: 3.2, burnTime: 8.2, points: 115, accent: '#ff7b89', stationName: '松饼煎锅' }
+      ];
+
+      const ANIMALS = [
+        { id: 'deer',   name: '星光小鹿', fur: '#d59a63', belly: '#f7e1c2', ear: '#b87a45', fav: ['marshmallow', 'pancake'] },
+        { id: 'bear',   name: '暖冬棕熊', fur: '#8c5a3c', belly: '#d9b596', ear: '#6b422a', fav: ['burger', 'cocoa'] },
+        { id: 'fox',    name: '橘绒小狐', fur: '#e2763b', belly: '#fff1dc', ear: '#4a2b20', fav: ['marshmallow', 'burger'] },
+        { id: 'rabbit', name: '雪团小兔', fur: '#ebe7df', belly: '#ffffff', ear: '#f4b5bc', fav: ['cocoa', 'pancake'] }
+      ];
+
+      /* =========================================================
+         3. State & Layout Engine
+      ========================================================= */
+      const stageFrame = document.getElementById('stage-frame');
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const overlayHome = document.getElementById('overlay-home');
+      const overlayResult = document.getElementById('overlay-result');
+      const modalSettings = document.getElementById('modal-settings');
+      const statusPill = document.getElementById('status-pill');
+      const toastBanner = document.getElementById('toast-banner');
+
+      const config = { duration: 90, viewportMode: 'auto' };
+
+      const state = {
+        screen: 'home', // 'home' | 'playing' | 'paused' | 'result'
+        mode: 'challenge', // 'challenge' | 'relax'
+        w: 1280,
+        h: 720,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        isPanoramic: false,
+        time: 0,
+
+        score: 0,
+        bestScore: Number(localStorage.getItem('lx_camping_kitchen_best') || 0),
+        servedCount: 0,
+        timeLeft: 90,
+        combo: 0,
+        maxCombo: 0,
+        fever: 0,      // 0..100
+        feverTime: 0,  // >0 when Aurora Fever active
+
+        stars: [],
+        customers: [],      // slots matching customerSlots.length
+        customerSlots: [],  // geometry
+        stations: [],       // 4 interactive cooking stations, each with 2 slots!
+        flyingDishes: [],
+        particles: [],
+        floatingTexts: [],
+        drags: new Map(),   // pointerId -> { stationIdx, slotIdx, recipeId, x, y }
+        toastTimeout: null
+      };
+
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('show');
+        clearTimeout(state.toastTimeout);
+        state.toastTimeout = setTimeout(() => toastBanner.classList.remove('show'), 2200);
+      }
+
+      function computeLayout() {
+        const rect = stageFrame.getBoundingClientRect();
+        state.w = Math.max(320, Math.floor(rect.width));
+        state.h = Math.max(240, Math.floor(rect.height));
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(state.w * state.dpr);
+        canvas.height = Math.floor(state.h * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+        const aspect = state.w / state.h;
+        state.isPanoramic = aspect >= 2.15;
+        stageFrame.classList.toggle('compact-height', state.h < 480);
+
+        document.getElementById('home-screen-status').textContent = state.isPanoramic
+          ? `全景屏双人流水线 (${aspect.toFixed(1)}:1)`
+          : `双联屏单屏料理台 (${aspect.toFixed(1)}:1)`;
+        document.getElementById('settings-screen-badge').textContent = state.isPanoramic
+          ? '全景屏超宽流水线'
+          : '双联屏单屏料理台';
+
+        // Regenerate twinkling stars cleanly
+        const sc = state.isPanoramic ? 110 : 75;
+        state.stars = [];
+        for (let i = 0; i < sc; i++) {
+          state.stars.push({
+            x: Math.random() * state.w,
+            y: Math.random() * (state.h * 0.44),
+            r: 0.7 + Math.random() * 1.4,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+
+        const w = state.w, h = state.h;
+        const counterY = Math.floor(h * (h < 460 ? 0.50 : 0.49));
+        const custCount = state.isPanoramic ? 4 : 3;
+
+        // Customer seats along starry campsite window
+        state.customerSlots = [];
+        const usableW = w * (state.isPanoramic ? 0.86 : 0.88);
+        const startX = (w - usableW) * 0.5;
+        for (let i = 0; i < custCount; i++) {
+          const cx = startX + ((i + 0.5) / custCount) * usableW;
+          state.customerSlots.push({
+            x: cx,
+            y: counterY - Math.min(26, h * 0.04),
+            w: usableW / custCount - 18,
+            counterY
+          });
+        }
+        // Adjust active customers array length smoothly on aspect switch
+        while (state.customers.length < custCount) state.customers.push(null);
+        if (state.customers.length > custCount) state.customers.length = custCount;
+
+        // 4 Cooking Stations along the wood & cast-iron counter (1 per recipe, 2 cook slots each!)
+        const padX = state.isPanoramic ? w * 0.04 : w * 0.03;
+        const gap = state.isPanoramic ? 18 : 12;
+        const stationW = (w - padX * 2 - gap * 3) / 4;
+        const stationY = counterY + (h < 460 ? 12 : 18);
+        const stationH = h - stationY - (h < 460 ? 10 : 18);
+
+        if (state.stations.length === 0) {
+          RECIPES.forEach((rec) => {
+            state.stations.push({
+              recipe: rec,
+              slots: [
+                { state: 'empty', progress: 0, burn: 0, readyNotified: false },
+                { state: 'empty', progress: 0, burn: 0, readyNotified: false }
+              ],
+              rect: { x: 0, y: 0, w: 0, h: 0 },
+              slotRects: [{}, {}],
+              sourceBtn: {}
+            });
+          });
+        }
+
+        state.stations.forEach((st, i) => {
+          const sx = padX + i * (stationW + gap);
+          st.rect = { x: sx, y: stationY, w: stationW, h: stationH };
+          const btnH = Math.max(36, Math.min(48, stationH * 0.25));
+          const slotsAreaH = stationH - btnH - 22;
+          const slotGap = 8;
+          const slotW = (stationW - 20 - slotGap) / 2;
+          const slotH = Math.max(46, Math.min(slotsAreaH - 20, stationH * 0.46));
+          const slotY = stationY + Math.max(24, (stationH - btnH - slotH) * 0.52);
+
+          st.slotRects = [
+            { x: sx + 10, y: slotY, w: slotW, h: slotH },
+            { x: sx + 10 + slotW + slotGap, y: slotY, w: slotW, h: slotH }
+          ];
+          st.sourceBtn = {
+            x: sx + 10,
+            y: stationY + stationH - btnH - 8,
+            w: stationW - 20,
+            h: btnH
+          };
+        });
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => computeLayout()).observe(stageFrame);
+      }
+
+      /* =========================================================
+         4. Game Lifecycle & Customer Spawner
+      ========================================================= */
+      function createCustomer(slotIdx) {
+        const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+        // Prefer animal favorite 60% of time, else random recipe for fun variety
+        const wants = [];
+        const orderCount = (state.mode === 'challenge' && state.servedCount >= 4 && Math.random() < 0.35) ? 2 : 1;
+        for (let k = 0; k < orderCount; k++) {
+          const rid = Math.random() < 0.6
+            ? animal.fav[Math.floor(Math.random() * animal.fav.length)]
+            : RECIPES[Math.floor(Math.random() * RECIPES.length)].id;
+          wants.push({ recipeId: rid, served: false });
+        }
+        const maxPatience = state.mode === 'relax' ? 999 : (orderCount === 2 ? 32 : 24);
+        return {
+          slotIdx,
+          animal,
+          wants,
+          patience: maxPatience,
+          maxPatience,
+          enterAnim: 0,
+          happyTimer: 0,
+          bobPhase: Math.random() * Math.PI * 2
+        };
+      }
+
+      function startGame(mode) {
+        sfx.unlock();
+        state.mode = mode;
+        state.screen = 'playing';
+        state.score = 0;
+        state.servedCount = 0;
+        state.timeLeft = config.duration;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.fever = 0;
+        state.feverTime = 0;
+        state.flyingDishes = [];
+        state.particles = [];
+        state.floatingTexts = [];
+        state.drags.clear();
+
+        // Reset cooking stations
+        state.stations.forEach((st) => {
+          st.slots.forEach((sl) => { sl.state = 'empty'; sl.progress = 0; sl.burn = 0; sl.readyNotified = false; });
+        });
+
+        // Spawn initial customers
+        state.customers = state.customerSlots.map((_, idx) => createCustomer(idx));
+
+        overlayHome.classList.add('hidden');
+        overlayResult.classList.remove('visible');
+        statusPill.classList.add('visible');
+        document.getElementById('btn-home').style.display = 'inline-flex';
+        document.getElementById('btn-restart').style.display = 'inline-flex';
+        document.getElementById('hud-time-label').textContent = mode === 'relax' ? '模式' : '剩余';
+
+        syncHUD();
+        showToast(mode === 'relax' ? '🌲 轻松亲子模式开张 · 永不烤焦，慢慢享受烹饪！' : '✨ 星空餐车开张 · 轻点下方食材上锅，熟了即送！');
+      }
+
+      function returnHome() {
+        state.screen = 'home';
+        overlayHome.classList.remove('hidden');
+        overlayResult.classList.remove('visible');
+        statusPill.classList.remove('visible');
+        document.getElementById('btn-home').style.display = 'none';
+        document.getElementById('btn-restart').style.display = 'none';
+      }
+
+      function syncHUD() {
+        document.getElementById('hud-score').textContent = state.score.toLocaleString();
+        document.getElementById('hud-time').textContent = state.mode === 'relax' ? '无限' : `${Math.ceil(Math.max(0, state.timeLeft))}s`;
+        document.getElementById('hud-combo').textContent = `×${Math.max(1, state.combo)}`;
+        const pct = state.feverTime > 0 ? (state.feverTime / 10) * 100 : state.fever;
+        document.getElementById('fever-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
+        document.getElementById('hud-fever-label').textContent = state.feverTime > 0 ? '极光双倍!' : '极光热度';
+      }
+
+      function emitParticles(x, y, color, count = 16) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 40 + Math.random() * 170;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 35,
+            size: 2 + Math.random() * 3.5,
+            color,
+            life: 0.45 + Math.random() * 0.45,
+            maxLife: 0.9
+          });
+        }
+        if (state.particles.length > 220) state.particles.splice(0, state.particles.length - 220);
+      }
+
+      function emitFloatText(x, y, text, color = '#ffe09e') {
+        state.floatingTexts.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
+      }
+
+      /* =========================================================
+         5. Tactile Actions: Cook, Serve, Drag, Discard Burnt
+      ========================================================= */
+      function placeIngredientOnStation(stIdx) {
+        const st = state.stations[stIdx];
+        const emptySlot = st.slots.find((sl) => sl.state === 'empty');
+        if (!emptySlot) {
+          // If one is ready, smart-serve it on tap for effortless flow!
+          const readyIdx = st.slots.findIndex((sl) => sl.state === 'ready');
+          if (readyIdx >= 0) {
+            tryDeliverSlot(stIdx, readyIdx, null);
+          } else {
+            showToast(`${st.recipe.stationName}已满，稍等出锅哦！`);
+          }
+          return;
+        }
+        emptySlot.state = 'cooking';
+        emptySlot.progress = 0;
+        emptySlot.burn = 0;
+        emptySlot.readyNotified = false;
+        sfx.playPop(380 + stIdx * 65);
+        if (stIdx < 2) sfx.playSizzle();
+        const r = st.slotRects[st.slots.indexOf(emptySlot)];
+        emitParticles(r.x + r.w / 2, r.y + r.h / 2, st.recipe.accent, 10);
+      }
+
+      function tryDeliverSlot(stIdx, slotIdx, preferredCustIdx = null) {
+        const st = state.stations[stIdx];
+        const sl = st.slots[slotIdx];
+        const sRect = st.slotRects[slotIdx];
+        const sx = sRect.x + sRect.w / 2;
+        const sy = sRect.y + sRect.h / 2;
+
+        if (sl.state === 'burnt') {
+          // Clean burnt dish with 1 tap!
+          sl.state = 'empty';
+          sl.progress = 0;
+          sl.burn = 0;
+          sfx.playPop(240);
+          emitParticles(sx, sy, '#8892a6', 12);
+          emitFloatText(sx, sy - 10, '已清理烤焦食材', '#cbd5e1');
+          return true;
+        }
+
+        if (sl.state !== 'ready') return false;
+
+        // Find matching customer (preferred first, otherwise most urgent matching customer)
+        let targetCustIdx = -1;
+        let targetWantIdx = -1;
+
+        if (preferredCustIdx !== null && state.customers[preferredCustIdx] && state.customers[preferredCustIdx].happyTimer <= 0) {
+          const wIdx = state.customers[preferredCustIdx].wants.findIndex((w) => !w.served && w.recipeId === st.recipe.id);
+          if (wIdx >= 0) {
+            targetCustIdx = preferredCustIdx;
+            targetWantIdx = wIdx;
+          }
+        }
+
+        if (targetCustIdx < 0) {
+          let lowestPatience = Infinity;
+          state.customers.forEach((c, cIdx) => {
+            if (!c || c.happyTimer > 0) return;
+            const wIdx = c.wants.findIndex((w) => !w.served && w.recipeId === st.recipe.id);
+            if (wIdx >= 0 && c.patience < lowestPatience) {
+              lowestPatience = c.patience;
+              targetCustIdx = cIdx;
+              targetWantIdx = wIdx;
+            }
+          });
+        }
+
+        if (targetCustIdx < 0) {
+          emitFloatText(sx, sy - 16, '暂无小伙伴点这道菜', '#ffd09c');
+          sfx.playPop(220);
+          return false;
+        }
+
+        // Consume slot & launch flying dish animation toward customer!
+        sl.state = 'empty';
+        sl.progress = 0;
+        sl.burn = 0;
+        sl.readyNotified = false;
+
+        const cust = state.customers[targetCustIdx];
+        cust.wants[targetWantIdx].served = true;
+
+        const cSlot = state.customerSlots[targetCustIdx];
+        state.flyingDishes.push({
+          recipeId: st.recipe.id,
+          sx, sy,
+          tx: cSlot.x,
+          ty: cSlot.y - 45,
+          t: 0,
+          duration: 0.28
+        });
+
+        // Score & Fever
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        const feverMult = state.feverTime > 0 ? 2 : 1;
+        const comboBonus = Math.min(80, (state.combo - 1) * 15);
+        const gained = (st.recipe.points + comboBonus) * feverMult;
+        state.score += gained;
+        state.servedCount++;
+        sfx.playServe(state.combo);
+        emitParticles(cSlot.x, cSlot.y - 40, '#ffe09e', 22);
+        emitFloatText(cSlot.x, cSlot.y - 78, `+${gained}${feverMult > 1 ? ' 极光×2' : ''}`, feverMult > 1 ? '#4ce0a8' : '#ffe09e');
+
+        if (state.feverTime <= 0) {
+          state.fever = Math.min(100, state.fever + 24);
+          if (state.fever >= 100) {
+            state.fever = 0;
+            state.feverTime = 10;
+            sfx.playFever();
+            showToast('🌌 星空极光狂欢时刻开启 · 10秒双倍评分！');
+          }
+        }
+
+        // Check if customer order is completely fulfilled
+        if (cust.wants.every((w) => w.served)) {
+          cust.happyTimer = 0.72;
+          emitParticles(cSlot.x, cSlot.y - 52, '#4ce0a8', 24);
+        } else {
+          // Partial order served boosts patience nicely
+          cust.patience = Math.min(cust.maxPatience, cust.patience + 7);
+        }
+
+        syncHUD();
+        return true;
+      }
+
+      /* =========================================================
+         6. Multi-Touch Pointer Input (Supports Tap + Drag Simultaneously!)
+      ========================================================= */
+      function getCanvasPt(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * state.w,
+          y: ((e.clientY - rect.top) / rect.height) * state.h
+        };
+      }
+
+      function hitRect(pt, r) {
+        return pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y && pt.y <= r.y + r.h;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        sfx.unlock();
+        if (state.screen !== 'playing') return;
+        const pt = getCanvasPt(e);
+
+        // 1. Check Source Ingredient Buttons (one tap puts item on stove!)
+        for (let i = 0; i < state.stations.length; i++) {
+          const st = state.stations[i];
+          if (hitRect(pt, st.sourceBtn)) {
+            placeIngredientOnStation(i);
+            return;
+          }
+        }
+
+        // 2. Check Cooking Slots (tap empty to cook; tap/drag ready to serve; tap burnt to clean)
+        for (let i = 0; i < state.stations.length; i++) {
+          const st = state.stations[i];
+          for (let j = 0; j < st.slots.length; j++) {
+            if (hitRect(pt, st.slotRects[j])) {
+              const sl = st.slots[j];
+              if (sl.state === 'empty') {
+                placeIngredientOnStation(i);
+              } else if (sl.state === 'burnt') {
+                tryDeliverSlot(i, j, null);
+              } else if (sl.state === 'ready') {
+                canvas.setPointerCapture(e.pointerId);
+                state.drags.set(e.pointerId, {
+                  stationIdx: i,
+                  slotIdx: j,
+                  recipeId: st.recipe.id,
+                  startX: pt.x,
+                  startY: pt.y,
+                  x: pt.x,
+                  y: pt.y
+                });
+                sfx.playPop(580);
+              }
+              return;
+            }
+          }
+        }
+
+        // 3. Tapping a Customer directly auto-delivers any ready dish they ordered!
+        for (let cIdx = 0; cIdx < state.customerSlots.length; cIdx++) {
+          const cs = state.customerSlots[cIdx];
+          const cust = state.customers[cIdx];
+          if (!cust || cust.happyTimer > 0) continue;
+          if (Math.abs(pt.x - cs.x) < cs.w * 0.46 && pt.y < cs.counterY + 10 && pt.y > 46) {
+            for (const want of cust.wants) {
+              if (want.served) continue;
+              const stIdx = state.stations.findIndex((s) => s.recipe.id === want.recipeId);
+              if (stIdx >= 0) {
+                const slIdx = state.stations[stIdx].slots.findIndex((sl) => sl.state === 'ready');
+                if (slIdx >= 0) {
+                  tryDeliverSlot(stIdx, slIdx, cIdx);
+                  return;
+                }
+              }
+            }
+          }
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!state.drags.has(e.pointerId)) return;
+        const d = state.drags.get(e.pointerId);
+        const pt = getCanvasPt(e);
+        d.x = pt.x;
+        d.y = pt.y;
+      });
+
+      function finishDrag(e) {
+        if (!state.drags.has(e.pointerId)) return;
+        const d = state.drags.get(e.pointerId);
+        state.drags.delete(e.pointerId);
+        const pt = getCanvasPt(e);
+        const moved = Math.hypot(pt.x - d.startX, pt.y - d.startY);
+
+        // If quick tap (< 24px), auto-deliver to matching customer!
+        if (moved < 24) {
+          tryDeliverSlot(d.stationIdx, d.slotIdx, null);
+          return;
+        }
+
+        // Otherwise check which customer it was dropped onto
+        let hitCust = null;
+        for (let cIdx = 0; cIdx < state.customerSlots.length; cIdx++) {
+          const cs = state.customerSlots[cIdx];
+          if (Math.abs(pt.x - cs.x) < cs.w * 0.5 && pt.y < cs.counterY + 40) {
+            hitCust = cIdx;
+            break;
+          }
+        }
+        tryDeliverSlot(d.stationIdx, d.slotIdx, hitCust);
+      }
+
+      canvas.addEventListener('pointerup', finishDrag);
+      canvas.addEventListener('pointercancel', finishDrag);
+
+      /* =========================================================
+         7. Update Simulation Loop
+      ========================================================= */
+      function update(dt) {
+        state.time += dt;
+
+        // Particles & floating texts update always
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 240 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 38 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+        for (let i = state.flyingDishes.length - 1; i >= 0; i--) {
+          const fd = state.flyingDishes[i];
+          fd.t += dt;
+          if (fd.t >= fd.duration) state.flyingDishes.splice(i, 1);
+        }
+
+        if (state.screen !== 'playing') return;
+
+        // Fever countdown
+        if (state.feverTime > 0) {
+          state.feverTime = Math.max(0, state.feverTime - dt);
+          syncHUD();
+        }
+
+        // Challenge mode timer
+        if (state.mode === 'challenge') {
+          state.timeLeft -= dt;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            syncHUD();
+            finishRound();
+            return;
+          }
+        }
+
+        // Update Cooking Stations
+        state.stations.forEach((st, stIdx) => {
+          st.slots.forEach((sl, slIdx) => {
+            if (sl.state === 'cooking') {
+              const speedBoost = state.feverTime > 0 ? 1.35 : 1.0;
+              sl.progress += (dt * speedBoost) / st.recipe.cookTime;
+              if (sl.progress >= 1) {
+                sl.progress = 1;
+                sl.state = 'ready';
+                if (!sl.readyNotified) {
+                  sl.readyNotified = true;
+                  sfx.playReady();
+                  const r = st.slotRects[slIdx];
+                  emitParticles(r.x + r.w / 2, r.y + r.h / 2, '#ffe09e', 10);
+                }
+              }
+            } else if (sl.state === 'ready' && state.mode === 'challenge' && st.recipe.burnTime < 50) {
+              // Gentle burn countdown only in Challenge mode for grill items
+              sl.burn += dt / st.recipe.burnTime;
+              if (sl.burn >= 1) {
+                sl.state = 'burnt';
+                state.combo = 0;
+                sfx.playBurn();
+                const r = st.slotRects[slIdx];
+                emitFloatText(r.x + r.w / 2, r.y, '哎呀烤焦啦 · 轻点清理', '#ff8266');
+                syncHUD();
+              }
+            }
+          });
+        });
+
+        // Update Customers
+        for (let i = 0; i < state.customers.length; i++) {
+          const c = state.customers[i];
+          if (!c) {
+            state.customers[i] = createCustomer(i);
+            continue;
+          }
+          c.enterAnim = Math.min(1, c.enterAnim + dt * 3.8);
+          c.bobPhase += dt * 2.8;
+
+          if (c.happyTimer > 0) {
+            c.happyTimer -= dt;
+            if (c.happyTimer <= 0) {
+              state.customers[i] = createCustomer(i);
+            }
+          } else if (state.mode === 'challenge') {
+            c.patience -= dt;
+            if (c.patience <= 0) {
+              // Customer leaves gently
+              state.combo = 0;
+              const cs = state.customerSlots[i];
+              emitFloatText(cs.x, cs.y - 60, '小伙伴先去逛营地啦', '#9fb3d4');
+              state.customers[i] = createCustomer(i);
+              syncHUD();
+            }
+          }
+        }
+      }
+
+      function finishRound() {
+        state.screen = 'result';
+        const isRecord = state.score > state.bestScore;
+        if (isRecord) {
+          state.bestScore = state.score;
+          localStorage.setItem('lx_camping_kitchen_best', String(state.bestScore));
+        }
+        const stars = state.score >= 1500 ? '★★★' : state.score >= 850 ? '★★☆' : '★☆☆';
+        document.getElementById('result-stars').textContent = stars;
+        document.getElementById('result-title').textContent = isRecord ? '刷新营地最高人气纪录！' : '今晚星空露营大丰收！';
+        document.getElementById('result-score').textContent = `${state.score.toLocaleString()} 分`;
+        document.getElementById('result-sub').textContent = `共招待 ${state.servedCount} 位森林小伙伴 · 最高连击 ×${Math.max(1, state.maxCombo)} · 历史最佳 ${state.bestScore.toLocaleString()} 分`;
+        sfx.playFever();
+        overlayResult.classList.add('visible');
+      }
+
+      /* =========================================================
+         8. Rich Original Vector Food, Animal & Campsite Renderer
+      ========================================================= */
+      function drawDishIcon(recipeId, x, y, r, status = 'ready') {
+        ctx.save();
+        ctx.translate(x, y);
+        const burnt = status === 'burnt';
+        if (burnt) ctx.filter = 'brightness(0.42) saturate(0.2)';
+
+        if (recipeId === 'marshmallow') {
+          // Skewer stick
+          ctx.strokeStyle = '#c99b66';
+          ctx.lineWidth = Math.max(2, r * 0.13);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.95, r * 0.65);
+          ctx.lineTo(r * 0.88, -r * 0.65);
+          ctx.stroke();
+
+          // Two fluffy toasted marshmallows
+          [-0.28, 0.34].forEach((off) => {
+            ctx.save();
+            ctx.translate(off * r, -off * r * 0.72);
+            ctx.rotate(-0.62);
+            ctx.fillStyle = status === 'cooking' ? '#fffdf8' : '#fff0cf';
+            ctx.beginPath();
+            ctx.roundRect(-r * 0.34, -r * 0.28, r * 0.68, r * 0.56, r * 0.18);
+            ctx.fill();
+            if (status === 'ready') {
+              ctx.fillStyle = 'rgba(218, 128, 52, 0.55)';
+              ctx.beginPath();
+              ctx.ellipse(0, -r * 0.08, r * 0.24, r * 0.12, 0, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          });
+        } else if (recipeId === 'burger') {
+          // Bottom bun
+          ctx.fillStyle = '#d98f45';
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.78, r * 0.18, r * 1.56, r * 0.36, r * 0.18);
+          ctx.fill();
+          // Patty
+          ctx.fillStyle = status === 'cooking' ? '#a84738' : '#63321e';
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.82, -r * 0.04, r * 1.64, r * 0.28, r * 0.12);
+          ctx.fill();
+          // Lettuce & cheese
+          ctx.fillStyle = '#5bd17f';
+          ctx.fillRect(-r * 0.76, -r * 0.14, r * 1.52, r * 0.12);
+          ctx.fillStyle = '#f8c84b';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.65, -r * 0.02);
+          ctx.lineTo(r * 0.65, -r * 0.02);
+          ctx.lineTo(0, r * 0.18);
+          ctx.closePath();
+          ctx.fill();
+          // Top dome bun + sesame
+          ctx.fillStyle = '#e89d4e';
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.12, r * 0.76, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fff3d1';
+          [-0.32, 0, 0.3].forEach((sx, idx) => {
+            ctx.beginPath();
+            ctx.arc(sx * r, -r * (0.45 + (idx === 1 ? 0.1 : 0)), r * 0.06, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (recipeId === 'cocoa') {
+          // Handle
+          ctx.strokeStyle = '#e56f54';
+          ctx.lineWidth = Math.max(2.5, r * 0.16);
+          ctx.beginPath();
+          ctx.arc(r * 0.56, r * 0.06, r * 0.28, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+          // Camping enamel mug
+          ctx.fillStyle = '#e56f54';
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.62, -r * 0.36, r * 1.24, r * 0.96, [4, 4, r * 0.24, r * 0.24]);
+          ctx.fill();
+          // Cocoa top & whipped cream cloud
+          ctx.fillStyle = '#5e3422';
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.34, r * 0.58, r * 0.18, 0, 0, Math.PI * 2);
+          ctx.fill();
+          if (status === 'ready') {
+            ctx.fillStyle = '#fff9ee';
+            ctx.beginPath();
+            ctx.arc(-r * 0.18, -r * 0.42, r * 0.22, 0, Math.PI * 2);
+            ctx.arc(r * 0.16, -r * 0.42, r * 0.2, 0, Math.PI * 2);
+            ctx.arc(0, -r * 0.56, r * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // Pancake stack
+          ctx.fillStyle = '#c8833c';
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.28, r * 0.82, r * 0.32, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#e39e4c';
+          ctx.beginPath();
+          ctx.ellipse(0, r * 0.04, r * 0.78, r * 0.3, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f2b761';
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.2, r * 0.72, r * 0.28, 0, 0, Math.PI * 2);
+          ctx.fill();
+          // Berry & honey butter pat
+          ctx.fillStyle = '#ff5c72';
+          ctx.beginPath();
+          ctx.arc(-r * 0.18, -r * 0.34, r * 0.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff3b8';
+          ctx.beginPath();
+          ctx.roundRect(r * 0.04, -r * 0.44, r * 0.3, r * 0.22, 4);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawAnimalAvatar(animal, x, y, scale, isHappy) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+
+        // Soft shoulders
+        ctx.fillStyle = animal.fur;
+        ctx.beginPath();
+        ctx.ellipse(0, 34, 34, 22, 0, Math.PI, 0);
+        ctx.fill();
+
+        // Cozy camping scarf
+        ctx.fillStyle = animal.id === 'deer' ? '#d9534f' : animal.id === 'bear' ? '#4ce0a8' : animal.id === 'fox' ? '#f5b85c' : '#57d8f5';
+        ctx.beginPath();
+        ctx.roundRect(-22, 16, 44, 11, 5);
+        ctx.fill();
+
+        // Ears / Antlers
+        if (animal.id === 'deer') {
+          ctx.strokeStyle = '#7d5434';
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          [-1, 1].forEach((dir) => {
+            ctx.beginPath();
+            ctx.moveTo(dir * 14, -22);
+            ctx.lineTo(dir * 22, -42);
+            ctx.moveTo(dir * 18, -32);
+            ctx.lineTo(dir * 10, -39);
+            ctx.stroke();
+          });
+          ctx.fillStyle = animal.fur;
+          [-1, 1].forEach((dir) => { ctx.beginPath(); ctx.ellipse(dir * 25, -12, 11, 6, dir * 0.4, 0, Math.PI * 2); ctx.fill(); });
+        } else if (animal.id === 'rabbit') {
+          [-1, 1].forEach((dir) => {
+            ctx.fillStyle = animal.fur;
+            ctx.beginPath(); ctx.ellipse(dir * 12, -36, 8, 22, dir * 0.14, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = animal.ear;
+            ctx.beginPath(); ctx.ellipse(dir * 12, -35, 4, 15, dir * 0.14, 0, Math.PI * 2); ctx.fill();
+          });
+        } else if (animal.id === 'fox') {
+          [-1, 1].forEach((dir) => {
+            ctx.fillStyle = animal.fur;
+            ctx.beginPath(); ctx.moveTo(dir * 8, -22); ctx.lineTo(dir * 26, -38); ctx.lineTo(dir * 26, -12); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = animal.ear;
+            ctx.beginPath(); ctx.moveTo(dir * 18, -31); ctx.lineTo(dir * 26, -38); ctx.lineTo(dir * 26, -24); ctx.closePath(); ctx.fill();
+          });
+        } else {
+          [-1, 1].forEach((dir) => {
+            ctx.fillStyle = animal.fur;
+            ctx.beginPath(); ctx.arc(dir * 21, -21, 11, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = animal.belly;
+            ctx.beginPath(); ctx.arc(dir * 21, -21, 6, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+
+        // Head
+        ctx.fillStyle = animal.fur;
+        ctx.beginPath();
+        ctx.arc(0, -4, 27, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Muzzle / Cheeks
+        ctx.fillStyle = animal.belly;
+        ctx.beginPath();
+        ctx.ellipse(0, 6, 15, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Eyes
+        ctx.strokeStyle = '#1d1917';
+        ctx.fillStyle = '#1d1917';
+        ctx.lineWidth = 2.4;
+        if (isHappy) {
+          [-10, 10].forEach((ex) => {
+            ctx.beginPath();
+            ctx.arc(ex, -6, 4.5, Math.PI, 0);
+            ctx.stroke();
+          });
+        } else {
+          [-10, 10].forEach((ex) => {
+            ctx.beginPath(); ctx.arc(ex, -7, 3.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(ex + 1, -8.2, 1.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#1d1917';
+          });
+        }
+
+        // Rosy blush & nose
+        ctx.fillStyle = 'rgba(255, 130, 128, 0.42)';
+        ctx.beginPath(); ctx.ellipse(-16, 1, 5, 3, 0, 0, Math.PI * 2); ctx.ellipse(16, 1, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#2d1e19';
+        ctx.beginPath(); ctx.ellipse(0, 1, 4.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.restore();
+      }
+
+      function render() {
+        const w = state.w, h = state.h;
+        const counterY = state.customerSlots[0] ? state.customerSlots[0].counterY : Math.floor(h * 0.5);
+
+        // 1. Starry Campsite Sky (Shifts to shimmering Emerald Aurora during Fever!)
+        const sky = ctx.createLinearGradient(0, 0, 0, counterY);
+        if (state.feverTime > 0) {
+          sky.addColorStop(0, '#04121b');
+          sky.addColorStop(0.55, '#0c2b2c');
+          sky.addColorStop(1, '#1a2726');
+        } else {
+          sky.addColorStop(0, '#040710');
+          sky.addColorStop(0.65, '#0c1324');
+          sky.addColorStop(1, '#181c2b');
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, counterY);
+
+        // Aurora Fever Ribbons
+        if (state.feverTime > 0) {
+          ctx.save();
+          for (let b = 0; b < 3; b++) {
+            ctx.beginPath();
+            for (let x = 0; x <= w; x += 36) {
+              const y = counterY * (0.28 + b * 0.14) + Math.sin(x * 0.008 + state.time * 2.5 + b * 2) * 24;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = b === 1 ? 'rgba(245, 200, 108, 0.25)' : 'rgba(76, 224, 168, 0.28)';
+            ctx.lineWidth = 28;
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Twinkling Stars
+        for (const st of state.stars) {
+          const al = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.time * 2 + st.phase));
+          ctx.fillStyle = `rgba(255, 240, 204, ${al * 0.85})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Distant Pine Forest Silhouette
+        ctx.fillStyle = '#090e19';
+        ctx.beginPath();
+        ctx.moveTo(0, counterY);
+        for (let x = 0; x <= w + 40; x += 34) {
+          const peak = 28 + Math.abs(Math.sin(x * 0.021)) * 46;
+          ctx.lineTo(x, counterY - peak);
+          ctx.lineTo(x + 17, counterY - peak * 0.35);
+        }
+        ctx.lineTo(w, counterY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Warm Camping Fairy String Lights arching gently across top
+        const bulbCount = state.isPanoramic ? 18 : 11;
+        ctx.strokeStyle = 'rgba(255, 232, 184, 0.2)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= bulbCount; i++) {
+          const bx = (i / bulbCount) * w;
+          const by = 54 + Math.sin((i / bulbCount) * Math.PI) * (h < 460 ? 12 : 22);
+          if (i === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
+        }
+        ctx.stroke();
+        for (let i = 1; i < bulbCount; i++) {
+          const bx = (i / bulbCount) * w;
+          const by = 54 + Math.sin((i / bulbCount) * Math.PI) * (h < 460 ? 12 : 22);
+          const gl = ctx.createRadialGradient(bx, by + 3, 1, bx, by + 3, 16);
+          gl.addColorStop(0, 'rgba(255, 224, 148, 0.85)');
+          gl.addColorStop(1, 'rgba(255, 190, 92, 0)');
+          ctx.fillStyle = gl;
+          ctx.beginPath(); ctx.arc(bx, by + 3, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff5d6';
+          ctx.beginPath(); ctx.arc(bx, by + 3, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 2. Render Forest Customers & Order Speech Bubbles
+        const avatarScale = Math.max(0.68, Math.min(1.08, h / 640));
+        state.customers.forEach((c, idx) => {
+          if (!c || !state.customerSlots[idx]) return;
+          const cs = state.customerSlots[idx];
+          const ease = 1 - Math.pow(1 - c.enterAnim, 3);
+          const bob = Math.sin(c.bobPhase) * 3;
+          const ax = cs.x;
+          const ay = cs.y + (1 - ease) * 44 + bob;
+
+          drawAnimalAvatar(c.animal, ax, ay, avatarScale, c.happyTimer > 0);
+
+          // Order Bubble to right or above animal
+          const bubW = c.wants.length === 2 ? 116 : 74;
+          const bubH = Math.max(46, Math.min(62, h * 0.11));
+          const bx = ax + 34 * avatarScale;
+          const by = ay - 46 * avatarScale - bubH * 0.3;
+
+          ctx.save();
+          ctx.fillStyle = 'rgba(22, 27, 40, 0.92)';
+          ctx.strokeStyle = c.happyTimer > 0 ? '#4ce0a8' : 'rgba(245, 198, 118, 0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bubW, bubH, 14);
+          ctx.fill();
+          ctx.stroke();
+
+          if (c.happyTimer > 0) {
+            ctx.fillStyle = '#4ce0a8';
+            ctx.font = `700 ${Math.round(14 * avatarScale)}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('超美味!', bx + bubW / 2, by + bubH / 2);
+          } else {
+            c.wants.forEach((wItem, wi) => {
+              const ix = bx + ((wi + 0.5) / c.wants.length) * bubW;
+              const iy = by + bubH * 0.45;
+              if (wItem.served) {
+                ctx.fillStyle = '#4ce0a8';
+                ctx.font = '700 18px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('✓', ix, iy);
+              } else {
+                drawDishIcon(wItem.recipeId, ix, iy, Math.min(18, bubH * 0.34), 'ready');
+              }
+            });
+
+            // Patience Bar along bottom edge of bubble (Challenge Mode)
+            if (state.mode === 'challenge') {
+              const pRatio = Math.max(0, c.patience / c.maxPatience);
+              ctx.fillStyle = 'rgba(255,255,255,0.12)';
+              ctx.fillRect(bx + 8, by + bubH - 8, bubW - 16, 4);
+              ctx.fillStyle = pRatio > 0.45 ? '#4ce0a8' : pRatio > 0.22 ? '#f5b85c' : '#ff6854';
+              ctx.fillRect(bx + 8, by + bubH - 8, (bubW - 16) * pRatio, 4);
+            }
+          }
+          ctx.restore();
+        });
+
+        // 3. Natural Warm Wood & Obsidian Camping Kitchen Counter
+        const woodGrad = ctx.createLinearGradient(0, counterY, 0, h);
+        woodGrad.addColorStop(0, '#2a1f19');
+        woodGrad.addColorStop(0.08, '#191414');
+        woodGrad.addColorStop(1, '#0b0d14');
+        ctx.fillStyle = woodGrad;
+        ctx.fillRect(0, counterY, w, h - counterY);
+
+        // Countertop warm rim light
+        ctx.fillStyle = 'rgba(245, 198, 118, 0.32)';
+        ctx.fillRect(0, counterY, w, 2);
+
+        // 4. Render 4 Cooking Stations
+        state.stations.forEach((st, idx) => {
+          const r = st.rect;
+          ctx.save();
+          // Station Tray Surface
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.roundRect(r.x, r.y, r.w, r.h, 16);
+          ctx.fill();
+          ctx.stroke();
+
+          // Station Header Label
+          ctx.fillStyle = st.recipe.accent;
+          ctx.font = `700 ${h < 460 ? 12 : 14}px sans-serif`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(st.recipe.stationName, r.x + 12, r.y + 8);
+
+          ctx.fillStyle = 'rgba(244, 234, 216, 0.48)';
+          ctx.font = `500 ${h < 460 ? 10 : 11}px sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.fillText(st.recipe.name, r.x + r.w - 12, r.y + 9);
+
+          // 2 Cooking Slots per station
+          st.slots.forEach((sl, slIdx) => {
+            const sr = st.slotRects[slIdx];
+            const cx = sr.x + sr.w / 2;
+            const cy = sr.y + sr.h / 2;
+            const dishR = Math.min(sr.w, sr.h) * 0.34;
+
+            // Cast-iron skillet / grill grate plate
+            ctx.fillStyle = idx < 2 ? '#161110' : '#131824';
+            ctx.strokeStyle = sl.state === 'ready'
+              ? '#4ce0a8'
+              : sl.state === 'burnt'
+                ? '#ff6854'
+                : sl.state === 'cooking'
+                  ? 'rgba(245, 184, 92, 0.55)'
+                  : 'rgba(255, 255, 255, 0.09)';
+            ctx.lineWidth = sl.state === 'ready' ? 2.2 : 1.2;
+            ctx.beginPath();
+            ctx.roundRect(sr.x, sr.y, sr.w, sr.h, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Subtle campfire ember glow under grill slots
+            if (idx < 2 && sl.state === 'cooking') {
+              const eg = ctx.createRadialGradient(cx, cy, 4, cx, cy, dishR * 1.5);
+              eg.addColorStop(0, 'rgba(255, 122, 54, 0.28)');
+              eg.addColorStop(1, 'rgba(255, 122, 54, 0)');
+              ctx.fillStyle = eg;
+              ctx.beginPath(); ctx.arc(cx, cy, dishR * 1.5, 0, Math.PI * 2); ctx.fill();
+            }
+
+            if (sl.state === 'empty') {
+              ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+              ctx.font = '500 11px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('空炉位', cx, cy);
+            } else {
+              // Check if currently being dragged
+              let isDragged = false;
+              for (const d of state.drags.values()) {
+                if (d.stationIdx === idx && d.slotIdx === slIdx) isDragged = true;
+              }
+              if (!isDragged) {
+                const bounce = sl.state === 'ready' ? Math.sin(state.time * 7) * 2.5 : 0;
+                drawDishIcon(st.recipe.id, cx, cy - 4 + bounce, dishR, sl.state);
+              }
+
+              // Progress Ring / Bar
+              if (sl.state === 'cooking') {
+                const bw = sr.w - 16;
+                ctx.fillStyle = 'rgba(255,255,255,0.14)';
+                ctx.fillRect(sr.x + 8, sr.y + sr.h - 10, bw, 5);
+                ctx.fillStyle = '#f5b85c';
+                ctx.fillRect(sr.x + 8, sr.y + sr.h - 10, bw * sl.progress, 5);
+              } else if (sl.state === 'ready') {
+                ctx.fillStyle = sl.burn > 0.65 ? '#ff7750' : '#4ce0a8';
+                ctx.font = '700 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText(sl.burn > 0.65 ? '快出锅!' : '轻点出餐', cx, sr.y + sr.h - 4);
+              } else if (sl.state === 'burnt') {
+                ctx.fillStyle = '#ff7750';
+                ctx.font = '700 11px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('点此清理', cx, sr.y + sr.h - 4);
+              }
+            }
+          });
+
+          // Bottom Source Ingredient Button
+          const sb = st.sourceBtn;
+          const btnGrad = ctx.createLinearGradient(sb.x, sb.y, sb.x, sb.y + sb.h);
+          btnGrad.addColorStop(0, 'rgba(245, 198, 118, 0.22)');
+          btnGrad.addColorStop(1, 'rgba(245, 198, 118, 0.08)');
+          ctx.fillStyle = btnGrad;
+          ctx.strokeStyle = 'rgba(245, 198, 118, 0.36)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.roundRect(sb.x, sb.y, sb.w, sb.h, 12);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#fff6e4';
+          ctx.font = `700 ${h < 460 ? 12 : 14}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`+ 制作${st.recipe.name}`, sb.x + sb.w / 2, sb.y + sb.h / 2);
+
+          ctx.restore();
+        });
+
+        // 5. Flying Delivered Dishes
+        for (const fd of state.flyingDishes) {
+          const p = Math.min(1, fd.t / fd.duration);
+          const x = fd.sx + (fd.tx - fd.sx) * p;
+          const y = fd.sy + (fd.ty - fd.sy) * p - Math.sin(p * Math.PI) * 70;
+          drawDishIcon(fd.recipeId, x, y, 22, 'ready');
+        }
+
+        // 6. Actively Dragged Dishes (Multi-Touch!)
+        for (const d of state.drags.values()) {
+          ctx.save();
+          ctx.shadowColor = 'rgba(245, 198, 118, 0.7)';
+          ctx.shadowBlur = 18;
+          drawDishIcon(d.recipeId, d.x, d.y, 26, 'ready');
+          ctx.restore();
+        }
+
+        // 7. Particles & Floating Score Popups
+        for (const p of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        for (const ft of state.floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = '800 16px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = 8;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+      }
+
+      /* =========================================================
+         9. Main Loop & UI Controls
+      ========================================================= */
+      let lastTime = performance.now();
+      let hudTick = 0;
+      function loop(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+        update(dt);
+        render();
+        hudTick += dt;
+        if (hudTick >= 0.2 && state.screen === 'playing') {
+          hudTick = 0;
+          syncHUD();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      document.querySelectorAll('.mode-card').forEach((b) => {
+        b.addEventListener('click', () => startGame(b.dataset.mode));
+      });
+      document.getElementById('btn-home').addEventListener('click', returnHome);
+      document.getElementById('btn-restart').addEventListener('click', () => startGame(state.mode));
+      document.getElementById('btn-rematch').addEventListener('click', () => startGame(state.mode));
+      document.getElementById('btn-back-menu').addEventListener('click', returnHome);
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        sfx.unlock();
+        const nm = !sfx.muted;
+        sfx.setMuted(nm);
+        document.getElementById('icon-on').style.display = nm ? 'none' : 'block';
+        document.getElementById('icon-off').style.display = nm ? 'block' : 'none';
+      });
+
+      const fsText = document.getElementById('fullscreen-text');
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        const d = document, el = d.documentElement;
+        if (!d.fullscreenElement && !d.webkitFullscreenElement) (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+        else (d.exitFullscreen || d.webkitExitFullscreen)?.call(d)?.catch?.(() => {});
+      });
+      function syncFs() {
+        fsText.textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '退出全屏' : '全屏';
+        setTimeout(computeLayout, 80);
+      }
+      document.addEventListener('fullscreenchange', syncFs);
+      document.addEventListener('webkitfullscreenchange', syncFs);
+
+      let prevScreen = 'home';
+      function openSettings() {
+        prevScreen = state.screen;
+        if (state.screen === 'playing') state.screen = 'paused';
+        modalSettings.classList.add('open');
+      }
+      function closeSettings() {
+        modalSettings.classList.remove('open');
+        if (state.screen === 'paused') state.screen = prevScreen;
+      }
+      document.getElementById('btn-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+      modalSettings.addEventListener('click', (e) => { if (e.target === modalSettings) closeSettings(); });
+
+      function bindSegmented(id, cb) {
+        const el = document.getElementById(id);
+        el.querySelectorAll('.seg-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            el.querySelectorAll('.seg-btn').forEach((x) => x.classList.remove('active'));
+            b.classList.add('active');
+            cb(b.dataset.val);
+          });
+        });
+      }
+
+      bindSegmented('seg-viewport', (val) => {
+        config.viewportMode = val;
+        stageFrame.classList.remove('sim-panoramic', 'sim-single');
+        if (val === 'panoramic') stageFrame.classList.add('sim-panoramic');
+        if (val === 'single') stageFrame.classList.add('sim-single');
+        setTimeout(computeLayout, 250);
+      });
+
+      bindSegmented('seg-duration', (val) => {
+        config.duration = Number(val);
+      });
+
+      const sliderVol = document.getElementById('slider-volume');
+      const volOut = document.getElementById('volume-readout');
+      sliderVol.addEventListener('input', () => {
+        sfx.unlock();
+        const v = Number(sliderVol.value);
+        volOut.textContent = `${v}%`;
+        sfx.setVolume(v / 100);
+        if (v > 0 && sfx.muted) {
+          sfx.setMuted(false);
+          document.getElementById('icon-on').style.display = 'block';
+          document.getElementById('icon-off').style.display = 'none';
+        }
+      });
+
+      window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && modalSettings.classList.contains('open')) closeSettings(); });
+      window.addEventListener('resize', computeLayout);
+
+      // Boot
+      computeLayout();
+      // Pre-seed friendly customers behind home blur so background feels warm & alive
+      state.customers = state.customerSlots.map((_, idx) => createCustomer(idx));
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

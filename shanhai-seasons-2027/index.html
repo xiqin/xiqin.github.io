@@ -1,0 +1,2406 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>山海岁时 · 2027鎏金烟火与节气长卷 | 理想大屏AI创意大赛</title>
+  <meta name="description" content="专为理想汽车全景屏与双联屏打造的黑金东方美学全屏动态交互氛围场景：2027跨年鎏金烟火、围炉听雪、万家祈福孔明灯与二十四节气流光山水。原创作者：老田有理想啊。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23030408'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23e8c47a' opacity='0.25'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23fbe2a8'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-oled: #030408;
+      --glass: rgba(12, 14, 20, 0.72);
+      --glass-strong: rgba(14, 16, 22, 0.94);
+      --border-hairline: rgba(232, 196, 122, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.12);
+      --gold: #e8c47a;
+      --gold-bright: #fbe2a8;
+      --cinnabar: #d95240;
+      --jade: #4ea892;
+      --text-primary: #f7f3ea;
+      --text-secondary: rgba(242, 234, 218, 0.72);
+      --text-muted: rgba(230, 218, 195, 0.48);
+      --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", "SimSun", Georgia, serif;
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-oled);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      touch-action: none;
+    }
+
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 45%, #0c0f18 0%, #030408 78%);
+    }
+
+    #stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #030408;
+      transition: width 0.22s ease, height 0.22s ease, border-radius 0.22s ease;
+    }
+
+    #stage-frame.sim-panoramic {
+      width: min(98vw, calc(94vh * 32 / 9));
+      height: min(94vh, calc(98vw * 9 / 32));
+      border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(232, 196, 122, 0.24), 0 24px 80px rgba(0, 0, 0, 0.88);
+    }
+
+    #stage-frame.sim-single {
+      width: min(96vw, calc(94vh * 16 / 9));
+      height: min(94vh, calc(96vw * 9 / 16));
+      border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(232, 196, 122, 0.24), 0 24px 80px rgba(0, 0, 0, 0.88);
+    }
+
+    #scene-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Top Minimal Chrome */
+    .ui-chrome {
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    #stage-frame.zen-mode .ui-chrome {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    #hud-top {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 20;
+      gap: 12px;
+    }
+
+    .brand-seal {
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .seal-stamp {
+      width: 34px;
+      height: 34px;
+      border-radius: 7px;
+      background: rgba(217, 82, 64, 0.88);
+      border: 1px solid rgba(255, 224, 180, 0.45);
+      color: #fdf6e9;
+      font-family: var(--font-serif);
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.05;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      justify-items: center;
+      padding: 3px;
+      box-shadow: 0 4px 16px rgba(217, 82, 64, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-titles h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(17px, 1.8vw, 22px);
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: var(--gold-bright);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.85);
+    }
+
+    .brand-titles p {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .glass-btn {
+      height: 40px;
+      min-width: 40px;
+      padding: 0 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .glass-btn:hover {
+      background: rgba(26, 28, 38, 0.88);
+      border-color: var(--border-hairline);
+    }
+
+    .glass-btn:active {
+      transform: scale(0.95);
+    }
+
+    .glass-btn.active {
+      border-color: rgba(232, 196, 122, 0.65);
+      background: rgba(232, 196, 122, 0.16);
+      color: var(--gold-bright);
+    }
+
+    .glass-btn svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Zen Mode Restore Pill */
+    #btn-exit-zen {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      z-index: 25;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    #stage-frame.zen-mode #btn-exit-zen {
+      opacity: 0.55;
+      pointer-events: auto;
+    }
+
+    #stage-frame.zen-mode #btn-exit-zen:hover {
+      opacity: 1;
+    }
+
+    /* Center Countdown & Solar Term Poetic Plaque */
+    #center-plaque {
+      position: absolute;
+      top: 16%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      width: min(720px, 88%);
+      transition: opacity 0.4s ease;
+    }
+
+    #center-plaque.hidden {
+      opacity: 0;
+    }
+
+    .plaque-kicker {
+      font-family: var(--font-serif);
+      font-size: clamp(12px, 1.25vw, 15px);
+      letter-spacing: 0.32em;
+      color: var(--gold);
+      margin-bottom: 8px;
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+    }
+
+    .countdown-row {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: clamp(10px, 2vw, 24px);
+      padding: 10px 26px;
+      border-radius: 999px;
+      background: rgba(6, 8, 14, 0.36);
+      border: 1px solid rgba(232, 196, 122, 0.22);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .cd-unit {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .cd-num {
+      font-family: var(--font-serif);
+      font-size: clamp(24px, 3.6vw, 48px);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 24px rgba(232, 196, 122, 0.38);
+      line-height: 1;
+    }
+
+    .cd-label {
+      font-size: clamp(11px, 1vw, 13px);
+      color: var(--text-secondary);
+      letter-spacing: 0.08em;
+    }
+
+    .plaque-poem {
+      margin-top: 10px;
+      font-family: var(--font-serif);
+      font-size: clamp(13px, 1.3vw, 16px);
+      letter-spacing: 0.22em;
+      color: rgba(247, 243, 234, 0.78);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+    }
+
+    /* Interactive Hint Pill (fades after first interaction) */
+    #touch-hint {
+      position: absolute;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(10, 12, 18, 0.62);
+      border: 1px solid rgba(232, 196, 122, 0.2);
+      color: var(--text-secondary);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      z-index: 15;
+      white-space: nowrap;
+      transition: opacity 0.5s ease;
+    }
+
+    /* Bottom Scene Switcher & Interactive Dock */
+    #dock-bottom {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: rgba(10, 12, 18, 0.76);
+      border: 1px solid rgba(232, 196, 122, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      max-width: calc(100% - 28px);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    #dock-bottom::-webkit-scrollbar { display: none; }
+
+    .scene-pill {
+      height: 40px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .scene-pill:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .scene-pill.active {
+      background: linear-gradient(135deg, rgba(232, 196, 122, 0.26) 0%, rgba(217, 82, 64, 0.2) 100%);
+      border-color: rgba(232, 196, 122, 0.55);
+      color: var(--gold-bright);
+      font-weight: 600;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    /* Floating Popover Drawers (Wish Lantern / Sound Mixer / Solar Term Picker) */
+    .drawer-panel {
+      position: absolute;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      width: min(490px, 92%);
+      padding: 18px 20px;
+      border-radius: 20px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      box-shadow: 0 22px 70px rgba(0, 0, 0, 0.8);
+      z-index: 30;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+    }
+
+    .drawer-panel.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+    }
+
+    .drawer-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    .wish-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .wish-chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(232, 196, 122, 0.26);
+      background: rgba(232, 196, 122, 0.08);
+      color: var(--gold-bright);
+      font-family: var(--font-serif);
+      font-size: 13px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .wish-chip:hover, .wish-chip.active {
+      background: rgba(232, 196, 122, 0.28);
+      border-color: var(--gold-bright);
+    }
+
+    .wish-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .wish-input {
+      flex: 1;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .wish-input:focus {
+      border-color: var(--gold);
+    }
+
+    .btn-gold {
+      height: 40px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #f1cf88 0%, #c89342 100%);
+      color: #160e04;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.12s ease, filter 0.18s ease;
+    }
+
+    .btn-gold:hover { filter: brightness(1.06); }
+    .btn-gold:active { transform: scale(0.96); }
+
+    /* Mixer Sliders */
+    .mixer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .mixer-label {
+      font-size: 13px;
+      color: var(--text-primary);
+      min-width: 96px;
+    }
+
+    .mixer-slider {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    .mixer-val {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Settings Modal */
+    #modal-settings {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 3, 7, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    #modal-settings.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .settings-sheet {
+      width: min(560px, 94%);
+      max-height: 88%;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
+      padding: 22px 24px 24px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-family: var(--font-serif);
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--gold-bright);
+    }
+
+    .creator-card {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(232, 196, 122, 0.14) 0%, rgba(217, 82, 64, 0.08) 100%);
+      border: 1px solid rgba(232, 196, 122, 0.34);
+      margin-bottom: 16px;
+    }
+
+    .creator-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .creator-row:last-child { margin-bottom: 0; }
+    .creator-label { font-size: 12px; color: var(--text-secondary); }
+    .creator-value { font-size: 14px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.05em; }
+
+    .creator-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .setting-row:last-of-type { border-bottom: none; }
+
+    .setting-info { display: flex; flex-direction: column; gap: 3px; }
+    .setting-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .setting-hint { font-size: 12px; color: var(--text-muted); }
+
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--gold);
+      color: #160e04;
+    }
+
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch.on {
+      background: var(--gold);
+      border-color: var(--gold-bright);
+    }
+
+    .switch.on::after { transform: translateX(20px); }
+
+    .screen-badge {
+      font-size: 12px;
+      color: var(--jade);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(78, 168, 146, 0.14);
+      border: 1px solid rgba(78, 168, 146, 0.34);
+    }
+
+    /* Panoramic Ultra-Wide Height Compaction */
+    @media (min-aspect-ratio: 21/10), (max-height: 520px) {
+      #center-plaque { top: 12%; }
+      .countdown-row { padding: 7px 20px; }
+      .cd-num { font-size: clamp(22px, 3vw, 38px); }
+      .plaque-poem { margin-top: 6px; font-size: 13px; }
+      #touch-hint { bottom: 68px; }
+      #dock-bottom { bottom: 10px; padding: 4px 6px; }
+      .scene-pill { height: 34px; padding: 0 13px; font-size: 12px; }
+      .glass-btn { height: 34px; font-size: 12px; }
+    }
+
+    @media (max-width: 720px) {
+      .glass-btn span.btn-text { display: none; }
+      .setting-row { flex-direction: column; align-items: flex-start; }
+      .brand-titles p { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="stage-frame">
+      <canvas id="scene-canvas" aria-label="山海岁时2027鎏金烟火与节气长卷全屏交互画布"></canvas>
+
+      <!-- Top Header Chrome -->
+      <header id="hud-top" class="ui-chrome">
+        <div class="brand-seal">
+          <div class="seal-stamp" aria-hidden="true"><span>山</span><span>海</span><span>岁</span><span>时</span></div>
+          <div class="brand-titles">
+            <h1>山海岁时 · 2027</h1>
+            <p id="top-subtitle">请于驻车状态下体验 · 点击夜空燃放烟花 · 滑动指尖生风</p>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button id="btn-fire-burst" class="glass-btn" type="button" title="齐放一轮鎏金礼花">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span class="btn-text">齐放礼花</span>
+          </button>
+          <button id="btn-zen" class="glass-btn" type="button" title="纯享沉浸（隐藏按钮）">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="btn-text">纯享</span>
+          </button>
+          <button id="btn-fullscreen" class="glass-btn" type="button" title="切换全屏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span class="btn-text" id="fullscreen-text">全屏</span>
+          </button>
+          <button id="btn-settings" class="glass-btn" type="button" title="设置与创作者信息">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="btn-text">设置</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Zen Mode Restore Button -->
+      <button id="btn-exit-zen" class="glass-btn" type="button">显示控制栏</button>
+
+      <!-- Center Countdown / Solar Term Poetic Plaque -->
+      <section id="center-plaque" aria-live="polite">
+        <div class="plaque-kicker" id="plaque-kicker">距 2027 元旦跨年</div>
+        <div class="countdown-row" id="countdown-row">
+          <div class="cd-unit"><span class="cd-num" id="cd-days">00</span><span class="cd-label">天</span></div>
+          <div class="cd-unit"><span class="cd-num" id="cd-hours">00</span><span class="cd-label">时</span></div>
+          <div class="cd-unit"><span class="cd-num" id="cd-mins">00</span><span class="cd-label">分</span></div>
+          <div class="cd-unit"><span class="cd-num" id="cd-secs">00</span><span class="cd-label">秒</span></div>
+        </div>
+        <div class="plaque-poem" id="plaque-poem">星河长明 · 岁岁常欢愉，万事皆胜意</div>
+      </section>
+
+      <!-- Dynamic Touch Prompt -->
+      <div id="touch-hint" class="ui-chrome">多指轻触夜空绽放鎏金烟花 · 滑动屏幕牵引星尘风雪 · 轻点水面激起金涟</div>
+
+      <!-- Wish Lantern Popover Drawer -->
+      <div id="drawer-lantern" class="drawer-panel" role="dialog" aria-label="放飞祈福孔明灯">
+        <div class="drawer-head">
+          <span class="drawer-title">点亮 2027 新春祈福灯</span>
+          <button class="drawer-close" type="button" data-close-drawer>×</button>
+        </div>
+        <div class="wish-chips" id="wish-chips">
+          <button class="wish-chip active" type="button" data-wish="2027万事胜意">2027万事胜意</button>
+          <button class="wish-chip" type="button" data-wish="出入平安">出入平安</button>
+          <button class="wish-chip" type="button" data-wish="阖家喜乐">阖家喜乐</button>
+          <button class="wish-chip" type="button" data-wish="旅途顺遂">旅途顺遂</button>
+          <button class="wish-chip" type="button" data-wish="星途璀璨">星途璀璨</button>
+          <button class="wish-chip" type="button" data-wish="岁岁安康">岁岁安康</button>
+        </div>
+        <div class="wish-input-row">
+          <input id="input-wish" class="wish-input" type="text" maxlength="10" placeholder="或输入心愿（仅本地显示，不上传）" />
+          <button id="btn-launch-lantern" class="btn-gold" type="button">点亮放飞</button>
+        </div>
+      </div>
+
+      <!-- Ambient Sound Mixer Drawer -->
+      <div id="drawer-mixer" class="drawer-panel" role="dialog" aria-label="座舱白噪音混音台">
+        <div class="drawer-head">
+          <span class="drawer-title">座舱声景混音台（实时合成）</span>
+          <button class="drawer-close" type="button" data-close-drawer>×</button>
+        </div>
+        <div class="mixer-row">
+          <span class="mixer-label">🔥 柴火噼啪</span>
+          <input class="mixer-slider" id="mix-fire" type="range" min="0" max="100" value="35" />
+          <span class="mixer-val" id="val-fire">35%</span>
+        </div>
+        <div class="mixer-row">
+          <span class="mixer-label">❄️ 风雪松涛</span>
+          <input class="mixer-slider" id="mix-wind" type="range" min="0" max="100" value="25" />
+          <span class="mixer-val" id="val-wind">25%</span>
+        </div>
+        <div class="mixer-row">
+          <span class="mixer-label">🔔 古风五声磬</span>
+          <input class="mixer-slider" id="mix-chime" type="range" min="0" max="100" value="55" />
+          <span class="mixer-val" id="val-chime">55%</span>
+        </div>
+        <div class="mixer-row">
+          <span class="mixer-label">🎆 礼花绽放声</span>
+          <input class="mixer-slider" id="mix-fw" type="range" min="0" max="100" value="70" />
+          <span class="mixer-val" id="val-fw">70%</span>
+        </div>
+      </div>
+
+      <!-- Solar Term Switcher Drawer -->
+      <div id="drawer-term" class="drawer-panel" role="dialog" aria-label="二十四节气诗意切换">
+        <div class="drawer-head">
+          <span class="drawer-title">岁时节气 · 山水物候切换</span>
+          <button class="drawer-close" type="button" data-close-drawer>×</button>
+        </div>
+        <div class="wish-chips" id="term-chips"></div>
+      </div>
+
+      <!-- Bottom Floating Scene & Action Dock -->
+      <nav id="dock-bottom" class="ui-chrome" aria-label="场景与交互控制栏">
+        <button class="scene-pill active" type="button" data-scene="fireworks">鎏金烟火夜</button>
+        <button class="scene-pill" type="button" data-scene="hearth">围炉听雪</button>
+        <button class="scene-pill" type="button" data-scene="lanterns">万家孔明灯</button>
+        <button class="scene-pill" type="button" data-scene="landscape">流光山水</button>
+        <div class="dock-sep"></div>
+        <button class="glass-btn" id="btn-open-lantern" type="button" style="height:36px;padding:0 13px;">🏮 放祈福灯</button>
+        <button class="glass-btn" id="btn-open-term" type="button" style="height:36px;padding:0 13px;">🌿 节气</button>
+        <button class="glass-btn" id="btn-open-mixer" type="button" style="height:36px;padding:0 13px;">🎵 声景</button>
+      </nav>
+
+      <!-- Settings Modal (Mandatory Creator Attribution + Configuration) -->
+      <div id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+        <div class="settings-sheet">
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="settings-heading">设置与作品信息</h2>
+            <button class="drawer-close" type="button" id="btn-close-settings" aria-label="关闭设置">×</button>
+          </div>
+
+          <div class="creator-card">
+            <div class="creator-row">
+              <span class="creator-label">原创作者（理想社区昵称）</span>
+              <span class="creator-value" id="creator-nickname">老田有理想啊</span>
+            </div>
+            <div class="creator-row">
+              <span class="creator-label">参赛作品</span>
+              <span class="creator-value" style="color:var(--text-primary);font-weight:600;">山海岁时 · 2027鎏金烟火与节气长卷</span>
+            </div>
+            <div class="creator-row">
+              <span class="creator-label">参赛赛道</span>
+              <span class="creator-value" style="color:var(--jade);font-weight:600;">B赛道 · 氛围场景方向</span>
+            </div>
+            <p class="creator-note">
+              本作品采用 100% 原创纯前端实时粒子渲染与 Web Audio 声景合成，零第三方跳转链接、零登录、零隐私采集、不调用任何车控能力。请确保车辆处于安全驻车状态下体验。
+            </p>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">当前屏幕适配状态</span>
+              <span class="setting-hint">支持全景屏超宽长卷与双联屏单屏居中构图</span>
+            </div>
+            <span class="screen-badge" id="settings-screen-badge">全景屏长卷模式</span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">屏幕比例视图（方便演示测试）</span>
+              <span class="setting-hint">车机上保持「自动填满」即可全屏沉浸</span>
+            </div>
+            <div class="seg-group" id="seg-viewport">
+              <button class="seg-btn active" type="button" data-val="auto">自动填满</button>
+              <button class="seg-btn" type="button" data-val="panoramic">全景 32:9</button>
+              <button class="seg-btn" type="button" data-val="single">单屏 16:9</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">中央岁时倒计时目标</span>
+              <span class="setting-hint">切换 2027 元旦、农历丁未春节或仅赏节气诗词</span>
+            </div>
+            <div class="seg-group" id="seg-countdown">
+              <button class="seg-btn active" type="button" data-val="newyear">2027元旦</button>
+              <button class="seg-btn" type="button" data-val="spring">2027春节</button>
+              <button class="seg-btn" type="button" data-val="poem">仅诗词</button>
+              <button class="seg-btn" type="button" data-val="off">隐藏</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">礼花绽放形态</span>
+              <span class="setting-hint">轻触夜空时绽放的粒子烟花风格</span>
+            </div>
+            <div class="seg-group" id="seg-fwstyle">
+              <button class="seg-btn active" type="button" data-val="mix">随机混搭</button>
+              <button class="seg-btn" type="button" data-val="ring">理想星环</button>
+              <button class="seg-btn" type="button" data-val="willow">垂柳金瀑</button>
+              <button class="seg-btn" type="button" data-val="peony">鎏金牡丹</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">自动伴随礼花</span>
+              <span class="setting-hint">无人触控时在烟火夜与孔明灯场景定时轻柔绽放</span>
+            </div>
+            <button class="switch on" type="button" id="toggle-autofw" role="switch" aria-checked="true" aria-label="自动伴随礼花"></button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">画质粒子密度</span>
+              <span class="setting-hint">高算力座舱推荐极致，节能模式更省电</span>
+            </div>
+            <div class="seg-group" id="seg-quality">
+              <button class="seg-btn active" type="button" data-val="high">极致流光</button>
+              <button class="seg-btn" type="button" data-val="eco">流畅节能</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. Solar Terms & Poetic Cultural Data
+      ========================================================= */
+      const SOLAR_TERMS = [
+        { id: 'dongzhi', name: '冬至', season: '冬藏 · 一阳生', poem: '天时人事日相催，冬至阳生春又来', tint: [42, 118, 108] },
+        { id: 'xiaohan', name: '小寒', season: '岁暮 · 梅初绽', poem: '旧岁近暮，新岁登场，炉火正暖雪初晴', tint: [48, 128, 116] },
+        { id: 'dahan',   name: '大寒', season: '岁终 · 迎新春', poem: '过了大寒又一年，万家灯火迎新岁', tint: [62, 134, 122] },
+        { id: 'lichun',  name: '立春', season: '孟春 · 万物苏', poem: '东风吹散梅梢雪，一夜挽回天下春', tint: [68, 152, 118] },
+        { id: 'yushui',  name: '雨水', season: '仲春 · 润无声', poem: '好雨知时节，当春乃发生，山河添翠色', tint: [54, 146, 128] },
+        { id: 'qingming',name: '清明', season: '暮春 · 景明清', poem: '气清景明，万物皆显，万里晴空入画来', tint: [76, 162, 124] },
+        { id: 'qiufen',  name: '秋分', season: '仲秋 · 金桂香', poem: '平分秋色一轮满，长伴云衢千里明', tint: [158, 124, 68] },
+        { id: 'daxue',   name: '大雪', season: '仲冬 · 瑞雪兆', poem: '晚来天欲雪，能饮一杯无，满载星河归', tint: [52, 112, 138] }
+      ];
+
+      /* =========================================================
+         2. Procedural 4-Channel Ambient Sound & SFX Synthesizer
+      ========================================================= */
+      class AmbientSoundscape {
+        constructor() {
+          this.ctx = null;
+          this.started = false;
+          this.levels = { fire: 0.35, wind: 0.25, chime: 0.55, fw: 0.70 };
+          this.nodes = {};
+          this.crackleTimer = 0;
+          this.chimeTimer = 3.5;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            this.ctx = new AC();
+            this._buildContinuousBeds();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          this.started = true;
+        }
+
+        _buildContinuousBeds() {
+          const ctx = this.ctx;
+          // Create 3s noise buffer for wind & hearth base rumble
+          const sr = ctx.sampleRate;
+          const len = sr * 3;
+          const buf = ctx.createBuffer(1, len, sr);
+          const data = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            data[i] = (b0 + b1 + b2 + white * 0.015) * 0.6;
+          }
+
+          // Wind channel
+          const windSrc = ctx.createBufferSource();
+          windSrc.buffer = buf;
+          windSrc.loop = true;
+          const windFilter = ctx.createBiquadFilter();
+          windFilter.type = 'bandpass';
+          windFilter.frequency.value = 340;
+          windFilter.Q.value = 1.6;
+          const windGain = ctx.createGain();
+          windGain.gain.value = this.levels.wind * 0.16;
+          windSrc.connect(windFilter);
+          windFilter.connect(windGain);
+          windGain.connect(ctx.destination);
+          windSrc.start();
+
+          // Hearth low warmth rumble
+          const fireSrc = ctx.createBufferSource();
+          fireSrc.buffer = buf;
+          fireSrc.loop = true;
+          const fireFilter = ctx.createBiquadFilter();
+          fireFilter.type = 'lowpass';
+          fireFilter.frequency.value = 165;
+          const fireGain = ctx.createGain();
+          fireGain.gain.value = this.levels.fire * 0.22;
+          fireSrc.connect(fireFilter);
+          fireFilter.connect(fireGain);
+          fireGain.connect(ctx.destination);
+          fireSrc.start();
+
+          this.nodes = { windFilter, windGain, fireGain };
+        }
+
+        setChannel(key, v) {
+          this.levels[key] = Math.max(0, Math.min(1, v));
+          if (!this.ctx || !this.nodes.windGain) return;
+          const now = this.ctx.currentTime;
+          if (key === 'wind') this.nodes.windGain.gain.setTargetAtTime(this.levels.wind * 0.16, now, 0.08);
+          if (key === 'fire') this.nodes.fireGain.gain.setTargetAtTime(this.levels.fire * 0.22, now, 0.08);
+        }
+
+        tick(dt, sceneName) {
+          if (!this.started || !this.ctx || this.ctx.state !== 'running') return;
+
+          // Modulate wind gently
+          if (this.nodes.windFilter) {
+            const targetF = 260 + Math.sin(performance.now() * 0.00045) * 120 + (sceneName === 'hearth' ? 90 : 0);
+            this.nodes.windFilter.frequency.setTargetAtTime(targetF, this.ctx.currentTime, 0.3);
+          }
+
+          // Random cozy hearth crackles
+          if (this.levels.fire > 0.04) {
+            this.crackleTimer -= dt;
+            if (this.crackleTimer <= 0) {
+              this.playCrackle(sceneName === 'hearth' ? 1.2 : 0.7);
+              this.crackleTimer = 0.12 + Math.random() * 0.65;
+            }
+          }
+
+          // Gentle ambient pentatonic chime
+          if (this.levels.chime > 0.04) {
+            this.chimeTimer -= dt;
+            if (this.chimeTimer <= 0) {
+              this.playPentatonicNote(0.32);
+              this.chimeTimer = 4.2 + Math.random() * 4.5;
+            }
+          }
+        }
+
+        playCrackle(scale = 1) {
+          if (!this.ctx || this.levels.fire <= 0.02) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1600 + Math.random() * 2400, now);
+          osc.frequency.exponentialRampToValueAtTime(240, now + 0.018);
+          g.gain.setValueAtTime(this.levels.fire * 0.055 * scale * (0.4 + Math.random() * 0.6), now);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.025);
+        }
+
+        playPentatonicNote(intensity = 0.5, pitchIndex = -1) {
+          if (!this.ctx || this.levels.chime <= 0.02) return;
+          const now = this.ctx.currentTime;
+          // D major / Chinese pentatonic: D4, E4, F#4, A4, B4, D5, E5, F#5, A5
+          const notes = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0];
+          const f = notes[pitchIndex >= 0 ? pitchIndex % notes.length : Math.floor(Math.random() * notes.length)];
+          const osc = this.ctx.createOscillator();
+          const overtone = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+
+          osc.type = 'sine';
+          overtone.type = 'sine';
+          osc.frequency.setValueAtTime(f, now);
+          overtone.frequency.setValueAtTime(f * 2.0, now);
+
+          const amp = this.levels.chime * 0.11 * intensity;
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(amp, now + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + 2.4);
+
+          const ovGain = this.ctx.createGain();
+          ovGain.gain.value = 0.22;
+
+          osc.connect(g);
+          overtone.connect(ovGain);
+          ovGain.connect(g);
+          g.connect(this.ctx.destination);
+
+          osc.start(now);
+          overtone.start(now);
+          osc.stop(now + 2.5);
+          overtone.stop(now + 2.5);
+        }
+
+        playFireworkLaunch() {
+          if (!this.ctx || this.levels.fw <= 0.02) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.34);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(this.levels.fw * 0.045, now + 0.06);
+          g.gain.exponentialRampToValueAtTime(0.0008, now + 0.36);
+          osc.connect(g);
+          g.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        }
+
+        playFireworkBurst() {
+          if (!this.ctx || this.levels.fw <= 0.02) return;
+          const now = this.ctx.currentTime;
+          // Deep distant boom
+          const boom = this.ctx.createOscillator();
+          const boomG = this.ctx.createGain();
+          boom.type = 'sine';
+          boom.frequency.setValueAtTime(110, now);
+          boom.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+          boomG.gain.setValueAtTime(this.levels.fw * 0.22, now);
+          boomG.gain.exponentialRampToValueAtTime(0.0008, now + 0.48);
+          boom.connect(boomG);
+          boomG.connect(this.ctx.destination);
+          boom.start(now);
+          boom.stop(now + 0.5);
+
+          // Shimmering crackle burst
+          const sr = this.ctx.sampleRate;
+          const len = Math.floor(sr * 0.42);
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, 2.2);
+            d[i] = (Math.random() * 2 - 1) * env * (Math.random() < 0.32 ? 1.0 : 0.35);
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const filt = this.ctx.createBiquadFilter();
+          filt.type = 'bandpass';
+          filt.frequency.value = 1800;
+          filt.Q.value = 0.7;
+          const g = this.ctx.createGain();
+          g.gain.value = this.levels.fw * 0.2;
+          src.connect(filt);
+          filt.connect(g);
+          g.connect(this.ctx.destination);
+          src.start(now);
+        }
+      }
+
+      const audio = new AmbientSoundscape();
+
+      /* =========================================================
+         3. Canvas & Scene State
+      ========================================================= */
+      const stageFrame = document.getElementById('stage-frame');
+      const canvas = document.getElementById('scene-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const config = {
+        scene: 'fireworks',     // 'fireworks' | 'hearth' | 'lanterns' | 'landscape'
+        countdownMode: 'newyear', // 'newyear' | 'spring' | 'poem' | 'off'
+        fwStyle: 'mix',         // 'mix' | 'ring' | 'willow' | 'peony'
+        autoFireworks: true,
+        quality: 'high',        // 'high' | 'eco'
+        viewportMode: 'auto',
+        solarTermIdx: 1         // Default 小寒 (late Dec / early Jan)
+      };
+
+      const state = {
+        w: 1280,
+        h: 720,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        isPanoramic: false,
+        waterY: 540,
+        time: 0,
+        autoFwTimer: 1.6,
+        skyFlash: 0,
+        skyFlashColor: '#f5cf82',
+        hearthEnergy: 0.45,
+        windX: 0,
+        windY: 0,
+        hasInteracted: false,
+        selectedWish: '2027万事胜意',
+
+        stars: [],
+        mountains: [],
+        snowflakes: [],
+        rockets: [],
+        sparks: [],
+        lanterns: [],
+        embers: [],
+        trails: [],
+        ripples: [],
+        mistBands: []
+      };
+
+      const activePointers = new Map();
+
+      /* =========================================================
+         4. Responsive Geometry & Procedural Mountain Builder
+      ========================================================= */
+      function rebuildBackdrop() {
+        const w = state.w;
+        const h = state.h;
+        state.waterY = Math.floor(h * (state.isPanoramic ? 0.74 : 0.76));
+
+        // Stars
+        const starCount = config.quality === 'high' ? (state.isPanoramic ? 190 : 120) : 65;
+        state.stars = [];
+        for (let i = 0; i < starCount; i++) {
+          state.stars.push({
+            x: Math.random() * w,
+            y: Math.random() * (state.waterY * 0.85),
+            r: 0.5 + Math.random() * 1.45,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.8 + Math.random() * 2.2,
+            gold: Math.random() < 0.35
+          });
+        }
+
+        // Layered Eastern Mountain Silhouettes (3 depth layers, adapts to ultra-wide width)
+        state.mountains = [];
+        const layers = [
+          { baseY: state.waterY - h * 0.08, amp: h * 0.19, freq: state.isPanoramic ? 0.0022 : 0.0036, seed: 1.2 },
+          { baseY: state.waterY - h * 0.04, amp: h * 0.13, freq: state.isPanoramic ? 0.0034 : 0.0052, seed: 3.7 },
+          { baseY: state.waterY + 2,        amp: h * 0.08, freq: state.isPanoramic ? 0.0046 : 0.0072, seed: 6.1 }
+        ];
+        const step = Math.max(12, Math.floor(w / (state.isPanoramic ? 140 : 90)));
+        layers.forEach((L) => {
+          const pts = [];
+          for (let x = -step; x <= w + step; x += step) {
+            const n1 = Math.sin(x * L.freq + L.seed);
+            const n2 = Math.sin(x * L.freq * 2.3 + L.seed * 1.7) * 0.45;
+            const n3 = Math.cos(x * L.freq * 4.1 + L.seed * 0.5) * 0.18;
+            // Subtle valley dip in center so countdown & hero view breathe cleanly
+            const centerNorm = (x / w - 0.5) * 2;
+            const envelope = 0.55 + 0.55 * Math.min(1, centerNorm * centerNorm * 1.15);
+            const ridge = Math.max(0, (n1 + n2 + n3 + 1.15) * 0.5) * L.amp * envelope;
+            pts.push({ x, y: L.baseY - ridge });
+          }
+          state.mountains.push(pts);
+        });
+
+        // Snowflakes
+        const snowCount = config.quality === 'high' ? (state.isPanoramic ? 180 : 120) : 65;
+        state.snowflakes = [];
+        for (let i = 0; i < snowCount; i++) {
+          state.snowflakes.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 1.0 + Math.random() * 2.8,
+            vy: 18 + Math.random() * 44,
+            vx: -10 + Math.random() * 20,
+            alpha: 0.25 + Math.random() * 0.65,
+            sway: Math.random() * Math.PI * 2
+          });
+        }
+
+        // Mist Ribbons
+        state.mistBands = [];
+        for (let i = 0; i < 6; i++) {
+          state.mistBands.push({
+            x: Math.random() * w,
+            y: state.waterY - h * (0.04 + i * 0.035),
+            w: w * (0.28 + Math.random() * 0.24),
+            h: 22 + Math.random() * 28,
+            vx: (8 + Math.random() * 14) * (i % 2 === 0 ? 1 : -1),
+            alpha: 0.04 + Math.random() * 0.05
+          });
+        }
+
+        // Ensure ambient lanterns exist
+        if (state.lanterns.length === 0) {
+          seedAmbientLanterns(state.isPanoramic ? 24 : 15);
+        }
+      }
+
+      function seedAmbientLanterns(count) {
+        for (let i = 0; i < count; i++) {
+          state.lanterns.push({
+            x: Math.random() * state.w,
+            y: Math.random() * state.waterY,
+            vx: (Math.random() - 0.5) * 10,
+            vy: -(12 + Math.random() * 18),
+            scale: 0.42 + Math.random() * 0.52,
+            swayPhase: Math.random() * Math.PI * 2,
+            text: '',
+            hero: false,
+            alpha: 0.55 + Math.random() * 0.4
+          });
+        }
+      }
+
+      function launchHeroLantern(wishText, startX = null) {
+        const x = startX !== null ? startX : state.w * (0.25 + Math.random() * 0.5);
+        state.lanterns.push({
+          x,
+          y: state.waterY - 12,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -(34 + Math.random() * 14),
+          scale: 1.25,
+          swayPhase: Math.random() * Math.PI * 2,
+          text: wishText || state.selectedWish,
+          hero: true,
+          alpha: 1
+        });
+        if (state.lanterns.length > 52) {
+          const idx = state.lanterns.findIndex((l) => !l.hero);
+          if (idx >= 0) state.lanterns.splice(idx, 1);
+        }
+        audio.playPentatonicNote(0.85, 5);
+        emitGoldTrail(x, state.waterY - 16, 12);
+      }
+
+      function resize() {
+        const rect = stageFrame.getBoundingClientRect();
+        state.w = Math.max(320, Math.floor(rect.width));
+        state.h = Math.max(240, Math.floor(rect.height));
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(state.w * state.dpr);
+        canvas.height = Math.floor(state.h * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+        const aspect = state.w / state.h;
+        state.isPanoramic = aspect >= 2.15;
+        document.getElementById('settings-screen-badge').textContent = state.isPanoramic
+          ? `全景屏长卷模式 (${aspect.toFixed(1)}:1)`
+          : `双联屏单屏模式 (${aspect.toFixed(1)}:1)`;
+
+        rebuildBackdrop();
+      }
+
+      /* =========================================================
+         5. Firework & Particle Physics Engine
+      ========================================================= */
+      const FW_PALETTES = [
+        ['#fff6d6', '#f7cf78', '#e39b3b'], // Antique Gilded Gold
+        ['#fff0e0', '#ff8b5c', '#e64938'], // New Year Cinnabar Gold
+        ['#f5fffd', '#7ae8d5', '#e8c47a'], // Jade & Gold Leaf
+        ['#ffffff', '#ffe5a3', '#a6d8ff']  // Starlight Champagne
+      ];
+
+      function launchFirework(targetX, targetY, forcedStyle = null) {
+        const sx = targetX + (Math.random() - 0.5) * 90;
+        const sy = state.waterY - 4;
+        const ty = Math.max(state.h * 0.1, Math.min(state.waterY - 90, targetY));
+        const palette = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+        const stylePool = ['peony', 'ring', 'willow', 'double'];
+        const style = forcedStyle || (config.fwStyle === 'mix' ? stylePool[Math.floor(Math.random() * stylePool.length)] : config.fwStyle);
+
+        const duration = 0.52 + Math.random() * 0.25;
+        state.rockets.push({
+          x: sx,
+          y: sy,
+          startX: sx,
+          startY: sy,
+          targetX,
+          targetY: ty,
+          t: 0,
+          duration,
+          palette,
+          style,
+          trail: []
+        });
+        audio.playFireworkLaunch();
+      }
+
+      function explodeFirework(rx, ry, palette, style) {
+        audio.playFireworkBurst();
+        state.skyFlash = 0.34;
+        state.skyFlashColor = palette[1];
+
+        const dense = config.quality === 'high' ? 1 : 0.62;
+        const maxSparks = config.quality === 'high' ? 950 : 520;
+
+        if (style === 'ring') {
+          // Signature Li Auto Star-Ring Double Concentric Halo Explosion!
+          const outerCount = Math.floor(68 * dense);
+          const innerCount = Math.floor(34 * dense);
+          for (let i = 0; i < outerCount; i++) {
+            const ang = (i / outerCount) * Math.PI * 2;
+            const spd = 195 + (Math.random() - 0.5) * 14;
+            state.sparks.push({
+              x: rx, y: ry,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              color: palette[0], size: 2.3, life: 1.55 + Math.random() * 0.35, maxLife: 1.9,
+              drag: 0.962, gravity: 48, glitter: true, prevX: rx, prevY: ry
+            });
+          }
+          for (let i = 0; i < innerCount; i++) {
+            const ang = (i / innerCount) * Math.PI * 2;
+            const spd = 105 + (Math.random() - 0.5) * 10;
+            state.sparks.push({
+              x: rx, y: ry,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              color: '#f5c76b', size: 2.0, life: 1.25 + Math.random() * 0.25, maxLife: 1.5,
+              drag: 0.96, gravity: 44, glitter: false, prevX: rx, prevY: ry
+            });
+          }
+        } else if (style === 'willow') {
+          // Long weeping gilded willow trails
+          const count = Math.floor(78 * dense);
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const spd = 60 + Math.random() * 190;
+            state.sparks.push({
+              x: rx, y: ry,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 24,
+              color: i % 3 === 0 ? '#fff3cc' : '#e8b95c',
+              size: 1.9 + Math.random() * 1.1,
+              life: 2.1 + Math.random() * 0.9, maxLife: 3.0,
+              drag: 0.972, gravity: 88, glitter: true, willow: true, prevX: rx, prevY: ry
+            });
+          }
+        } else {
+          // Peony / Double Chrysanthemum Blossom
+          const count = Math.floor((style === 'double' ? 96 : 78) * dense);
+          for (let i = 0; i < count; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const ringBias = style === 'double' && i % 3 === 0 ? 0.55 : 1.0;
+            const spd = (55 + Math.random() * 210) * ringBias;
+            const col = palette[i % palette.length];
+            state.sparks.push({
+              x: rx, y: ry,
+              vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+              color: col,
+              size: 1.7 + Math.random() * 1.7,
+              life: 1.25 + Math.random() * 0.75, maxLife: 2.0,
+              drag: 0.962, gravity: 64, glitter: Math.random() < 0.45, prevX: rx, prevY: ry
+            });
+          }
+        }
+
+        if (state.sparks.length > maxSparks) {
+          state.sparks.splice(0, state.sparks.length - maxSparks);
+        }
+      }
+
+      function emitGoldTrail(x, y, count = 4, vxBias = 0, vyBias = 0) {
+        for (let i = 0; i < count; i++) {
+          state.trails.push({
+            x: x + (Math.random() - 0.5) * 10,
+            y: y + (Math.random() - 0.5) * 10,
+            vx: vxBias * 0.18 + (Math.random() - 0.5) * 38,
+            vy: vyBias * 0.18 - 10 + (Math.random() - 0.5) * 34,
+            size: 1.2 + Math.random() * 2.4,
+            color: Math.random() < 0.35 ? '#fff8df' : '#f0c97a',
+            life: 0.55 + Math.random() * 0.55,
+            maxLife: 1.1
+          });
+        }
+        if (state.trails.length > 260) state.trails.splice(0, state.trails.length - 260);
+      }
+
+      function emitWaterRipple(x, y) {
+        state.ripples.push({
+          x,
+          y: Math.max(state.waterY + 10, Math.min(state.h - 14, y)),
+          r: 6,
+          maxR: 95 + Math.random() * 55,
+          alpha: 0.85
+        });
+        audio.playPentatonicNote(0.55);
+      }
+
+      function stokeHearth(cx, cy) {
+        state.hearthEnergy = Math.min(1.45, state.hearthEnergy + 0.55);
+        audio.playCrackle(1.8);
+        audio.playCrackle(1.4);
+        for (let i = 0; i < 28; i++) {
+          state.embers.push({
+            x: cx + (Math.random() - 0.5) * 90,
+            y: cy - 10 + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 85,
+            vy: -(75 + Math.random() * 165),
+            size: 1.5 + Math.random() * 2.8,
+            life: 1.2 + Math.random() * 1.4,
+            maxLife: 2.6
+          });
+        }
+      }
+
+      function launchSalvo() {
+        audio.unlock();
+        const count = state.isPanoramic ? 5 : 3;
+        for (let i = 0; i < count; i++) {
+          setTimeout(() => {
+            const tx = state.w * (0.14 + (i + 0.5) * (0.72 / count) + (Math.random() - 0.5) * 0.06);
+            const ty = state.h * (0.16 + Math.random() * 0.28);
+            launchFirework(tx, ty);
+          }, i * 210);
+        }
+      }
+
+      /* =========================================================
+         6. Multi-Touch Interactive Pointer Handler
+      ========================================================= */
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * state.w,
+          y: ((e.clientY - rect.top) / rect.height) * state.h
+        };
+      }
+
+      function dismissTouchHint() {
+        if (!state.hasInteracted) {
+          state.hasInteracted = true;
+          const hint = document.getElementById('touch-hint');
+          if (hint) hint.style.opacity = '0';
+        }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        audio.unlock();
+        dismissTouchHint();
+        closeAllDrawers();
+
+        const pt = getCanvasPoint(e);
+        activePointers.set(e.pointerId, { x: pt.x, y: pt.y, startX: pt.x, startY: pt.y, moved: 0 });
+        canvas.setPointerCapture(e.pointerId);
+
+        // Immediate tactile response
+        emitGoldTrail(pt.x, pt.y, 6);
+
+        // Check hearth tap in Scene 2
+        const hearth = getHearthPos();
+        if (config.scene === 'hearth' && Math.hypot(pt.x - hearth.x, pt.y - hearth.y) < 120 * hearth.scale) {
+          stokeHearth(hearth.x, hearth.y);
+          return;
+        }
+
+        if (pt.y > state.waterY + 4) {
+          emitWaterRipple(pt.x, pt.y);
+        } else if (config.scene === 'lanterns') {
+          launchHeroLantern(state.selectedWish, pt.x);
+        } else if (config.scene === 'landscape') {
+          // Chime + subtle gilded star burst in landscape mode
+          audio.playPentatonicNote(0.75, Math.floor((pt.x / state.w) * 9));
+          launchFirework(pt.x, pt.y, 'ring');
+        } else {
+          launchFirework(pt.x, pt.y);
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        const prev = activePointers.get(e.pointerId);
+        const pt = getCanvasPoint(e);
+        const dx = pt.x - prev.x;
+        const dy = pt.y - prev.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (dist > 2) {
+          // Inject wind field impulse from finger swipe!
+          state.windX = Math.max(-220, Math.min(220, state.windX + dx * 2.2));
+          state.windY = Math.max(-120, Math.min(120, state.windY + dy * 1.4));
+          emitGoldTrail(pt.x, pt.y, config.quality === 'high' ? 3 : 2, dx * 8, dy * 8);
+
+          if (pt.y > state.waterY + 8 && Math.random() < 0.14) {
+            emitWaterRipple(pt.x, pt.y);
+          }
+          const hearth = getHearthPos();
+          if (config.scene === 'hearth' && Math.hypot(pt.x - hearth.x, pt.y - hearth.y) < 125 * hearth.scale && dy < -3) {
+            state.hearthEnergy = Math.min(1.4, state.hearthEnergy + 0.08);
+          }
+        }
+        prev.x = pt.x;
+        prev.y = pt.y;
+        prev.moved += dist;
+      });
+
+      function endPointer(e) {
+        activePointers.delete(e.pointerId);
+      }
+      canvas.addEventListener('pointerup', endPointer);
+      canvas.addEventListener('pointercancel', endPointer);
+
+      /* =========================================================
+         7. Simulation Step & Countdown Sync
+      ========================================================= */
+      function getMoonPos() {
+        return {
+          x: state.w * (state.isPanoramic ? 0.77 : 0.82),
+          y: Math.max(82, state.h * 0.23)
+        };
+      }
+
+      function getHearthPos() {
+        const scale = Math.max(0.66, Math.min(1, state.h / 560));
+        return {
+          x: state.w * 0.5,
+          y: Math.min(state.h - 94 * scale, state.waterY + Math.max(10, (state.h - state.waterY) * 0.22)),
+          scale
+        };
+      }
+
+      function updateCountdown() {
+        const plaque = document.getElementById('center-plaque');
+        const kicker = document.getElementById('plaque-kicker');
+        const cdRow = document.getElementById('countdown-row');
+        const poem = document.getElementById('plaque-poem');
+        const term = SOLAR_TERMS[config.solarTermIdx];
+
+        if (config.countdownMode === 'off') {
+          plaque.classList.add('hidden');
+          return;
+        }
+        plaque.classList.remove('hidden');
+
+        if (config.countdownMode === 'poem' || config.scene === 'landscape') {
+          kicker.textContent = `${term.name} · ${term.season}`;
+          cdRow.style.display = 'none';
+          poem.textContent = term.poem;
+          return;
+        }
+
+        cdRow.style.display = 'inline-flex';
+        const now = new Date();
+        // 2027-01-01 00:00:00 local or 2027-02-06 00:00:00 (2027 Lunar New Year)
+        const target = config.countdownMode === 'spring'
+          ? new Date(2027, 1, 6, 0, 0, 0)
+          : new Date(2027, 0, 1, 0, 0, 0);
+        const diff = Math.max(0, target.getTime() - now.getTime());
+
+        if (diff === 0) {
+          kicker.textContent = config.countdownMode === 'spring' ? '丁未新春 · 恭贺新禧' : '2027 新年快乐';
+          document.getElementById('cd-days').textContent = '20';
+          document.getElementById('cd-hours').textContent = '27';
+          document.getElementById('cd-mins').textContent = '新';
+          document.getElementById('cd-secs').textContent = '春';
+          poem.textContent = '烟火向星辰，所愿皆成真';
+          return;
+        }
+
+        const totalSec = Math.floor(diff / 1000);
+        const d = Math.floor(totalSec / 86400);
+        const hr = Math.floor((totalSec % 86400) / 3600);
+        const mn = Math.floor((totalSec % 3600) / 60);
+        const sc = totalSec % 60;
+
+        kicker.textContent = config.countdownMode === 'spring' ? '距 2027 农历丁未春节' : '距 2027 元旦跨年';
+        document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(hr).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mn).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(sc).padStart(2, '0');
+        poem.textContent = config.scene === 'hearth'
+          ? `${term.name}围炉 · 轻触火炉可添柴旺火，指尖滑动生风雪`
+          : config.scene === 'lanterns'
+            ? '万家灯火映山河 · 轻触夜空放飞专属祈福孔明灯'
+            : `${term.name}岁时 · 星河长明，岁岁常欢愉`;
+      }
+
+      function update(dt) {
+        state.time += dt;
+        audio.tick(dt, config.scene);
+
+        // Relax touch-injected wind smoothly back to gentle breeze
+        state.windX *= Math.pow(0.95, dt * 60);
+        state.windY *= Math.pow(0.95, dt * 60);
+        if (state.skyFlash > 0) state.skyFlash = Math.max(0, state.skyFlash - dt * 0.9);
+        state.hearthEnergy += (0.48 - state.hearthEnergy) * Math.min(1, dt * 0.65);
+
+        // Auto ambient fireworks
+        if (config.autoFireworks && (config.scene === 'fireworks' || config.scene === 'lanterns')) {
+          state.autoFwTimer -= dt;
+          if (state.autoFwTimer <= 0) {
+            const tx = state.w * (0.14 + Math.random() * 0.72);
+            const ty = state.h * (0.14 + Math.random() * 0.34);
+            launchFirework(tx, ty);
+            state.autoFwTimer = config.scene === 'fireworks' ? (2.1 + Math.random() * 2.2) : (5.5 + Math.random() * 4.0);
+          }
+        }
+
+        // Update rockets
+        for (let i = state.rockets.length - 1; i >= 0; i--) {
+          const r = state.rockets[i];
+          r.t += dt;
+          const p = Math.min(1, r.t / r.duration);
+          const ease = 1 - Math.pow(1 - p, 2.4);
+          r.x = r.startX + (r.targetX - r.startX) * ease + state.windX * 0.08 * p;
+          r.y = r.startY + (r.targetY - r.startY) * ease;
+          r.trail.push({ x: r.x, y: r.y });
+          if (r.trail.length > 14) r.trail.shift();
+
+          if (p >= 1) {
+            explodeFirework(r.x, r.y, r.palette, r.style);
+            state.rockets.splice(i, 1);
+          }
+        }
+
+        // Update firework sparks
+        for (let i = state.sparks.length - 1; i >= 0; i--) {
+          const s = state.sparks[i];
+          s.prevX = s.x;
+          s.prevY = s.y;
+          const drag = Math.pow(s.drag, dt * 60);
+          s.vx = s.vx * drag + state.windX * 0.45 * dt;
+          s.vy = s.vy * drag + s.gravity * dt;
+          s.x += s.vx * dt;
+          s.y += s.vy * dt;
+          s.life -= dt;
+          if (s.life <= 0) state.sparks.splice(i, 1);
+        }
+
+        // Update Snowflakes (strong in hearth, subtle winter dust in fireworks)
+        if (config.scene === 'hearth' || config.scene === 'fireworks') {
+          const activeSnow = config.scene === 'hearth' ? state.snowflakes.length : Math.floor(state.snowflakes.length * 0.32);
+          for (let i = 0; i < activeSnow; i++) {
+            const f = state.snowflakes[i];
+            f.sway += dt * 1.4;
+            f.x += (f.vx + Math.sin(f.sway) * 14 + state.windX * 1.2) * dt;
+            f.y += (f.vy + state.windY * 0.35) * dt;
+            if (f.y > state.h + 6) { f.y = -6; f.x = Math.random() * state.w; }
+            if (f.x > state.w + 8) f.x = -8;
+            if (f.x < -8) f.x = state.w + 8;
+          }
+        }
+
+        // Update Hearth Embers
+        if (config.scene === 'hearth') {
+          if (Math.random() < 0.45 * state.hearthEnergy) {
+            const hearth = getHearthPos();
+            state.embers.push({
+              x: hearth.x + (Math.random() - 0.5) * 70 * hearth.scale,
+              y: hearth.y - 12 * hearth.scale,
+              vx: (Math.random() - 0.5) * 28,
+              vy: -(48 + Math.random() * 88 * state.hearthEnergy),
+              size: 1.2 + Math.random() * 2.2,
+              life: 1.4 + Math.random() * 1.2,
+              maxLife: 2.6
+            });
+          }
+        }
+        for (let i = state.embers.length - 1; i >= 0; i--) {
+          const e = state.embers[i];
+          e.x += (e.vx + state.windX * 0.9 + Math.sin(state.time * 4 + i) * 12) * dt;
+          e.y += e.vy * dt;
+          e.life -= dt;
+          if (e.life <= 0) state.embers.splice(i, 1);
+        }
+
+        // Update Sky Lanterns
+        for (let i = state.lanterns.length - 1; i >= 0; i--) {
+          const l = state.lanterns[i];
+          l.swayPhase += dt * 1.1;
+          l.x += (l.vx + Math.sin(l.swayPhase) * 9 + state.windX * 0.55) * dt;
+          l.y += l.vy * dt;
+          if (l.y < -80) {
+            if (l.hero) {
+              state.lanterns.splice(i, 1);
+            } else {
+              l.y = state.waterY + 10;
+              l.x = Math.random() * state.w;
+            }
+          }
+          if (l.x < -40) l.x = state.w + 40;
+          if (l.x > state.w + 40) l.x = -40;
+        }
+
+        // Update Gold Stardust Finger Trails
+        for (let i = state.trails.length - 1; i >= 0; i--) {
+          const tr = state.trails[i];
+          tr.x += (tr.vx + state.windX * 0.3) * dt;
+          tr.y += tr.vy * dt;
+          tr.vx *= 0.96;
+          tr.vy *= 0.96;
+          tr.life -= dt;
+          if (tr.life <= 0) state.trails.splice(i, 1);
+        }
+
+        // Update Water Ripples
+        for (let i = state.ripples.length - 1; i >= 0; i--) {
+          const rp = state.ripples[i];
+          rp.r += (rp.maxR - rp.r) * Math.min(1, dt * 3.2);
+          rp.alpha -= dt * 0.65;
+          if (rp.alpha <= 0) state.ripples.splice(i, 1);
+        }
+
+        // Mist drift
+        for (const m of state.mistBands) {
+          m.x += (m.vx + state.windX * 0.25) * dt;
+          if (m.x - m.w > state.w) m.x = -m.w;
+          if (m.x + m.w < 0) m.x = state.w + m.w;
+        }
+      }
+
+      /* =========================================================
+         8. High-Craft Eastern Black-Gold OLED Renderer
+      ========================================================= */
+      function drawSky() {
+        const w = state.w;
+        const wy = state.waterY;
+        const term = SOLAR_TERMS[config.solarTermIdx];
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, wy);
+
+        if (config.scene === 'landscape') {
+          const [r, g, b] = term.tint;
+          skyGrad.addColorStop(0, '#04060b');
+          skyGrad.addColorStop(0.55, `rgb(${Math.floor(r * 0.22)}, ${Math.floor(g * 0.28)}, ${Math.floor(b * 0.34)})`);
+          skyGrad.addColorStop(1, `rgb(${Math.floor(r * 0.42)}, ${Math.floor(g * 0.46)}, ${Math.floor(b * 0.42)})`);
+        } else if (config.scene === 'hearth') {
+          skyGrad.addColorStop(0, '#03050a');
+          skyGrad.addColorStop(0.65, '#0b101b');
+          skyGrad.addColorStop(1, '#1d1412');
+        } else if (config.scene === 'lanterns') {
+          skyGrad.addColorStop(0, '#03040a');
+          skyGrad.addColorStop(0.6, '#0a0f1d');
+          skyGrad.addColorStop(1, '#1c1512');
+        } else {
+          skyGrad.addColorStop(0, '#020307');
+          skyGrad.addColorStop(0.68, '#080c16');
+          skyGrad.addColorStop(1, '#161314');
+        }
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, w, wy + 2);
+
+        // Ambient firework illumination flash
+        if (state.skyFlash > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = state.skyFlash * 0.22;
+          ctx.fillStyle = state.skyFlashColor;
+          ctx.fillRect(0, 0, w, wy);
+          ctx.restore();
+        }
+
+        // Subtle glowing moon positioned clear of top-left seal and top-right controls
+        const moon = getMoonPos();
+        const moonGlow = ctx.createRadialGradient(moon.x, moon.y, 6, moon.x, moon.y, 92);
+        moonGlow.addColorStop(0, 'rgba(251, 226, 168, 0.24)');
+        moonGlow.addColorStop(0.45, 'rgba(232, 196, 122, 0.06)');
+        moonGlow.addColorStop(1, 'rgba(232, 196, 122, 0)');
+        ctx.fillStyle = moonGlow;
+        ctx.beginPath();
+        ctx.arc(moon.x, moon.y, 92, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fdf0cc';
+        ctx.beginPath();
+        ctx.arc(moon.x, moon.y, 12, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Twinkling Stars
+        for (const st of state.stars) {
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.time * st.speed + st.phase));
+          ctx.fillStyle = st.gold ? `rgba(248, 220, 152, ${tw * 0.85})` : `rgba(235, 242, 255, ${tw * 0.68})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      function drawMountains() {
+        const w = state.w;
+        const wy = state.waterY;
+        const isLandscape = config.scene === 'landscape';
+        const [tr, tg, tb] = SOLAR_TERMS[config.solarTermIdx].tint;
+
+        state.mountains.forEach((pts, idx) => {
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, wy + 2);
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            const prev = pts[Math.max(0, i - 1)];
+            const midX = (prev.x + p.x) * 0.5;
+            const midY = (prev.y + p.y) * 0.5;
+            ctx.quadraticCurveTo(prev.x, prev.y, midX, midY);
+          }
+          ctx.lineTo(w + 20, wy + 2);
+          ctx.closePath();
+
+          if (isLandscape) {
+            const grad = ctx.createLinearGradient(0, wy - state.h * 0.28, 0, wy);
+            const depth = (idx + 1) / 3;
+            grad.addColorStop(0, `rgba(${Math.floor(tr * (1.05 - depth * 0.35))}, ${Math.floor(tg * (1.05 - depth * 0.35))}, ${Math.floor(tb * (1.05 - depth * 0.35))}, ${0.72 + depth * 0.25})`);
+            grad.addColorStop(1, `rgba(6, 12, 16, ${0.88 + depth * 0.1})`);
+            ctx.fillStyle = grad;
+          } else {
+            const shades = ['#0a0d16', '#070910', '#040509'];
+            ctx.fillStyle = shades[idx];
+          }
+          ctx.fill();
+
+          // Antique gold-leaf ridge highlight (stronger in Qianli Jiangshan landscape mode)
+          ctx.strokeStyle = isLandscape
+            ? `rgba(240, 204, 126, ${0.58 - idx * 0.12})`
+            : `rgba(232, 196, 122, ${0.18 - idx * 0.04})`;
+          ctx.lineWidth = isLandscape ? 1.8 : 1.1;
+          ctx.beginPath();
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (i === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          }
+          ctx.stroke();
+        });
+
+        // Floating Golden Mist Ribbons between mountain layers
+        for (const m of state.mistBands) {
+          const mg = ctx.createRadialGradient(m.x, m.y, 4, m.x, m.y, m.w * 0.55);
+          const col = isLandscape ? 'rgba(232, 212, 158,' : 'rgba(195, 208, 232,';
+          mg.addColorStop(0, `${col}${m.alpha * (isLandscape ? 2.1 : 1)})`);
+          mg.addColorStop(1, `${col}0)`);
+          ctx.fillStyle = mg;
+          ctx.fillRect(m.x - m.w * 0.6, m.y - m.h, m.w * 1.2, m.h * 2);
+        }
+      }
+
+      function drawLanterns(forReflection = false) {
+        const showAll = config.scene === 'lanterns';
+        for (const l of state.lanterns) {
+          if (!showAll && !l.hero) continue;
+          const x = l.x;
+          const y = forReflection ? state.waterY + (state.waterY - l.y) * 0.65 : l.y;
+          if (forReflection && (y < state.waterY || y > state.h + 40)) continue;
+
+          const s = l.scale * (forReflection ? 0.85 : 1);
+          const flicker = 0.92 + 0.08 * Math.sin(state.time * 7 + l.swayPhase);
+
+          ctx.save();
+          ctx.translate(x, y);
+          if (forReflection) ctx.scale(1, -0.55);
+          ctx.globalAlpha = l.alpha * (forReflection ? 0.34 : 1);
+
+          // Warm outer lantern halo
+          const glow = ctx.createRadialGradient(0, 0, 2 * s, 0, 0, 34 * s);
+          glow.addColorStop(0, `rgba(255, 198, 92, ${0.42 * flicker})`);
+          glow.addColorStop(0.5, `rgba(230, 122, 46, ${0.14 * flicker})`);
+          glow.addColorStop(1, 'rgba(230, 122, 46, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(0, 0, 34 * s, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Lantern paper silhouette
+          const wL = 15 * s;
+          const hL = 21 * s;
+          const lg = ctx.createLinearGradient(0, -hL * 0.6, 0, hL * 0.6);
+          lg.addColorStop(0, '#d86634');
+          lg.addColorStop(0.55, '#f6b152');
+          lg.addColorStop(1, '#fff3c4');
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.moveTo(-wL * 0.55, hL * 0.5);
+          ctx.quadraticCurveTo(-wL, 0, -wL * 0.72, -hL * 0.55);
+          ctx.quadraticCurveTo(0, -hL * 0.78, wL * 0.72, -hL * 0.55);
+          ctx.quadraticCurveTo(wL, 0, wL * 0.55, hL * 0.5);
+          ctx.closePath();
+          ctx.fill();
+
+          // Hero blessing calligraphy ribbon below lantern
+          if (l.hero && l.text && !forReflection) {
+            ctx.font = `600 ${Math.round(13 * Math.min(1.15, s))}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-serif')}`;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = 'rgba(251, 226, 168, 0.92)';
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+            ctx.shadowBlur = 8;
+            ctx.fillText(l.text, 0, hL * 0.5 + 18);
+          }
+          ctx.restore();
+        }
+      }
+
+      function drawWaterAndReflections() {
+        const w = state.w;
+        const h = state.h;
+        const wy = state.waterY;
+
+        // Dark Obsidian Mirror Water Base
+        const wg = ctx.createLinearGradient(0, wy, 0, h);
+        wg.addColorStop(0, '#070a12');
+        wg.addColorStop(0.5, '#04060c');
+        wg.addColorStop(1, '#020306');
+        ctx.fillStyle = wg;
+        ctx.fillRect(0, wy, w, h - wy);
+
+        // Horizon golden shimmer line
+        ctx.strokeStyle = 'rgba(232, 196, 122, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, wy + 0.5);
+        ctx.lineTo(w, wy + 0.5);
+        ctx.stroke();
+
+        // Moon vertical water shimmer
+        const moon = getMoonPos();
+        for (let i = 0; i < 12; i++) {
+          const yOff = wy + 8 + i * ((h - wy) / 13);
+          const halfW = (26 - i * 1.4) + Math.sin(state.time * 2.4 + i) * 6;
+          ctx.strokeStyle = `rgba(248, 222, 160, ${0.22 - i * 0.015})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(moon.x - halfW, yOff);
+          ctx.lineTo(moon.x + halfW, yOff);
+          ctx.stroke();
+        }
+
+        // Reflect Sky Lanterns
+        drawLanterns(true);
+
+        // Reflect Bright Firework Sparks on Water Surface
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, wy, w, h - wy);
+        ctx.clip();
+        for (let i = 0; i < state.sparks.length; i += 2) {
+          const s = state.sparks[i];
+          const ry = wy + (wy - s.y) * 0.48;
+          if (ry > wy && ry < h) {
+            const alpha = Math.max(0, s.life / s.maxLife) * 0.3;
+            ctx.fillStyle = s.color;
+            ctx.globalAlpha = alpha;
+            ctx.fillRect(s.x - 2.5, ry, 5 + Math.sin(state.time * 8 + i) * 2, 1.8);
+          }
+        }
+        ctx.restore();
+
+        // Interactive Golden Concentric Water Ripples
+        for (const rp of state.ripples) {
+          ctx.save();
+          ctx.strokeStyle = `rgba(240, 206, 134, ${Math.max(0, rp.alpha)})`;
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.ellipse(rp.x, rp.y, rp.r, rp.r * 0.26, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawHearthSceneForeground() {
+        if (config.scene !== 'hearth') return;
+        const hearth = getHearthPos();
+        const cx = hearth.x;
+        const cy = hearth.y;
+        const sc = hearth.scale;
+        const energy = state.hearthEnergy;
+
+        // Warm firelight aura bathing the cockpit bottom
+        const auraR = (210 + energy * 110 + Math.sin(state.time * 9) * 14) * sc;
+        const aura = ctx.createRadialGradient(cx, cy - 22 * sc, 10 * sc, cx, cy - 22 * sc, auraR);
+        aura.addColorStop(0, `rgba(255, 168, 72, ${0.36 * Math.min(1.2, energy)})`);
+        aura.addColorStop(0.45, `rgba(217, 78, 42, ${0.14 * Math.min(1.2, energy)})`);
+        aura.addColorStop(1, 'rgba(217, 78, 42, 0)');
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy - 22 * sc, auraR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Dancing layered volumetric flame tongues
+        for (let i = 0; i < 7; i++) {
+          const offX = (i - 3) * 14 * sc;
+          const phase = state.time * (5.5 + (i % 3) * 1.4) + i * 1.3;
+          const sway = (Math.sin(phase) * 9 + state.windX * 0.14) * sc;
+          const flameH = ((42 + (3 - Math.abs(i - 3)) * 17) * (0.75 + energy * 0.52) + Math.cos(phase * 1.3) * 7) * sc;
+          const flameW = (15 + (3 - Math.abs(i - 3)) * 4) * sc;
+
+          const fg = ctx.createLinearGradient(cx + offX, cy - 10 * sc, cx + offX + sway, cy - 10 * sc - flameH);
+          fg.addColorStop(0, '#fff4cf');
+          fg.addColorStop(0.35, '#ffad42');
+          fg.addColorStop(0.75, 'rgba(224, 72, 38, 0.78)');
+          fg.addColorStop(1, 'rgba(224, 72, 38, 0)');
+
+          ctx.fillStyle = fg;
+          ctx.beginPath();
+          ctx.moveTo(cx + offX - flameW, cy - 8 * sc);
+          ctx.quadraticCurveTo(cx + offX - flameW * 0.5, cy - 10 * sc - flameH * 0.55, cx + offX + sway, cy - 10 * sc - flameH);
+          ctx.quadraticCurveTo(cx + offX + flameW * 0.5, cy - 10 * sc - flameH * 0.55, cx + offX + flameW, cy - 8 * sc);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Antique Charcoal Brazier Bowl Silhouette
+        ctx.save();
+        ctx.fillStyle = '#141010';
+        ctx.strokeStyle = 'rgba(232, 196, 122, 0.48)';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - 5 * sc, 72 * sc, 12 * sc, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(cx - 70 * sc, cy - 3 * sc);
+        ctx.quadraticCurveTo(cx - 54 * sc, cy + 32 * sc, cx, cy + 34 * sc);
+        ctx.quadraticCurveTo(cx + 54 * sc, cy + 32 * sc, cx + 70 * sc, cy - 3 * sc);
+        ctx.closePath();
+        ctx.fillStyle = '#0c0909';
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFireworksAndParticles() {
+        // Ascending rockets
+        for (const r of state.rockets) {
+          if (r.trail.length > 1) {
+            for (let t = 1; t < r.trail.length; t++) {
+              const ratio = t / r.trail.length;
+              ctx.strokeStyle = `rgba(255, 224, 152, ${ratio * 0.85})`;
+              ctx.lineWidth = 2.5 * ratio;
+              ctx.beginPath();
+              ctx.moveTo(r.trail[t - 1].x, r.trail[t - 1].y);
+              ctx.lineTo(r.trail[t].x, r.trail[t].y);
+              ctx.stroke();
+            }
+          }
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Blooming sparks
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (const s of state.sparks) {
+          let alpha = Math.max(0, s.life / s.maxLife);
+          if (s.glitter && alpha < 0.55 && Math.random() < 0.35) alpha *= 0.25;
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = s.size;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(s.prevX, s.prevY);
+          ctx.lineTo(s.x, s.y);
+          ctx.stroke();
+        }
+
+        // Embers
+        for (const e of state.embers) {
+          const alpha = Math.max(0, e.life / e.maxLife);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = alpha > 0.5 ? '#ffd480' : '#ff6b38';
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Finger Gold Stardust Trails
+        for (const tr of state.trails) {
+          const alpha = Math.max(0, tr.life / tr.maxLife);
+          ctx.globalAlpha = alpha * 0.9;
+          ctx.fillStyle = tr.color;
+          ctx.beginPath();
+          ctx.arc(tr.x, tr.y, tr.size * alpha, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Snowflakes
+        if (config.scene === 'hearth' || config.scene === 'fireworks') {
+          const activeSnow = config.scene === 'hearth' ? state.snowflakes.length : Math.floor(state.snowflakes.length * 0.32);
+          for (let i = 0; i < activeSnow; i++) {
+            const f = state.snowflakes[i];
+            ctx.fillStyle = `rgba(242, 246, 255, ${f.alpha * (config.scene === 'hearth' ? 0.9 : 0.42)})`;
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      function render() {
+        drawSky();
+        drawMountains();
+        drawLanterns(false);
+        drawWaterAndReflections();
+        drawHearthSceneForeground();
+        drawFireworksAndParticles();
+      }
+
+      /* =========================================================
+         9. Animation Loop
+      ========================================================= */
+      let lastTime = performance.now();
+      let countdownTick = 0;
+      function loop(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        update(dt);
+        render();
+
+        countdownTick += dt;
+        if (countdownTick >= 0.5) {
+          countdownTick = 0;
+          updateCountdown();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================================
+         10. UI Wiring, Scene Switching & Settings
+      ========================================================= */
+      const drawers = ['drawer-lantern', 'drawer-mixer', 'drawer-term'];
+      function closeAllDrawers() {
+        drawers.forEach((id) => document.getElementById(id).classList.remove('open'));
+        document.getElementById('btn-open-lantern').classList.remove('active');
+        document.getElementById('btn-open-mixer').classList.remove('active');
+        document.getElementById('btn-open-term').classList.remove('active');
+      }
+
+      function toggleDrawer(drawerId, btnId) {
+        audio.unlock();
+        const el = document.getElementById(drawerId);
+        const willOpen = !el.classList.contains('open');
+        closeAllDrawers();
+        if (willOpen) {
+          el.classList.add('open');
+          document.getElementById(btnId).classList.add('active');
+        }
+      }
+
+      document.querySelectorAll('[data-close-drawer]').forEach((b) => {
+        b.addEventListener('click', closeAllDrawers);
+      });
+
+      document.getElementById('btn-open-lantern').addEventListener('click', () => toggleDrawer('drawer-lantern', 'btn-open-lantern'));
+      document.getElementById('btn-open-mixer').addEventListener('click', () => toggleDrawer('drawer-mixer', 'btn-open-mixer'));
+      document.getElementById('btn-open-term').addEventListener('click', () => toggleDrawer('drawer-term', 'btn-open-term'));
+
+      // Scene Switcher Pills
+      document.querySelectorAll('.scene-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          audio.unlock();
+          dismissTouchHint();
+          closeAllDrawers();
+          document.querySelectorAll('.scene-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          config.scene = btn.dataset.scene;
+          updateCountdown();
+          audio.playPentatonicNote(0.6, 3);
+          if (config.scene === 'fireworks') launchSalvo();
+          if (config.scene === 'lanterns') launchHeroLantern(state.selectedWish);
+          if (config.scene === 'hearth') {
+            const hearth = getHearthPos();
+            stokeHearth(hearth.x, hearth.y);
+          }
+        });
+      });
+
+      // Populate Solar Term Chips
+      const termChips = document.getElementById('term-chips');
+      SOLAR_TERMS.forEach((t, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'wish-chip' + (idx === config.solarTermIdx ? ' active' : '');
+        b.textContent = `${t.name} · ${t.season.split(' ')[0]}`;
+        b.addEventListener('click', () => {
+          config.solarTermIdx = idx;
+          termChips.querySelectorAll('.wish-chip').forEach((x) => x.classList.remove('active'));
+          b.classList.add('active');
+          updateCountdown();
+          audio.playPentatonicNote(0.7, idx);
+        });
+        termChips.appendChild(b);
+      });
+
+      // Wish Lantern Chips & Launch
+      document.querySelectorAll('#wish-chips .wish-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          document.querySelectorAll('#wish-chips .wish-chip').forEach((c) => c.classList.remove('active'));
+          chip.classList.add('active');
+          state.selectedWish = chip.dataset.wish;
+          document.getElementById('input-wish').value = '';
+        });
+      });
+
+      document.getElementById('btn-launch-lantern').addEventListener('click', () => {
+        audio.unlock();
+        const custom = document.getElementById('input-wish').value.trim();
+        const wish = custom || state.selectedWish;
+        launchHeroLantern(wish);
+        document.getElementById('input-wish').value = '';
+        closeAllDrawers();
+      });
+
+      // Sound Mixer Sliders
+      const mixBindings = [
+        { id: 'mix-fire', valId: 'val-fire', key: 'fire' },
+        { id: 'mix-wind', valId: 'val-wind', key: 'wind' },
+        { id: 'mix-chime', valId: 'val-chime', key: 'chime' },
+        { id: 'mix-fw', valId: 'val-fw', key: 'fw' }
+      ];
+      mixBindings.forEach((m) => {
+        const slider = document.getElementById(m.id);
+        const readout = document.getElementById(m.valId);
+        slider.addEventListener('input', () => {
+          audio.unlock();
+          const v = Number(slider.value);
+          readout.textContent = `${v}%`;
+          audio.setChannel(m.key, v / 100);
+        });
+      });
+
+      // Top Buttons
+      document.getElementById('btn-fire-burst').addEventListener('click', launchSalvo);
+
+      document.getElementById('btn-zen').addEventListener('click', () => {
+        closeAllDrawers();
+        stageFrame.classList.add('zen-mode');
+      });
+      document.getElementById('btn-exit-zen').addEventListener('click', () => {
+        stageFrame.classList.remove('zen-mode');
+      });
+
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const fullscreenText = document.getElementById('fullscreen-text');
+      btnFullscreen.addEventListener('click', () => {
+        const doc = document;
+        const el = doc.documentElement;
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+          (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+        } else {
+          (doc.exitFullscreen || doc.webkitExitFullscreen)?.call(doc)?.catch?.(() => {});
+        }
+      });
+      function syncFs() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        fullscreenText.textContent = isFs ? '退出全屏' : '全屏';
+        setTimeout(resize, 80);
+      }
+      document.addEventListener('fullscreenchange', syncFs);
+      document.addEventListener('webkitfullscreenchange', syncFs);
+
+      // Settings Modal
+      const modalSettings = document.getElementById('modal-settings');
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        closeAllDrawers();
+        modalSettings.classList.add('open');
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        modalSettings.classList.remove('open');
+      });
+      modalSettings.addEventListener('click', (e) => {
+        if (e.target === modalSettings) modalSettings.classList.remove('open');
+      });
+
+      function bindSegmented(containerId, onSelect) {
+        const el = document.getElementById(containerId);
+        el.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            el.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            onSelect(btn.dataset.val);
+          });
+        });
+      }
+
+      bindSegmented('seg-viewport', (val) => {
+        config.viewportMode = val;
+        stageFrame.classList.remove('sim-panoramic', 'sim-single');
+        if (val === 'panoramic') stageFrame.classList.add('sim-panoramic');
+        if (val === 'single') stageFrame.classList.add('sim-single');
+        setTimeout(resize, 260);
+      });
+
+      bindSegmented('seg-countdown', (val) => {
+        config.countdownMode = val;
+        updateCountdown();
+      });
+
+      bindSegmented('seg-fwstyle', (val) => {
+        config.fwStyle = val;
+        launchFirework(state.w * 0.5, state.h * 0.3);
+      });
+
+      bindSegmented('seg-quality', (val) => {
+        config.quality = val;
+        rebuildBackdrop();
+      });
+
+      const toggleAutofw = document.getElementById('toggle-autofw');
+      toggleAutofw.addEventListener('click', () => {
+        config.autoFireworks = !config.autoFireworks;
+        toggleAutofw.classList.toggle('on', config.autoFireworks);
+        toggleAutofw.setAttribute('aria-checked', String(config.autoFireworks));
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape') {
+          modalSettings.classList.remove('open');
+          closeAllDrawers();
+          stageFrame.classList.remove('zen-mode');
+        }
+      });
+
+      window.addEventListener('resize', resize);
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => resize()).observe(stageFrame);
+      }
+
+      // Boot
+      resize();
+      updateCountdown();
+      // Launch welcoming opening firework pair
+      setTimeout(() => launchFirework(state.w * 0.35, state.h * 0.28, 'ring'), 450);
+      setTimeout(() => launchFirework(state.w * 0.65, state.h * 0.24, 'willow'), 900);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

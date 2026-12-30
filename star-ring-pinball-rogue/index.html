@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>星环弹珠 · 充能柏青哥</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0f1f'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338e8ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffb84d'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-0: #060a14;
+      --panel: rgba(14, 22, 42, 0.82);
+      --border: rgba(110, 178, 255, 0.2);
+      --cyan: #38e8ff;
+      --gold: #ffb84d;
+      --coral: #ff527d;
+      --violet: #a774ff;
+      --emerald: #34e5a0;
+      --text: #eef5ff;
+      --muted: #8ea4c9;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(ellipse at 50% 0%, #152344 0%, #091021 55%, #04070f 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      touch-action: none;
+    }
+
+    #viewport-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: radial-gradient(circle at 15% 20%, rgba(56, 232, 255, 0.08), transparent 42%),
+                  radial-gradient(circle at 85% 80%, rgba(255, 184, 77, 0.08), transparent 45%),
+                  linear-gradient(180deg, #0b1326 0%, #060a14 100%);
+    }
+
+    #app.force-16-9 {
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 16px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    #app.force-32-9 {
+      width: min(100vw, calc(100vh * 32 / 9));
+      height: min(100vh, calc(100vw * 9 / 32));
+      border: 1px solid rgba(56, 232, 255, 0.28);
+      border-radius: 16px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+    }
+
+    /* Top HUD */
+    #hud-top {
+      position: relative;
+      z-index: 40;
+      height: 56px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      background: rgba(8, 13, 26, 0.88);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.28), rgba(255, 184, 77, 0.24));
+      border: 1px solid rgba(56, 232, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 0 16px rgba(56, 232, 255, 0.25);
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #74f0ff 55%, #ffd27d 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .stage-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(12, 21, 40, 0.86);
+      border: 1px solid rgba(56, 232, 255, 0.28);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .stage-pill .s-num {
+      color: var(--cyan);
+    }
+
+    .stage-pill .s-map {
+      color: var(--gold);
+    }
+
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(18, 29, 52, 0.8);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: rgba(56, 232, 255, 0.5);
+      background: rgba(28, 46, 80, 0.9);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Main Stage */
+    #main-stage {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      padding: 12px 16px 14px;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .side-col {
+      width: 265px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 14px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+
+    .card-hd {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .energy-big {
+      font-size: 28px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      background: linear-gradient(90deg, #fff, #74f0ff, #ffb84d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .progress-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(6, 11, 22, 0.9);
+      border: 1px solid rgba(56, 232, 255, 0.25);
+      overflow: hidden;
+      margin: 8px 0 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38e8ff, #34e5a0, #ffb84d);
+      box-shadow: 0 0 14px rgba(56, 232, 255, 0.6);
+      transition: width 0.22s ease;
+    }
+
+    .formula-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(7, 13, 27, 0.78);
+      border: 1px solid rgba(255, 184, 77, 0.25);
+      border-radius: 13px;
+      padding: 8px 11px;
+      margin-top: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .f-chip {
+      text-align: center;
+    }
+
+    .f-chip .k { font-size: 10px; color: var(--muted); }
+    .f-chip .v { font-size: 16px; font-weight: 800; color: #fff; }
+    .f-chip.mult .v { color: var(--gold); }
+    .f-chip.total .v { color: var(--cyan); }
+
+    /* Remaining balls display */
+    .balls-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      min-height: 24px;
+    }
+
+    .orb-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff, #38e8ff 55%, #0077cc 100%);
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.75);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .orb-dot.used {
+      opacity: 0.2;
+      background: #334155;
+      box-shadow: none;
+      transform: scale(0.75);
+    }
+
+    /* Legend */
+    .legend-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 11px;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #cfe0ff;
+      background: rgba(8, 14, 28, 0.55);
+      padding: 5px 8px;
+      border-radius: 9px;
+    }
+
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Center Arena */
+    #arena-wrap {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #arena-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 820px;
+      border-radius: 22px;
+      padding: 5px;
+      background: linear-gradient(155deg, rgba(56, 232, 255, 0.42), rgba(167, 116, 255, 0.28), rgba(255, 184, 77, 0.36));
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.65);
+    }
+
+    #arena-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 17px;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 12%, #132245 0%, #091022 52%, #050912 100%);
+    }
+
+    #pinball-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .arena-hint {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(7, 13, 26, 0.78);
+      border: 1px solid rgba(56, 232, 255, 0.28);
+      font-size: 12px;
+      color: #c8e7ff;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Relics list */
+    .relics-card {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .relic-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 2px;
+    }
+
+    .relic-chip {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(9, 17, 34, 0.78);
+      border: 1px solid rgba(167, 116, 255, 0.34);
+      border-radius: 12px;
+      padding: 7px 10px;
+    }
+
+    .relic-chip .r-ico {
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .relic-chip .r-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .relic-chip .r-desc {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .empty-relics {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 8px;
+      opacity: 0.8;
+    }
+
+    .fire-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 15px;
+      border: none;
+      background: linear-gradient(135deg, #38e8ff, #3e8bff);
+      color: #04101d;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.38);
+      transition: transform 0.12s ease, opacity 0.2s ease;
+    }
+
+    .fire-btn:active { transform: scale(0.96); }
+    .fire-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Compact height / 32:9 */
+    #app.compact-height #hud-top { height: 46px; padding: 0 12px; }
+    #app.compact-height .brand-sub { display: none; }
+    #app.compact-height #main-stage { padding: 7px 12px 9px; gap: 10px; }
+    #app.compact-height .side-col { width: 245px; gap: 7px; }
+    #app.compact-height .card { padding: 8px 11px; border-radius: 14px; }
+    #app.compact-height .energy-big { font-size: 22px; }
+    #app.compact-height .fire-btn { height: 40px; font-size: 14px; }
+    #app.compact-height .legend-grid { gap: 4px; font-size: 10px; }
+    #app.compact-height .leg-item { padding: 3px 6px; }
+
+    /* Overlays */
+    .overlay {
+      position: absolute;
+      inset: 56px 0 0 0;
+      z-index: 30;
+      background: rgba(5, 9, 19, 0.8);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      transition: opacity 0.2s ease;
+    }
+
+    #app.compact-height .overlay { inset: 46px 0 0 0; }
+    .overlay.hidden { opacity: 0; pointer-events: none; }
+
+    .modal-box {
+      width: min(760px, 95%);
+      max-height: 94%;
+      overflow-y: auto;
+      background: linear-gradient(160deg, rgba(16, 26, 50, 0.97), rgba(8, 14, 28, 0.98));
+      border: 1px solid rgba(56, 232, 255, 0.36);
+      border-radius: 24px;
+      padding: 22px 24px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      text-align: center;
+    }
+
+    #app.compact-height .modal-box { padding: 14px 18px; border-radius: 18px; }
+
+    .modal-title {
+      font-size: 26px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      background: linear-gradient(90deg, #fff, #74f0ff, #ffb84d);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #app.compact-height .modal-title { font-size: 20px; }
+
+    .modal-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 16px;
+      line-height: 1.5;
+    }
+
+    .draft-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 14px 0 6px;
+    }
+
+    .draft-card {
+      background: linear-gradient(165deg, rgba(20, 34, 66, 0.92), rgba(10, 18, 36, 0.96));
+      border: 1px solid rgba(110, 178, 255, 0.28);
+      border-radius: 18px;
+      padding: 16px 13px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .draft-card:hover {
+      border-color: var(--gold);
+      transform: translateY(-4px);
+      box-shadow: 0 14px 32px rgba(255, 184, 77, 0.25);
+    }
+
+    .draft-card .d-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(56, 232, 255, 0.16);
+      color: var(--cyan);
+    }
+
+    .draft-card .d-icon { font-size: 28px; }
+    .draft-card .d-name { font-size: 16px; font-weight: 800; color: #fff; }
+    .draft-card .d-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    .primary-btn {
+      padding: 12px 34px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #38e8ff, #3e8bff);
+      color: #04101d;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.36);
+    }
+
+    .creator-banner {
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.16), rgba(56, 232, 255, 0.12));
+      border: 1px solid rgba(255, 184, 77, 0.42);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      margin-bottom: 12px;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .setting-item {
+      background: rgba(9, 15, 30, 0.8);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+    }
+
+    .setting-item label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 7px;
+      font-weight: 600;
+    }
+
+    .seg-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .seg-btn {
+      flex: 1;
+      min-width: 64px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(18, 30, 54, 0.8);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: rgba(56, 232, 255, 0.22);
+      border-color: var(--cyan);
+      color: #fff;
+    }
+
+    .safety-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div id="viewport-shell">
+    <div id="app">
+      <!-- Top HUD -->
+      <header id="hud-top">
+        <div class="brand">
+          <div class="brand-icon">⚡</div>
+          <div>
+            <div class="brand-title">星环弹珠 · 充能柏青哥</div>
+            <div class="brand-sub">物理肉鸽弹珠构筑 · 充电碎片解压神器</div>
+          </div>
+        </div>
+
+        <div class="stage-pill">
+          <span class="s-num" id="hud-stage">第 1 / 5 关</span>
+          <span>·</span>
+          <span class="s-map" id="hud-map-name">星环超充矩阵</span>
+        </div>
+
+        <div class="hud-actions">
+          <button class="icon-btn" id="btn-restart">↻ 新局</button>
+          <button class="icon-btn" id="btn-sound">🔊 音效</button>
+          <button class="icon-btn" id="btn-fullscreen">⛶ 全屏</button>
+          <button class="icon-btn" id="btn-settings">⚙ 设置</button>
+        </div>
+      </header>
+
+      <!-- Main Stage -->
+      <main id="main-stage">
+        <!-- Left HUD -->
+        <aside class="side-col">
+          <div class="card">
+            <div class="card-hd">
+              <span>本关充能进度</span>
+              <span id="goal-pct">0%</span>
+            </div>
+            <div class="energy-big"><span id="stage-energy">0</span> <span style="font-size:13px;font-weight:700;opacity:0.75">/ <span id="stage-goal">1,600</span></span></div>
+            <div class="progress-track"><div class="progress-fill" id="goal-bar"></div></div>
+
+            <div class="formula-box">
+              <div class="f-chip">
+                <div class="k">本球基础</div>
+                <div class="v" id="shot-base">0</div>
+              </div>
+              <div style="color:var(--muted);font-weight:800;">×</div>
+              <div class="f-chip mult">
+                <div class="k">连击倍率</div>
+                <div class="v" id="shot-mult">×1.0</div>
+              </div>
+              <div style="color:var(--muted);font-weight:800;">=</div>
+              <div class="f-chip total">
+                <div class="k">实时充能</div>
+                <div class="v" id="shot-total">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span>剩余充能弹珠</span>
+              <span id="balls-text">5 颗</span>
+            </div>
+            <div class="balls-row" id="balls-row"></div>
+          </div>
+
+          <div class="card" style="margin-top:auto;">
+            <div class="card-hd"><span>能量钉图鉴</span><span>总分 <strong id="total-run-score" style="color:#ffd27d">0</strong></span></div>
+            <div class="legend-grid">
+              <div class="leg-item"><span class="leg-dot" style="background:#38e8ff;box-shadow:0 0 6px #38e8ff"></span>能量钉 +30</div>
+              <div class="leg-item"><span class="leg-dot" style="background:#ffb84d;box-shadow:0 0 6px #ffb84d"></span>暴击环 ×2</div>
+              <div class="leg-item"><span class="leg-dot" style="background:#ff527d;box-shadow:0 0 6px #ff527d"></span>裂变一分二</div>
+              <div class="leg-item"><span class="leg-dot" style="background:#a774ff;box-shadow:0 0 6px #a774ff"></span>雷霆电弧</div>
+              <div class="leg-item"><span class="leg-dot" style="background:#34e5a0;box-shadow:0 0 6px #34e5a0"></span>复位新生</div>
+              <div class="leg-item"><span class="leg-dot" style="background:#ffffff;box-shadow:0 0 6px #fff"></span>底槽加球</div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Pinball Arena -->
+        <section id="arena-wrap">
+          <div id="arena-frame">
+            <div id="arena-inner">
+              <canvas id="pinball-canvas"></canvas>
+              <div class="arena-hint" id="arena-hint">在弹珠台上滑动瞄准，松手发射能量弹珠！</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right HUD: Build Relics & Quick Fire -->
+        <aside class="side-col">
+          <div class="card relics-card">
+            <div class="card-hd">
+              <span>肉鸽强化词条</span>
+              <span id="relic-count">0 个已激活</span>
+            </div>
+            <div class="relic-list" id="relic-list">
+              <div class="empty-relics">通过第 1 关后，可从 3 张随机肉鸽词条中挑选 1 张构筑专属弹珠流派！</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span>历史最高总分</span>
+              <span id="best-score" style="color:var(--gold);font-weight:800;">0</span>
+            </div>
+            <button class="fire-btn" id="btn-fire">⚡ 发射充能弹珠</button>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Home Overlay -->
+      <div class="overlay" id="overlay-home">
+        <div class="modal-box">
+          <h1 class="modal-title">星环弹珠 · 充能柏青哥</h1>
+          <p class="modal-sub">单手滑动瞄准，发射高能弹珠在星环钉阵中疯狂反弹、裂变、引弧！每过一关三选一强力肉鸽词条，越打越爽，5–8 分钟畅快通关。</p>
+          <div class="draft-grid" style="pointer-events:none;margin-bottom:18px;">
+            <div class="draft-card">
+              <span class="d-badge">物理爽感</span>
+              <div class="d-icon">💥</div>
+              <div class="d-name">分裂 + 闪电连击</div>
+              <div class="d-desc">一球触发多球裂变与电磁连锁，连击音阶随反弹飙升。</div>
+            </div>
+            <div class="draft-card">
+              <span class="d-badge">肉鸽构筑</span>
+              <div class="d-icon">🃏</div>
+              <div class="d-name">10 大流派词条</div>
+              <div class="d-desc">双生弹珠、磁力黑洞、暴击过载、余震爆裂自由叠加。</div>
+            </div>
+            <div class="draft-card">
+              <span class="d-badge">大屏定制</span>
+              <div class="d-icon">🚘</div>
+              <div class="d-name">16:9 / 32:9 自适应</div>
+              <div class="d-desc">停车充电单手就能玩，带预测反射虚线，零广告纯享版。</div>
+            </div>
+          </div>
+          <button class="primary-btn" id="btn-start">▶ 开启充能挑战</button>
+          <div class="safety-note">操作：在弹珠盘内按住拖动瞄准并松手发射，或点击右侧发射按钮 · 仅限驻车 P 挡使用</div>
+        </div>
+      </div>
+
+      <!-- Roguelike Draft Overlay -->
+      <div class="overlay hidden" id="overlay-draft">
+        <div class="modal-box">
+          <h2 class="modal-title" id="draft-title">⚡ 第 1 关充能达成！</h2>
+          <p class="modal-sub" id="draft-sub">请选择 1 张星环肉鸽强化词条，构筑你的超级弹珠台：</p>
+          <div class="draft-grid" id="draft-grid"></div>
+        </div>
+      </div>
+
+      <!-- Result / Victory / Defeat Overlay -->
+      <div class="overlay hidden" id="overlay-result">
+        <div class="modal-box" style="max-width:480px;">
+          <h2 class="modal-title" id="res-title">🏆 星环充能大满贯！</h2>
+          <p class="modal-sub" id="res-desc">成功突破全部 5 座超充弹珠阵！</p>
+          <div class="formula-box" style="margin-bottom:18px;justify-content:space-around;">
+            <div class="f-chip total">
+              <div class="k">本局总充能</div>
+              <div class="v" id="res-total">0</div>
+            </div>
+            <div class="f-chip mult">
+              <div class="k">最高单球</div>
+              <div class="v" id="res-best-shot">0</div>
+            </div>
+            <div class="f-chip">
+              <div class="k">激活词条</div>
+              <div class="v" id="res-relics">0</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button class="primary-btn" id="btn-res-endless" style="display:none;">🚀 继续无尽充能</button>
+            <button class="primary-btn" id="btn-res-retry">↻ 再开新局</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Overlay -->
+      <div class="overlay hidden" id="overlay-settings">
+        <div class="modal-box" style="max-width:560px;">
+          <h2 class="modal-title" style="font-size:22px;">座舱设置与作者信息</h2>
+          <div class="creator-banner">
+            <div>
+              <div style="font-size:11px;color:var(--muted);">理想大屏 AI 创意大赛 · 原创作品</div>
+              <div style="font-size:15px;font-weight:800;color:#ffd27d;">作者昵称：老田有理想啊</div>
+            </div>
+            <div style="font-size:12px;color:#74f0ff;font-weight:700;">零外链纯单机 · 合规版</div>
+          </div>
+
+          <div class="settings-grid">
+            <div class="setting-item">
+              <label>屏幕比例预览</label>
+              <div class="seg-group" id="seg-aspect">
+                <button class="seg-btn active" data-aspect="auto">自动适配</button>
+                <button class="seg-btn" data-aspect="16:9">16:9 单屏</button>
+                <button class="seg-btn" data-aspect="32:9">32:9 联屏</button>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>弹珠物理节奏</label>
+              <div class="seg-group" id="seg-pace">
+                <button class="seg-btn active" data-pace="1">标准</button>
+                <button class="seg-btn" data-pace="1.35">极速爽玩</button>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>合成音阶音效</label>
+              <div class="seg-group" id="seg-audio">
+                <button class="seg-btn active" data-audio="on">开启</button>
+                <button class="seg-btn" data-audio="off">静音</button>
+              </div>
+            </div>
+            <div class="setting-item">
+              <label>操作提示</label>
+              <div style="font-size:11px;color:var(--muted);line-height:1.45;">
+                手指在盘内拖动瞄准、松手发射；也可使用左右方向键微调角度、空格键发射。
+              </div>
+            </div>
+          </div>
+
+          <button class="primary-btn" id="btn-close-settings" style="padding:10px 30px;font-size:14px;">完成并返回</button>
+          <div class="safety-note">安全提示：为保障行车安全，请仅在车辆驻车 P 挡状态下体验。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ===== Web Audio Ascending Synth (Zero External Files) =====
+      class PinballAudio {
+        constructor() {
+          this.ctx = null;
+          this.enabled = true;
+          this.scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+        }
+        init() {
+          if (!this.enabled) return;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+        }
+        playPegHit(combo, type) {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const idx = Math.min(this.scale.length - 1, combo % this.scale.length);
+          let freq = this.scale[idx];
+          if (type === 'crit') freq *= 1.5;
+          else if (type === 'split') freq *= 1.25;
+
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = type === 'zap' ? 'sawtooth' : (type === 'crit' ? 'triangle' : 'sine');
+          osc.frequency.setValueAtTime(freq, t);
+          if (type === 'zap') osc.frequency.exponentialRampToValueAtTime(freq * 2.1, t + 0.09);
+          g.gain.setValueAtTime(type === 'crit' ? 0.14 : 0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + (type === 'crit' ? 0.24 : 0.13));
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.25);
+        }
+        playShoot() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220, t);
+          osc.frequency.exponentialRampToValueAtTime(660, t + 0.12);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        }
+        playFanfare() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t + i * 0.08);
+            g.gain.setValueAtTime(0.14, t + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.35);
+            osc.connect(g).connect(this.ctx.destination);
+            osc.start(t + i * 0.08);
+            osc.stop(t + i * 0.08 + 0.38);
+          });
+        }
+      }
+      const audio = new PinballAudio();
+
+      // ===== Roguelike Relic Pool (10 Synergistic Perks) =====
+      const RELIC_POOL = [
+        { id: 'twin', icon: '♊', tag: '多球流', name: '双生星核', desc: '每次发射额外释放 1 颗伴生能量弹珠（可叠加）' },
+        { id: 'supercond', icon: '⚡', tag: '数值流', name: '高频超导', desc: '所有能量钉基础分 +45%，连击倍率加速攀升' },
+        { id: 'chain', icon: '🌩', tag: '电弧流', name: '雷霆引弧', desc: '每累计撞击 4 次，自动释放闪电链击中 3 颗邻近钉' },
+        { id: 'critplus', icon: '🌟', tag: '暴击流', name: '暴击过载', desc: '暴击星环钉倍率由 ×2 升至 ×3，每关额外 +2 颗暴击钉' },
+        { id: 'magnet', icon: '🌀', tag: '引力流', name: '磁力星涡', desc: '弹珠吸附周围能量钉并扩大有效碰撞半径' },
+        { id: 'fission', icon: '🧬', tag: '分裂流', name: '裂变狂潮', desc: '每关额外增加 3 颗裂变钉，分裂弹珠爆发额外 +80 分' },
+        { id: 'shield', icon: '🛡', tag: '续航流', name: '超充反弹盾', desc: '底部反弹护盾加宽 50%，并有 35% 概率把出界球救回顶部' },
+        { id: 'nova', icon: '💥', tag: '爆破流', name: '余震星爆', desc: '击碎任意能量钉时产生冲击波，震荡周围钉柱额外得分' },
+        { id: 'ammo', icon: '🔋', tag: '续航流', name: '5C 超级电池', desc: '每关初始充能弹珠 +2 颗，且立即额外获得 1 颗' },
+        { id: 'resonance', icon: '👑', tag: '终极流', name: '星环共振', desc: '单球连击达到 12 次后，本球总倍率瞬间翻倍！' }
+      ];
+
+      // Logical Arena Coordinates (Normalized 800 x 600 internal space for crisp aspect-independent physics)
+      const AW = 800, AH = 600;
+      const LAUNCH_X = AW / 2, LAUNCH_Y = 44;
+
+      const STAGES = [
+        { name: '星环超充矩阵', goal: 1600, layout: 'ring' },
+        { name: '双峰山海峡谷', goal: 3800, layout: 'canyon' },
+        { name: '银河旋臂风暴', goal: 7800, layout: 'spiral' },
+        { name: '极光菱形阵列', goal: 14500, layout: 'diamond' },
+        { name: '2027 终极超充站', goal: 25000, layout: 'starburst' }
+      ];
+
+      const PEG_COLORS = {
+        normal: '#38e8ff',
+        crit: '#ffb84d',
+        split: '#ff527d',
+        zap: '#a774ff',
+        refresh: '#34e5a0'
+      };
+
+      // ===== Game State =====
+      let stageIdx = 0;
+      let endlessStage = 0;
+      let stageEnergy = 0;
+      let stageGoal = STAGES[0].goal;
+      let totalRunScore = 0;
+      let bestShotScore = 0;
+      let bestRunScore = Number(localStorage.getItem('starring_pinball_best') || 0);
+      let ballsLeft = 5;
+      let activeRelics = {}; // id -> stack count
+
+      let pegs = [];
+      let balls = [];
+      let particles = [];
+      let lightnings = [];
+      let floatTexts = [];
+      let shockwaves = [];
+
+      let shotBase = 0;
+      let shotMult = 1.0;
+      let shotHits = 0;
+      let resonanceTriggered = false;
+      let phase = 'home'; // home | aim | shooting | draft | result
+      let aimAngle = Math.PI * 0.5; // radians, downward
+      let isDraggingAim = false;
+      let paceMult = 1;
+      let aspectPref = 'auto';
+
+      // Bottom moving bumper & buckets
+      let bumper = { x: AW / 2, y: AH - 64, w: 120, h: 14, dir: 1, speed: 2.3 };
+      const BUCKETS = [
+        { label: '×0.9', mult: 0.9, freeBall: false, color: '#64748b' },
+        { label: '×1.3', mult: 1.3, freeBall: false, color: '#38e8ff' },
+        { label: '★ +1 球', mult: 1.5, freeBall: true, color: '#ffb84d' },
+        { label: '×1.3', mult: 1.3, freeBall: false, color: '#38e8ff' },
+        { label: '×0.9', mult: 0.9, freeBall: false, color: '#64748b' }
+      ];
+
+      const appEl = document.getElementById('app');
+      const canvas = document.getElementById('pinball-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function hasRelic(id) { return activeRelics[id] || 0; }
+
+      // ===== Board Layout Generator =====
+      function buildStageBoard(idx) {
+        pegs = [];
+        balls = [];
+        particles = [];
+        lightnings = [];
+        floatTexts = [];
+        shockwaves = [];
+
+        const stageDef = idx < STAGES.length ? STAGES[idx] : {
+          name: `无尽星域 · 第 ${idx + 1} 站`,
+          goal: Math.round(25000 * Math.pow(1.45, idx - STAGES.length + 1)),
+          layout: ['ring', 'canyon', 'spiral', 'diamond', 'starburst'][idx % 5]
+        };
+
+        stageGoal = stageDef.goal;
+        stageEnergy = 0;
+        ballsLeft = 5 + hasRelic('ammo') * 2;
+        shotBase = 0;
+        shotMult = 1;
+        shotHits = 0;
+        resonanceTriggered = false;
+
+        bumper.w = 120 + hasRelic('shield') * 55;
+        bumper.x = AW / 2;
+
+        const pts = [];
+        const layout = stageDef.layout;
+
+        if (layout === 'ring') {
+          // Concentric Star-Ring + side pillars
+          const cx = AW / 2, cy = 300;
+          for (let i = 0; i < 12; i++) {
+            const a = (i / 12) * Math.PI * 2;
+            pts.push([cx + Math.cos(a) * 165, cy + Math.sin(a) * 135]);
+          }
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2 + 0.2;
+            pts.push([cx + Math.cos(a) * 85, cy + Math.sin(a) * 70]);
+          }
+          pts.push([cx, cy]);
+          for (let row = 0; row < 4; row++) {
+            pts.push([125 + (row % 2) * 30, 175 + row * 72]);
+            pts.push([AW - 125 - (row % 2) * 30, 175 + row * 72]);
+          }
+        } else if (layout === 'canyon') {
+          for (let r = 0; r < 6; r++) {
+            const cols = r % 2 === 0 ? 7 : 6;
+            const span = 580;
+            for (let c = 0; c < cols; c++) {
+              const x = (AW - span) / 2 + (c + (r % 2 === 0 ? 0 : 0.5)) * (span / 6);
+              const y = 148 + r * 62 + Math.abs(c - (cols - 1) / 2) * 14;
+              if (y < 495) pts.push([x, y]);
+            }
+          }
+        } else if (layout === 'spiral') {
+          const cx = AW / 2, cy = 305;
+          for (let i = 0; i < 34; i++) {
+            const t = i * 0.48;
+            const rad = 28 + i * 6.8;
+            const x = cx + Math.cos(t) * rad * 1.18;
+            const y = cy + Math.sin(t) * rad * 0.78;
+            if (x > 75 && x < AW - 75 && y > 120 && y < 488) pts.push([x, y]);
+          }
+        } else if (layout === 'diamond') {
+          const rows = [3, 5, 7, 9, 7, 5, 3];
+          rows.forEach((cnt, r) => {
+            for (let c = 0; c < cnt; c++) {
+              const x = AW / 2 + (c - (cnt - 1) / 2) * 74;
+              const y = 128 + r * 58;
+              pts.push([x, y]);
+            }
+          });
+        } else {
+          // Starburst
+          const cx = AW / 2, cy = 295;
+          for (let arm = 0; arm < 5; arm++) {
+            const baseA = -Math.PI / 2 + (arm / 5) * Math.PI * 2;
+            for (let s = 1; s <= 4; s++) {
+              pts.push([cx + Math.cos(baseA) * s * 56, cy + Math.sin(baseA) * s * 44]);
+            }
+          }
+          for (let i = 0; i < 10; i++) {
+            const a = (i / 10) * Math.PI * 2 + 0.31;
+            pts.push([cx + Math.cos(a) * 260, cy + Math.sin(a) * 165]);
+          }
+          pts.push([cx, cy]);
+        }
+
+        // Filter duplicates too close
+        const clean = [];
+        for (const [x, y] of pts) {
+          if (x < 65 || x > AW - 65 || y < 115 || y > 492) continue;
+          if (!clean.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 38)) {
+            clean.push([x, y]);
+          }
+        }
+
+        // Assign special peg types
+        const indices = clean.map((_, i) => i).sort(() => Math.random() - 0.5);
+        const critCount = Math.min(clean.length, 3 + hasRelic('critplus') * 2);
+        const splitCount = Math.min(clean.length - critCount, 3 + hasRelic('fission') * 3);
+        const zapCount = Math.min(clean.length - critCount - splitCount, 3);
+        const refreshCount = Math.min(clean.length - critCount - splitCount - zapCount, 2);
+
+        const typeMap = new Map();
+        let cursor = 0;
+        for (let i = 0; i < critCount; i++) typeMap.set(indices[cursor++], 'crit');
+        for (let i = 0; i < splitCount; i++) typeMap.set(indices[cursor++], 'split');
+        for (let i = 0; i < zapCount; i++) typeMap.set(indices[cursor++], 'zap');
+        for (let i = 0; i < refreshCount; i++) typeMap.set(indices[cursor++], 'refresh');
+
+        pegs = clean.map(([x, y], i) => {
+          const type = typeMap.get(i) || 'normal';
+          return {
+            x, y,
+            r: type === 'crit' ? 14 : (type === 'split' ? 13 : 11),
+            type,
+            hit: false,
+            glow: 0,
+            hp: type === 'crit' ? 2 : 1
+          };
+        });
+
+        document.getElementById('hud-stage').textContent = idx < STAGES.length ? `第 ${idx + 1} / ${STAGES.length} 关` : `无尽第 ${idx + 1} 关`;
+        document.getElementById('hud-map-name').textContent = stageDef.name;
+        document.getElementById('arena-hint').textContent = '在弹珠台上滑动瞄准，松手发射能量弹珠！';
+        phase = 'aim';
+        updateHUD();
+      }
+
+      // ===== Launch & Physics =====
+      function fireShot() {
+        if (phase !== 'aim' || ballsLeft <= 0) return;
+        audio.init();
+        audio.playShoot();
+
+        ballsLeft--;
+        shotBase = 0;
+        shotMult = 1.0;
+        shotHits = 0;
+        resonanceTriggered = false;
+        phase = 'shooting';
+        document.getElementById('arena-hint').textContent = '能量弹珠弹射充能中...';
+
+        const count = 1 + hasRelic('twin');
+        const speed = 10.6;
+        for (let i = 0; i < count; i++) {
+          const spread = count === 1 ? 0 : (i - (count - 1) / 2) * 0.14;
+          const a = aimAngle + spread;
+          balls.push({
+            x: LAUNCH_X,
+            y: LAUNCH_Y,
+            vx: Math.cos(a) * speed,
+            vy: Math.sin(a) * speed,
+            r: 9 + Math.min(4, hasRelic('magnet') * 1.5),
+            trail: [],
+            color: i === 0 ? '#38e8ff' : '#ffb84d',
+            stuckFrames: 0,
+            rescued: false
+          });
+        }
+        updateHUD();
+      }
+
+      function addFloatingText(x, y, text, color = '#fff', size = 16) {
+        floatTexts.push({ x, y, text, color, size, life: 1, vy: -1.1 });
+        if (floatTexts.length > 45) floatTexts.shift();
+      }
+
+      function spawnBurst(x, y, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const a = Math.random() * Math.PI * 2;
+          const sp = 1.2 + Math.random() * 4.2;
+          particles.push({
+            x, y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            r: 2 + Math.random() * 3.2,
+            color,
+            life: 1
+          });
+        }
+        if (particles.length > 260) particles.splice(0, particles.length - 260);
+      }
+
+      function triggerPegHit(peg, ball, isChain = false) {
+        if (peg.hit) return;
+        peg.glow = 1;
+        peg.hp--;
+        if (peg.hp <= 0) peg.hit = true;
+
+        shotHits++;
+        const superBonus = 1 + hasRelic('supercond') * 0.45;
+        let pts = Math.round((peg.type === 'crit' ? 65 : 30) * superBonus);
+        shotBase += pts;
+        shotMult += (0.08 + hasRelic('supercond') * 0.04);
+
+        if (!isChain) audio.playPegHit(shotHits, peg.type);
+        spawnBurst(peg.x, peg.y, PEG_COLORS[peg.type], peg.type === 'crit' ? 16 : 9);
+
+        if (peg.type === 'crit') {
+          const boost = hasRelic('critplus') > 0 ? 3 : 2;
+          shotMult = +(shotMult * (boost === 3 ? 1.55 : 1.35)).toFixed(2);
+          shockwaves.push({ x: peg.x, y: peg.y, r: 10, maxR: 88, color: '#ffb84d', life: 1 });
+          addFloatingText(peg.x, peg.y - 12, `★ 暴击 ×${boost}!`, '#ffb84d', 18);
+        } else if (peg.type === 'split' && balls.length < 14 && ball) {
+          const speed = Math.max(8, Math.hypot(ball.vx, ball.vy));
+          const baseA = Math.atan2(ball.vy, ball.vx);
+          balls.push({
+            x: peg.x + Math.cos(baseA + 0.55) * 18,
+            y: peg.y + Math.sin(baseA + 0.55) * 18,
+            vx: Math.cos(baseA + 0.55) * speed,
+            vy: Math.sin(baseA + 0.55) * speed - 1.2,
+            r: ball.r,
+            trail: [],
+            color: '#ff527d',
+            stuckFrames: 0,
+            rescued: false
+          });
+          if (hasRelic('fission') > 0) shotBase += 80 * hasRelic('fission');
+          addFloatingText(peg.x, peg.y - 12, '🧬 裂变双球!', '#ff7a9c', 17);
+        } else if (peg.type === 'zap') {
+          fireLightningFrom(peg.x, peg.y, 3);
+          addFloatingText(peg.x, peg.y - 12, '⚡ 雷霆连锁!', '#c49bff', 17);
+        } else if (peg.type === 'refresh') {
+          let revived = 0;
+          pegs.forEach(p => {
+            if (p.hit && p !== peg && Math.random() < 0.55) {
+              p.hit = false; p.hp = 1; p.glow = 0.8; revived++;
+            }
+          });
+          addFloatingText(peg.x, peg.y - 12, `✦ 复位 +${revived} 钉`, '#34e5a0', 16);
+        } else {
+          addFloatingText(peg.x, peg.y - 10, `+${pts}`, '#8beeff', 13);
+        }
+
+        // Relic: Chain Lightning every 4 hits
+        if (!isChain && hasRelic('chain') > 0 && shotHits % 4 === 0) {
+          fireLightningFrom(peg.x, peg.y, 2 + hasRelic('chain'));
+        }
+
+        // Relic: Nova shockwave
+        if (!isChain && hasRelic('nova') > 0 && peg.hit) {
+          shockwaves.push({ x: peg.x, y: peg.y, r: 8, maxR: 78, color: '#38e8ff', life: 1 });
+          const nearby = pegs.filter(p => !p.hit && Math.hypot(p.x - peg.x, p.y - peg.y) < 76);
+          nearby.slice(0, 2).forEach(np => {
+            shotBase += Math.round(25 * hasRelic('nova'));
+            np.glow = 1;
+            addFloatingText(np.x, np.y - 8, '💥余震', '#74f0ff', 12);
+          });
+        }
+
+        // Relic: Resonance at 12 hits
+        if (!resonanceTriggered && hasRelic('resonance') > 0 && shotHits >= 12) {
+          resonanceTriggered = true;
+          shotMult = +(shotMult * 2).toFixed(2);
+          shockwaves.push({ x: AW / 2, y: AH / 2, r: 20, maxR: 340, color: '#ffb84d', life: 1 });
+          addFloatingText(AW / 2, 220, '👑 星环共振 · 倍率翻倍！', '#ffd27d', 24);
+          audio.playFanfare();
+        }
+      }
+
+      function fireLightningFrom(x, y, count) {
+        const candidates = pegs
+          .filter(p => !p.hit && Math.hypot(p.x - x, p.y - y) > 12)
+          .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))
+          .slice(0, count);
+        for (const target of candidates) {
+          lightnings.push({ x1: x, y1: y, x2: target.x, y2: target.y, life: 1 });
+          triggerPegHit(target, null, true);
+        }
+      }
+
+      function stepPhysics() {
+        // Move bottom bumper smoothly
+        bumper.x += bumper.dir * bumper.speed * paceMult;
+        const minBx = 75 + bumper.w / 2, maxBx = AW - 75 - bumper.w / 2;
+        if (bumper.x < minBx) { bumper.x = minBx; bumper.dir = 1; }
+        if (bumper.x > maxBx) { bumper.x = maxBx; bumper.dir = -1; }
+
+        const subSteps = 2;
+        const dt = paceMult / subSteps;
+
+        for (let s = 0; s < subSteps; s++) {
+          for (let i = balls.length - 1; i >= 0; i--) {
+            const b = balls[i];
+            b.vy += 0.26 * dt;
+
+            // Relic: Magnet attraction to nearby unhit pegs
+            if (hasRelic('magnet') > 0) {
+              for (const p of pegs) {
+                if (p.hit) continue;
+                const dx = p.x - b.x, dy = p.y - b.y;
+                const d = Math.hypot(dx, dy);
+                if (d > p.r + b.r && d < 64) {
+                  b.vx += (dx / d) * 0.14 * hasRelic('magnet') * dt;
+                  b.vy += (dy / d) * 0.14 * hasRelic('magnet') * dt;
+                }
+              }
+            }
+
+            // Cap max velocity
+            const spd = Math.hypot(b.vx, b.vy);
+            if (spd > 15.5) {
+              b.vx = (b.vx / spd) * 15.5;
+              b.vy = (b.vy / spd) * 15.5;
+            }
+
+            b.x += b.vx * dt;
+            b.y += b.vy * dt;
+
+            // Anti-stuck nudge
+            if (spd < 0.7 && b.y > 90) {
+              b.stuckFrames++;
+              if (b.stuckFrames > 35) {
+                b.vx += (Math.random() - 0.5) * 4;
+                b.vy -= 3;
+                b.stuckFrames = 0;
+              }
+            } else {
+              b.stuckFrames = 0;
+            }
+
+            // Wall bounces
+            if (b.x - b.r < 22) { b.x = 22 + b.r; b.vx = Math.abs(b.vx) * 0.86; }
+            if (b.x + b.r > AW - 22) { b.x = AW - 22 - b.r; b.vx = -Math.abs(b.vx) * 0.86; }
+            if (b.y - b.r < 16) { b.y = 16 + b.r; b.vy = Math.abs(b.vy) * 0.85; }
+
+            // Bumper bounce
+            if (b.vy > 0 &&
+                b.y + b.r >= bumper.y - bumper.h / 2 &&
+                b.y - b.r <= bumper.y + bumper.h / 2 &&
+                b.x >= bumper.x - bumper.w / 2 - b.r &&
+                b.x <= bumper.x + bumper.w / 2 + b.r) {
+              b.y = bumper.y - bumper.h / 2 - b.r;
+              const rel = (b.x - bumper.x) / (bumper.w / 2);
+              b.vx = rel * 7.5 + bumper.dir * 1.4;
+              b.vy = -Math.max(9.2, Math.abs(b.vy) * 0.96);
+              spawnBurst(b.x, bumper.y - 6, '#38e8ff', 8);
+              audio.playPegHit(shotHits + 2, 'crit');
+              addFloatingText(b.x, bumper.y - 18, '🛡 弹回充能!', '#38e8ff', 14);
+            }
+
+            // Peg collisions
+            const magBonus = hasRelic('magnet') > 0 ? 2.5 : 0;
+            for (const p of pegs) {
+              if (p.hit) continue;
+              const dx = b.x - p.x;
+              const dy = b.y - p.y;
+              const minD = b.r + p.r + magBonus;
+              const dist2 = dx * dx + dy * dy;
+              if (dist2 < minD * minD && dist2 > 0.001) {
+                const dist = Math.sqrt(dist2);
+                const nx = dx / dist;
+                const ny = dy / dist;
+                b.x = p.x + nx * (minD + 0.5);
+                b.y = p.y + ny * (minD + 0.5);
+                const dot = b.vx * nx + b.vy * ny;
+                if (dot < 0) {
+                  b.vx -= 1.84 * dot * nx;
+                  b.vy -= 1.84 * dot * ny;
+                  b.vx += (Math.random() - 0.5) * 0.35;
+                }
+                triggerPegHit(p, b, false);
+              }
+            }
+
+            // Bottom bucket collection
+            if (b.y > AH - 24) {
+              // Shield rescue chance
+              if (hasRelic('shield') > 0 && !b.rescued && Math.random() < 0.35) {
+                b.y = LAUNCH_Y + 12;
+                b.x = AW / 2 + (Math.random() - 0.5) * 140;
+                b.vy = 4;
+                b.rescued = true;
+                addFloatingText(b.x, 90, '🛡 护盾救球重生！', '#34e5a0', 16);
+                continue;
+              }
+              const bw = (AW - 44) / BUCKETS.length;
+              const bi = Math.max(0, Math.min(BUCKETS.length - 1, Math.floor((b.x - 22) / bw)));
+              const bk = BUCKETS[bi];
+              shotMult = +(shotMult * bk.mult).toFixed(2);
+              if (bk.freeBall) {
+                ballsLeft++;
+                addFloatingText(b.x, AH - 48, '★ 落入超充槽 +1 弹珠！', '#ffd27d', 18);
+                audio.playFanfare();
+              } else {
+                addFloatingText(b.x, AH - 48, `槽位 ${bk.label}`, bk.color, 15);
+              }
+              spawnBurst(b.x, AH - 24, bk.color, 14);
+              balls.splice(i, 1);
+            }
+          }
+        }
+
+        // Update ball trails
+        for (const b of balls) {
+          b.trail.push({ x: b.x, y: b.y });
+          if (b.trail.length > 14) b.trail.shift();
+        }
+
+        // End of shot resolution
+        if (phase === 'shooting' && balls.length === 0) {
+          const gained = Math.round(shotBase * shotMult);
+          stageEnergy += gained;
+          totalRunScore += gained;
+          if (gained > bestShotScore) bestShotScore = gained;
+          if (totalRunScore > bestRunScore) {
+            bestRunScore = totalRunScore;
+            localStorage.setItem('starring_pinball_best', String(bestRunScore));
+          }
+
+          // Clear permanently hit pegs & refresh if too few remain
+          const remaining = pegs.filter(p => !p.hit).length;
+          if (remaining < 8) {
+            pegs.forEach(p => { p.hit = false; p.hp = p.type === 'crit' ? 2 : 1; p.glow = 0.7; });
+            addFloatingText(AW / 2, AH / 2, '✦ 钉阵能量重铸！', '#34e5a0', 22);
+          }
+
+          updateHUD();
+
+          if (stageEnergy >= stageGoal) {
+            audio.playFanfare();
+            if (stageIdx === STAGES.length - 1) {
+              showResult(true);
+            } else {
+              openDraft();
+            }
+          } else if (ballsLeft <= 0) {
+            showResult(false);
+          } else {
+            phase = 'aim';
+            document.getElementById('arena-hint').textContent = `上球充能 +${gained.toLocaleString()}！拖动瞄准下一发`;
+          }
+        }
+      }
+
+      // ===== Draft & Result Modals =====
+      function openDraft() {
+        phase = 'draft';
+        const overlay = document.getElementById('overlay-draft');
+        document.getElementById('draft-title').textContent = `⚡ 第 ${stageIdx + 1} 关充能达成！`;
+        document.getElementById('draft-sub').textContent = `已累计 ${totalRunScore.toLocaleString()} 能量 · 选择 1 张肉鸽强化词条进入下一站：`;
+
+        const choices = [...RELIC_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+        const grid = document.getElementById('draft-grid');
+        grid.innerHTML = '';
+        choices.forEach(r => {
+          const el = document.createElement('div');
+          el.className = 'draft-card';
+          const owned = hasRelic(r.id);
+          el.innerHTML = `
+            <span class="d-badge">${r.tag}${owned ? ` · 已拥 ×${owned}` : ''}</span>
+            <div class="d-icon">${r.icon}</div>
+            <div class="d-name">${r.name}</div>
+            <div class="d-desc">${r.desc}</div>
+          `;
+          el.addEventListener('click', () => {
+            activeRelics[r.id] = (activeRelics[r.id] || 0) + 1;
+            audio.playShoot();
+            overlay.classList.add('hidden');
+            stageIdx++;
+            buildStageBoard(stageIdx);
+            renderRelicList();
+          });
+          grid.appendChild(el);
+        });
+        overlay.classList.remove('hidden');
+      }
+
+      function showResult(victory) {
+        phase = 'result';
+        document.getElementById('res-title').textContent = victory ? '🏆 星环充能大满贯！' : '🔋 本次充能结束';
+        document.getElementById('res-desc').textContent = victory
+          ? '太强了！你已通关全部 5 座星环超充站，可以继续挑战无尽模式！'
+          : `止步于第 ${stageIdx + 1} 关（达成 ${Math.round((stageEnergy / stageGoal) * 100)}%），换套词条流派再来一局吧！`;
+        document.getElementById('res-total').textContent = totalRunScore.toLocaleString();
+        document.getElementById('res-best-shot').textContent = bestShotScore.toLocaleString();
+        document.getElementById('res-relics').textContent = Object.values(activeRelics).reduce((a, b) => a + b, 0);
+        document.getElementById('btn-res-endless').style.display = victory ? 'inline-block' : 'none';
+        document.getElementById('overlay-result').classList.remove('hidden');
+      }
+
+      function renderRelicList() {
+        const list = document.getElementById('relic-list');
+        const entries = Object.entries(activeRelics);
+        const total = entries.reduce((a, [, c]) => a + c, 0);
+        document.getElementById('relic-count').textContent = `${total} 个已激活`;
+        if (entries.length === 0) {
+          list.innerHTML = '<div class="empty-relics">通过第 1 关后，可从 3 张随机肉鸽词条中挑选 1 张构筑专属弹珠流派！</div>';
+          return;
+        }
+        list.innerHTML = '';
+        for (const [id, count] of entries) {
+          const r = RELIC_POOL.find(x => x.id === id);
+          if (!r) continue;
+          const div = document.createElement('div');
+          div.className = 'relic-chip';
+          div.innerHTML = `
+            <div class="r-ico">${r.icon}</div>
+            <div>
+              <div class="r-name">${r.name} ${count > 1 ? `<span style="color:#ffb84d">×${count}</span>` : ''}</div>
+              <div class="r-desc">${r.desc}</div>
+            </div>
+          `;
+          list.appendChild(div);
+        }
+      }
+
+      function updateHUD() {
+        const liveGain = phase === 'shooting' ? Math.round(shotBase * shotMult) : 0;
+        const shownEnergy = stageEnergy + liveGain;
+        const pct = Math.min(100, Math.round((shownEnergy / Math.max(1, stageGoal)) * 100));
+
+        document.getElementById('stage-energy').textContent = shownEnergy.toLocaleString();
+        document.getElementById('stage-goal').textContent = stageGoal.toLocaleString();
+        document.getElementById('goal-pct').textContent = pct + '%';
+        document.getElementById('goal-bar').style.width = pct + '%';
+
+        document.getElementById('shot-base').textContent = shotBase.toLocaleString();
+        document.getElementById('shot-mult').textContent = '×' + shotMult.toFixed(1);
+        document.getElementById('shot-total').textContent = Math.round(shotBase * shotMult).toLocaleString();
+        document.getElementById('total-run-score').textContent = (totalRunScore + liveGain).toLocaleString();
+        document.getElementById('best-score').textContent = bestRunScore.toLocaleString();
+
+        const maxBalls = Math.max(5 + hasRelic('ammo') * 2, ballsLeft);
+        document.getElementById('balls-text').textContent = `${ballsLeft} 颗`;
+        const row = document.getElementById('balls-row');
+        row.innerHTML = '';
+        for (let i = 0; i < maxBalls; i++) {
+          const d = document.createElement('span');
+          d.className = 'orb-dot' + (i >= ballsLeft ? ' used' : '');
+          row.appendChild(d);
+        }
+
+        const fireBtn = document.getElementById('btn-fire');
+        fireBtn.disabled = phase !== 'aim' || ballsLeft <= 0;
+        fireBtn.textContent = phase === 'shooting' ? '⚡ 弹珠充能中...' : `⚡ 发射充能弹珠 (${ballsLeft})`;
+      }
+
+      // ===== Canvas Renderer =====
+      function renderArena() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const tw = Math.round(rect.width * dpr);
+        const th = Math.round(rect.height * dpr);
+        if (canvas.width !== tw || canvas.height !== th) {
+          canvas.width = tw;
+          canvas.height = th;
+        }
+
+        ctx.save();
+        ctx.clearRect(0, 0, tw, th);
+
+        // Fit 800x600 coordinate space cleanly inside canvas
+        const scale = Math.min(tw / AW, th / AH);
+        const ox = (tw - AW * scale) / 2;
+        const oy = (th - AH * scale) / 2;
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
+
+        // Subtle Star-Ring backdrop grid
+        ctx.strokeStyle = 'rgba(56, 232, 255, 0.06)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(AW / 2, 300, 165, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(AW / 2, 300, 265, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Side energy rails
+        ctx.strokeStyle = 'rgba(56, 232, 255, 0.25)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(22, 16, AW - 44, AH - 36);
+
+        // Bottom collector buckets
+        const bw = (AW - 44) / BUCKETS.length;
+        BUCKETS.forEach((bk, i) => {
+          const bx = 22 + i * bw;
+          const by = AH - 38;
+          ctx.fillStyle = bk.freeBall ? 'rgba(255, 184, 77, 0.24)' : 'rgba(20, 34, 64, 0.72)';
+          ctx.strokeStyle = bk.color;
+          ctx.lineWidth = bk.freeBall ? 2.2 : 1.2;
+          ctx.beginPath();
+          ctx.roundRect(bx + 4, by, bw - 8, 28, 8);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = bk.freeBall ? '#ffe39c' : '#cfe5ff';
+          ctx.font = 'bold 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(bk.label, bx + bw / 2, by + 14);
+        });
+
+        // Moving Star-Ring Bumper Shield
+        ctx.save();
+        ctx.shadowColor = '#38e8ff';
+        ctx.shadowBlur = 16;
+        const bg = ctx.createLinearGradient(bumper.x - bumper.w / 2, 0, bumper.x + bumper.w / 2, 0);
+        bg.addColorStop(0, '#38e8ff');
+        bg.addColorStop(0.5, '#ffffff');
+        bg.addColorStop(1, '#38e8ff');
+        ctx.fillStyle = bg;
+        ctx.beginPath();
+        ctx.roundRect(bumper.x - bumper.w / 2, bumper.y - bumper.h / 2, bumper.w, bumper.h, 7);
+        ctx.fill();
+        ctx.restore();
+
+        // Launcher turret & predictive trajectory arc
+        ctx.save();
+        ctx.fillStyle = '#0e1b35';
+        ctx.strokeStyle = '#38e8ff';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(LAUNCH_X, LAUNCH_Y, 20, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffb84d';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(LAUNCH_X, LAUNCH_Y);
+        ctx.lineTo(LAUNCH_X + Math.cos(aimAngle) * 32, LAUNCH_Y + Math.sin(aimAngle) * 32);
+        ctx.stroke();
+
+        if (phase === 'aim') {
+          let sx = LAUNCH_X, sy = LAUNCH_Y;
+          let svx = Math.cos(aimAngle) * 10.6;
+          let svy = Math.sin(aimAngle) * 10.6;
+          ctx.fillStyle = 'rgba(116, 240, 255, 0.72)';
+          for (let step = 0; step < 30; step++) {
+            svy += 0.26;
+            sx += svx;
+            sy += svy;
+            if (sx < 31 || sx > AW - 31) svx *= -0.86;
+            if (step % 2 === 1) {
+              ctx.globalAlpha = Math.max(0.1, 1 - step / 32);
+              ctx.beginPath();
+              ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+        ctx.restore();
+
+        // Shockwaves
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const sw = shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * 0.16;
+          sw.life -= 0.045;
+          if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = sw.life * 0.65;
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Pegs
+        for (const p of pegs) {
+          if (p.hit) {
+            ctx.fillStyle = 'rgba(120, 150, 200, 0.12)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            continue;
+          }
+          if (p.glow > 0) p.glow = Math.max(0, p.glow - 0.06);
+          const col = PEG_COLORS[p.type];
+          ctx.save();
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 10 + p.glow * 18;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r + p.glow * 3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Inner ring highlight
+          ctx.fillStyle = 'rgba(255,255,255,0.68)';
+          ctx.beginPath();
+          ctx.arc(p.x - p.r * 0.28, p.y - p.r * 0.28, p.r * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (p.type === 'crit') {
+            ctx.strokeStyle = '#fff3c4';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r + 4, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        // Lightnings
+        for (let i = lightnings.length - 1; i >= 0; i--) {
+          const l = lightnings[i];
+          l.life -= 0.09;
+          if (l.life <= 0) { lightnings.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = l.life;
+          ctx.strokeStyle = '#d8b4fe';
+          ctx.shadowColor = '#a774ff';
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(l.x1, l.y1);
+          const mx = (l.x1 + l.x2) / 2 + (Math.random() - 0.5) * 26;
+          const my = (l.y1 + l.y2) / 2 + (Math.random() - 0.5) * 26;
+          ctx.lineTo(mx, my);
+          ctx.lineTo(l.x2, l.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Balls & glowing trails
+        for (const b of balls) {
+          for (let j = 0; j < b.trail.length; j++) {
+            const tp = b.trail[j];
+            const ratio = (j + 1) / b.trail.length;
+            ctx.fillStyle = b.color;
+            ctx.globalAlpha = ratio * 0.35;
+            ctx.beginPath();
+            ctx.arc(tp.x, tp.y, b.r * ratio * 0.85, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          ctx.save();
+          ctx.shadowColor = b.color;
+          ctx.shadowBlur = 18;
+          const g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r);
+          g.addColorStop(0, '#ffffff');
+          g.addColorStop(0.55, b.color);
+          g.addColorStop(1, '#083b66');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.08;
+          p.life -= 0.032;
+          if (p.life <= 0) { particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating numbers
+        for (let i = floatTexts.length - 1; i >= 0; i--) {
+          const ft = floatTexts[i];
+          ft.y += ft.vy;
+          ft.life -= 0.022;
+          if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+          ctx.font = `900 ${ft.size}px sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = ft.color;
+          ctx.shadowColor = 'rgba(0,0,0,0.85)';
+          ctx.shadowBlur = 6;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // ===== Pointer Aim & Shoot =====
+      function updateAimFromEvent(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scale = Math.min(rect.width / AW, rect.height / AH);
+        const ox = (rect.width - AW * scale) / 2;
+        const oy = (rect.height - AH * scale) / 2;
+        const lx = (e.clientX - rect.left - ox) / scale;
+        const ly = (e.clientY - rect.top - oy) / scale;
+        let a = Math.atan2(ly - LAUNCH_Y, lx - LAUNCH_X);
+        a = Math.max(0.18, Math.min(Math.PI - 0.18, a));
+        aimAngle = a;
+      }
+
+      canvas.addEventListener('pointerdown', e => {
+        if (phase !== 'aim') return;
+        audio.init();
+        isDraggingAim = true;
+        canvas.setPointerCapture(e.pointerId);
+        updateAimFromEvent(e);
+      });
+      canvas.addEventListener('pointermove', e => {
+        if (!isDraggingAim || phase !== 'aim') return;
+        updateAimFromEvent(e);
+      });
+      canvas.addEventListener('pointerup', e => {
+        if (!isDraggingAim) return;
+        isDraggingAim = false;
+        if (phase === 'aim') {
+          updateAimFromEvent(e);
+          fireShot();
+        }
+      });
+
+      // ===== UI & Settings Wiring =====
+      function startNewRun() {
+        stageIdx = 0;
+        totalRunScore = 0;
+        bestShotScore = 0;
+        activeRelics = {};
+        document.getElementById('overlay-home').classList.add('hidden');
+        document.getElementById('overlay-draft').classList.add('hidden');
+        document.getElementById('overlay-result').classList.add('hidden');
+        renderRelicList();
+        buildStageBoard(0);
+      }
+
+      document.getElementById('btn-start').addEventListener('click', () => { audio.init(); startNewRun(); });
+      document.getElementById('btn-restart').addEventListener('click', startNewRun);
+      document.getElementById('btn-res-retry').addEventListener('click', startNewRun);
+      document.getElementById('btn-res-endless').addEventListener('click', () => {
+        document.getElementById('overlay-result').classList.add('hidden');
+        openDraft();
+      });
+      document.getElementById('btn-fire').addEventListener('click', fireShot);
+
+      document.getElementById('btn-sound').addEventListener('click', e => {
+        audio.enabled = !audio.enabled;
+        e.currentTarget.textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
+        syncSettingsUI();
+      });
+
+      document.getElementById('btn-fullscreen').addEventListener('click', () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        document.getElementById('overlay-settings').classList.remove('hidden');
+        syncSettingsUI();
+      });
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        document.getElementById('overlay-settings').classList.add('hidden');
+      });
+
+      function applyLayoutClasses() {
+        appEl.classList.remove('force-16-9', 'force-32-9');
+        if (aspectPref === '16:9') appEl.classList.add('force-16-9');
+        if (aspectPref === '32:9') appEl.classList.add('force-32-9');
+        requestAnimationFrame(() => {
+          const r = appEl.getBoundingClientRect();
+          appEl.classList.toggle('compact-height', r.height < 560 || (r.width / Math.max(1, r.height) > 2.2));
+        });
+      }
+
+      function syncSettingsUI() {
+        document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.aspect === aspectPref));
+        document.querySelectorAll('#seg-pace .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.pace) === paceMult));
+        document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.audio === 'on') === audio.enabled));
+      }
+
+      document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.addEventListener('click', () => {
+        aspectPref = b.dataset.aspect; applyLayoutClasses(); syncSettingsUI();
+      }));
+      document.querySelectorAll('#seg-pace .seg-btn').forEach(b => b.addEventListener('click', () => {
+        paceMult = Number(b.dataset.pace); syncSettingsUI();
+      }));
+      document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.addEventListener('click', () => {
+        audio.enabled = b.dataset.audio === 'on';
+        document.getElementById('btn-sound').textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
+        syncSettingsUI();
+      }));
+
+      window.addEventListener('keydown', e => {
+        if (phase !== 'aim') return;
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') aimAngle = Math.min(Math.PI - 0.18, aimAngle + 0.06);
+        else if (e.code === 'ArrowRight' || e.code === 'KeyD') aimAngle = Math.max(0.18, aimAngle - 0.06);
+        else if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); fireShot(); }
+      });
+
+      // ===== Main Loop =====
+      let uiFrame = 0;
+      function loop() {
+        if (phase === 'shooting') {
+          stepPhysics();
+          if (++uiFrame % 3 === 0) updateHUD();
+        } else if (phase === 'aim') {
+          bumper.x += bumper.dir * bumper.speed * 0.65;
+          const minBx = 75 + bumper.w / 2, maxBx = AW - 75 - bumper.w / 2;
+          if (bumper.x < minBx) { bumper.x = minBx; bumper.dir = 1; }
+          if (bumper.x > maxBx) { bumper.x = maxBx; bumper.dir = -1; }
+        }
+        renderArena();
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', applyLayoutClasses);
+      applyLayoutClasses();
+      buildStageBoard(0);
+      phase = 'home';
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

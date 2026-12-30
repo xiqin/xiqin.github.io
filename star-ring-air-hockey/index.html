@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>星环双人冰球 · 能量竞技场 | 理想大屏AI创意大赛</title>
+  <meta name="description" content="专为理想汽车全景屏与双联屏打造的零延迟多点触控冰球竞技场，支持同屏双人对战、智能AI对战与星环晶石闯关。原创作者：老田有理想啊。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2303050a'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%233be8ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23f0c97a'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg-oled: #03050a;
+      --surface: rgba(13, 18, 28, 0.86);
+      --surface-strong: rgba(16, 22, 34, 0.96);
+      --border-hairline: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #f4f7fb;
+      --text-secondary: rgba(226, 234, 246, 0.68);
+      --text-muted: rgba(200, 214, 232, 0.45);
+      --p1-color: #3be8ff;
+      --p1-soft: rgba(59, 232, 255, 0.16);
+      --p2-color: #ff7a45;
+      --p2-soft: rgba(255, 122, 69, 0.16);
+      --gold: #f0c97a;
+      --gold-soft: rgba(240, 201, 122, 0.15);
+      --success: #4be3a8;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-pill: 999px;
+      --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-oled);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      touch-action: none;
+    }
+
+    /* Main viewport shell that supports both full-bleed auto mode & preview simulation */
+    #app-shell {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, #0a101d 0%, #03050a 75%);
+    }
+
+    #stage-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #03050a;
+      transition: width 0.22s ease, height 0.22s ease, border-radius 0.22s ease;
+    }
+
+    #stage-frame.sim-panoramic {
+      width: min(98vw, calc(94vh * 32 / 9));
+      height: min(94vh, calc(98vw * 9 / 32));
+      border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 24px 80px rgba(0, 0, 0, 0.85);
+    }
+
+    #stage-frame.sim-single {
+      width: min(96vw, calc(94vh * 16 / 9));
+      height: min(94vh, calc(96vw * 9 / 16));
+      border-radius: 18px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 24px 80px rgba(0, 0, 0, 0.85);
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* Top Minimal Automotive HUD (z-index above home/result overlays so settings & fullscreen always work) */
+    #hud-top {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 40;
+      gap: 12px;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+    }
+
+    .hud-btn {
+      height: 44px;
+      min-width: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-hairline);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .hud-btn:hover {
+      background: rgba(25, 34, 52, 0.92);
+      border-color: var(--border-strong);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hud-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    /* Center Scoreboard Capsule */
+    #scoreboard {
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 6px 22px;
+      height: 52px;
+      border-radius: var(--radius-pill);
+      background: rgba(8, 12, 20, 0.82);
+      border: 1px solid var(--border-hairline);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #scoreboard.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .score-side {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+    }
+
+    .score-label {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .score-num {
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      line-height: 1;
+    }
+
+    .score-p1 { color: var(--p1-color); }
+    .score-p2 { color: var(--p2-color); }
+    .score-gold { color: var(--gold); }
+
+    .score-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+      padding: 0 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-right: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .match-clock {
+      font-size: 15px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
+      letter-spacing: 0.04em;
+    }
+
+    .match-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* Event Banner Toast (Center Top Below Scoreboard) */
+    #event-banner {
+      position: absolute;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      padding: 8px 20px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 15, 26, 0.88);
+      border: 1px solid rgba(240, 201, 122, 0.35);
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 22;
+      white-space: nowrap;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    #event-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Title / Mode Select Overlay */
+    #overlay-home {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 28px 28px;
+      background: radial-gradient(ellipse at 50% 42%, rgba(9, 16, 30, 0.72) 0%, rgba(3, 5, 10, 0.9) 75%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 0.32s ease, visibility 0.32s ease;
+    }
+
+    #overlay-home.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .hero-block {
+      text-align: center;
+      max-width: 780px;
+      margin-bottom: 24px;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.26em;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 3.8vw, 48px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #ffffff;
+      line-height: 1.18;
+      margin-bottom: 10px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(13px, 1.3vw, 15px);
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+      line-height: 1.55;
+    }
+
+    .star-ring-bar {
+      width: min(360px, 60vw);
+      height: 2px;
+      margin: 16px auto 0;
+      background: linear-gradient(90deg, transparent 0%, rgba(59, 232, 255, 0.85) 28%, #ffffff 50%, rgba(255, 122, 69, 0.85) 72%, transparent 100%);
+      box-shadow: 0 0 18px rgba(255, 255, 255, 0.5);
+      border-radius: 2px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      width: min(920px, 92%);
+      margin-bottom: 18px;
+    }
+
+    .mode-card {
+      position: relative;
+      text-align: left;
+      padding: 20px 20px 18px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(165deg, rgba(20, 27, 42, 0.88) 0%, rgba(10, 14, 23, 0.94) 100%);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.32);
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
+    }
+
+    .mode-card:active {
+      transform: scale(0.98);
+    }
+
+    .mode-card.primary-card {
+      background: linear-gradient(160deg, rgba(16, 36, 48, 0.9) 0%, rgba(11, 16, 28, 0.96) 100%);
+      border-color: rgba(59, 232, 255, 0.35);
+    }
+
+    .mode-tag {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      color: var(--p1-color);
+    }
+
+    .mode-card[data-mode="ai"] .mode-tag { color: var(--gold); }
+    .mode-card[data-mode="crystal"] .mode-tag { color: var(--p2-color); }
+
+    .mode-name {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .mode-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      flex: 1;
+    }
+
+    .mode-cta {
+      margin-top: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+    }
+
+    .home-footer span strong {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    /* Result Overlay */
+    #overlay-result {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(3, 5, 10, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+
+    #overlay-result.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .result-panel {
+      width: min(460px, 90%);
+      padding: 30px 28px;
+      border-radius: 24px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-strong);
+      text-align: center;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+    }
+
+    .result-kicker {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 8px;
+    }
+
+    .result-title {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 10px;
+    }
+
+    .result-score {
+      font-size: 40px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      margin: 12px 0;
+    }
+
+    .result-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn-primary, .btn-secondary {
+      height: 46px;
+      padding: 0 24px;
+      border-radius: var(--radius-pill);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, opacity 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-primary {
+      background: #f4f7fb;
+      color: #060911;
+    }
+
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.96); }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.15); }
+    .btn-secondary:active { transform: scale(0.96); }
+
+    /* Settings Modal (Mandatory Creator Attribution + Controls) */
+    #modal-settings {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(2, 4, 9, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    #modal-settings.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .settings-sheet {
+      width: min(560px, 94%);
+      max-height: 88%;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8);
+      padding: 22px 24px 24px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: 16px;
+    }
+
+    .sheet-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .sheet-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .creator-card {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, rgba(240, 201, 122, 0.12) 0%, rgba(59, 232, 255, 0.08) 100%);
+      border: 1px solid rgba(240, 201, 122, 0.28);
+      margin-bottom: 16px;
+    }
+
+    .creator-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .creator-row:last-child { margin-bottom: 0; }
+
+    .creator-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .creator-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .creator-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .setting-row:last-of-type { border-bottom: none; }
+
+    .setting-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .setting-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .setting-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-hairline);
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: #f4f7fb;
+      color: #060911;
+    }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--border-hairline);
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .switch.on {
+      background: rgba(59, 232, 255, 0.85);
+      border-color: rgba(59, 232, 255, 1);
+    }
+
+    .switch.on::after {
+      transform: translateX(20px);
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 150px;
+    }
+
+    .volume-slider {
+      width: 112px;
+      accent-color: var(--p1-color);
+      cursor: pointer;
+    }
+
+    .screen-badge {
+      font-size: 12px;
+      color: var(--success);
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(75, 227, 168, 0.12);
+      border: 1px solid rgba(75, 227, 168, 0.26);
+    }
+
+    /* Panoramic Ultra-Wide Height Compaction (e.g., 32:9 screens where height is relatively shallow) */
+    @media (min-aspect-ratio: 21/10), (max-height: 540px) {
+      #overlay-home { padding: 52px 24px 14px; }
+      .hero-block { margin-bottom: 12px; }
+      .hero-title { font-size: clamp(22px, 2.8vw, 36px); margin-bottom: 4px; }
+      .star-ring-bar { margin-top: 8px; }
+      .mode-card { padding: 12px 16px; gap: 4px; }
+      .mode-name { font-size: 16px; }
+      .mode-desc { font-size: 12px; }
+      #hud-top { top: 10px; }
+      .hud-btn { height: 36px; font-size: 13px; }
+      #scoreboard { height: 42px; padding: 4px 18px; }
+      .score-num { font-size: 24px; }
+    }
+
+    #stage-frame.compact-height #overlay-home {
+      padding: 46px 24px 10px;
+      justify-content: center;
+    }
+    #stage-frame.compact-height .hero-block {
+      margin-bottom: 10px;
+    }
+    #stage-frame.compact-height .hero-eyebrow {
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+    #stage-frame.compact-height .hero-title {
+      font-size: clamp(20px, 2.5vw, 28px);
+      margin-bottom: 4px;
+    }
+    #stage-frame.compact-height .hero-subtitle {
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    #stage-frame.compact-height .star-ring-bar {
+      margin-top: 8px;
+    }
+    #stage-frame.compact-height .mode-grid {
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    #stage-frame.compact-height .mode-card {
+      padding: 11px 14px 10px;
+      gap: 4px;
+      border-radius: 14px;
+    }
+    #stage-frame.compact-height .mode-name {
+      font-size: 15px;
+    }
+    #stage-frame.compact-height .mode-desc {
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+    #stage-frame.compact-height .mode-cta {
+      margin-top: 2px;
+      font-size: 12px;
+    }
+    #stage-frame.compact-height .home-footer {
+      font-size: 11px;
+      gap: 6px 18px;
+    }
+    #stage-frame.compact-height #hud-top {
+      top: 8px;
+    }
+    #stage-frame.compact-height .hud-btn {
+      height: 34px;
+      padding: 0 11px;
+      font-size: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .mode-grid { grid-template-columns: 1fr; gap: 10px; }
+      .hud-btn span.btn-text { display: none; }
+      .setting-row { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <div id="stage-frame">
+      <canvas id="game-canvas" aria-label="星环双人冰球能量竞技场画布"></canvas>
+
+      <!-- Top HUD -->
+      <header id="hud-top">
+        <div class="hud-group">
+          <button id="btn-home" class="hud-btn" type="button" title="返回模式选择" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            <span class="btn-text">模式</span>
+          </button>
+          <button id="btn-restart" class="hud-btn" type="button" title="重新开局" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="btn-text">重开</span>
+          </button>
+        </div>
+
+        <div id="scoreboard" aria-live="polite">
+          <div class="score-side">
+            <span class="score-label" id="label-p1">1P 青曜</span>
+            <span class="score-num score-p1" id="score-p1">0</span>
+          </div>
+          <div class="score-divider">
+            <span class="match-clock" id="match-clock">先得7分</span>
+            <span class="match-meta" id="match-meta">全景适配</span>
+          </div>
+          <div class="score-side">
+            <span class="score-num score-p2" id="score-p2">0</span>
+            <span class="score-label" id="label-p2">2P 炽金</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <button id="btn-mute" class="hud-btn" type="button" title="开关音效">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <svg id="icon-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          </button>
+          <button id="btn-fullscreen" class="hud-btn" type="button" title="切换全屏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span class="btn-text" id="fullscreen-text">全屏</span>
+          </button>
+          <button id="btn-settings" class="hud-btn" type="button" title="设置与创作者信息">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span class="btn-text">设置</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dynamic Event Notification Banner -->
+      <div id="event-banner" role="status">星环加速带已激活</div>
+
+      <!-- Home Screen -->
+      <main id="overlay-home">
+        <div class="hero-block">
+          <div class="hero-eyebrow">理想大屏AI创意大赛 · A赛道 互动游戏</div>
+          <h1 class="hero-title">星环双人冰球 · 能量竞技场</h1>
+          <p class="hero-subtitle">专为全景屏与双联屏定制的多点触控桌面竞技。触发星环加速、引力黑洞、双球分身与球门护盾，超充小憩随时开局。</p>
+          <div class="star-ring-bar"></div>
+        </div>
+
+        <section class="mode-grid" aria-label="游戏模式选择">
+          <button class="mode-card primary-card" type="button" data-mode="pvp" id="mode-btn-pvp">
+            <span class="mode-tag">主副驾 / 亲子推荐 · 多点触控</span>
+            <span class="mode-name">同屏双人对战</span>
+            <span class="mode-desc">左右半场独立多指追踪，互不干扰。全景屏下超宽桌面展开，主副驾挥拍爽快对决。</span>
+            <span class="mode-cta">立即开局 →</span>
+          </button>
+
+          <button class="mode-card" type="button" data-mode="ai" id="mode-btn-ai">
+            <span class="mode-tag">单人畅玩 · 三档智能对手</span>
+            <span class="mode-name">单人 AI 竞技</span>
+            <span class="mode-desc">独自在车内休息也能畅快对打，支持舒适巡航、运动竞技、赛道极限三档 AI 强度。</span>
+            <span class="mode-cta">挑战 AI →</span>
+          </button>
+
+          <button class="mode-card" type="button" data-mode="crystal" id="mode-btn-crystal">
+            <span class="mode-tag">60秒限时 · 连击破阵</span>
+            <span class="mode-name">星环晶石闯关</span>
+            <span class="mode-desc">大力抽射能量球击碎随机刷新的星环晶石，触发多重连击冲击波，刷新座舱最高分。</span>
+            <span class="mode-cta">开启闯关 →</span>
+          </button>
+        </section>
+
+        <div class="home-footer">
+          <span>安全提示：<strong>请确保车辆处于驻车（P挡）状态下体验</strong></span>
+          <span>适配状态：<strong id="home-screen-status">自动识别中</strong></span>
+          <span>触控拖动球拍（电脑端亦支持鼠标或 WASD / 方向键）</span>
+        </div>
+      </main>
+
+      <!-- Result Overlay -->
+      <section id="overlay-result" aria-live="assertive">
+        <div class="result-panel">
+          <div class="result-kicker" id="result-kicker">MATCH COMPLETE</div>
+          <h2 class="result-title" id="result-title">青曜星环 获胜</h2>
+          <div class="result-score" id="result-score">7 : 4</div>
+          <p class="result-sub" id="result-sub">本局最高球速 186 km/h · 触发机关 5 次</p>
+          <div class="result-actions">
+            <button class="btn-primary" type="button" id="btn-rematch">再来一局</button>
+            <button class="btn-secondary" type="button" id="btn-back-menu">切换模式</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings Modal -->
+      <div id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+        <div class="settings-sheet">
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="settings-heading">设置与作品信息</h2>
+            <button class="sheet-close" type="button" id="btn-close-settings" aria-label="关闭设置">×</button>
+          </div>
+
+          <!-- Mandatory Contest Creator Information -->
+          <div class="creator-card">
+            <div class="creator-row">
+              <span class="creator-label">原创作者（理想社区昵称）</span>
+              <span class="creator-value" id="creator-nickname">老田有理想啊</span>
+            </div>
+            <div class="creator-row">
+              <span class="creator-label">参赛作品</span>
+              <span class="creator-value" style="color:var(--text-primary);font-weight:600;">星环双人冰球 · 能量竞技场</span>
+            </div>
+            <div class="creator-row">
+              <span class="creator-label">参赛赛道</span>
+              <span class="creator-value" style="color:var(--p1-color);font-weight:600;">A赛道 · 互动游戏方向</span>
+            </div>
+            <p class="creator-note">
+              本作品为 100% 原创纯前端网页实现，零第三方跳转链接、零账号登录、零隐私数据采集、不调用任何车控接口。请于安全驻车状态下体验。
+            </p>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">当前屏幕适配状态</span>
+              <span class="setting-hint">支持全景屏超宽展开与双联屏单屏独立运行</span>
+            </div>
+            <span class="screen-badge" id="settings-screen-badge">全景屏自适应</span>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">屏幕比例视图（方便演示测试）</span>
+              <span class="setting-hint">车机上默认使用「自动填满」即可</span>
+            </div>
+            <div class="seg-group" id="seg-viewport">
+              <button class="seg-btn active" type="button" data-val="auto">自动填满</button>
+              <button class="seg-btn" type="button" data-val="panoramic">全景 32:9</button>
+              <button class="seg-btn" type="button" data-val="single">单屏 16:9</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">对战制胜目标</span>
+              <span class="setting-hint">双人对战与人机对战的获胜分数</span>
+            </div>
+            <div class="seg-group" id="seg-target">
+              <button class="seg-btn" type="button" data-val="5">5 分</button>
+              <button class="seg-btn active" type="button" data-val="7">7 分</button>
+              <button class="seg-btn" type="button" data-val="11">11 分</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">单人 AI 难度</span>
+              <span class="setting-hint">调整人机对战时的 AI 反应与走位速度</span>
+            </div>
+            <div class="seg-group" id="seg-ai">
+              <button class="seg-btn" type="button" data-val="easy">舒适</button>
+              <button class="seg-btn active" type="button" data-val="medium">运动</button>
+              <button class="seg-btn" type="button" data-val="hard">赛道</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">星际机关与道具系统</span>
+              <span class="setting-hint">引力黑洞、星环加速带、双球分身与球门护盾</span>
+            </div>
+            <button class="switch on" type="button" id="toggle-powerups" role="switch" aria-checked="true" aria-label="开启或关闭机关系统"></button>
+          </div>
+
+          <div class="setting-row">
+            <div class="setting-info">
+              <span class="setting-name">合成音效音量</span>
+              <span class="setting-hint">Web Audio 实时物理碰撞与进球和弦音效</span>
+            </div>
+            <div class="volume-wrap">
+              <input id="slider-volume" class="volume-slider" type="range" min="0" max="100" value="75" />
+              <span id="volume-readout" style="font-size:12px;color:var(--text-secondary);min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">75%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =========================================================
+         1. Procedural Web Audio Engine (Zero External Assets)
+      ========================================================= */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.masterGain = null;
+          this.muted = false;
+          this.volume = 0.75;
+        }
+
+        unlock() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.value = this.muted ? 0 : this.volume;
+            this.masterGain.connect(this.ctx.destination);
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        setVolume(v) {
+          this.volume = Math.max(0, Math.min(1, v));
+          if (this.masterGain && !this.muted) {
+            this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.02);
+          }
+        }
+
+        setMuted(m) {
+          this.muted = m;
+          if (this.masterGain) {
+            this.masterGain.gain.setTargetAtTime(m ? 0 : this.volume, this.ctx.currentTime, 0.02);
+          }
+        }
+
+        playHit(intensity = 0.6, isPaddle = true) {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const clamped = Math.max(0.15, Math.min(1, intensity));
+
+          osc.type = isPaddle ? 'triangle' : 'sine';
+          const baseFreq = isPaddle ? 180 + clamped * 240 : 320 + clamped * 160;
+          osc.frequency.setValueAtTime(baseFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(isPaddle ? 68 : 130, now + 0.09);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.32 * clamped, now + 0.005);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.12);
+
+          if (isPaddle && clamped > 0.65) {
+            // Crisp harmonic shimmer for hard smash
+            const hi = this.ctx.createOscillator();
+            const hiGain = this.ctx.createGain();
+            hi.type = 'sine';
+            hi.frequency.setValueAtTime(880 + clamped * 440, now);
+            hi.frequency.exponentialRampToValueAtTime(420, now + 0.14);
+            hiGain.gain.setValueAtTime(0.14 * clamped, now);
+            hiGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            hi.connect(hiGain);
+            hiGain.connect(this.masterGain);
+            hi.start(now);
+            hi.stop(now + 0.16);
+          }
+        }
+
+        playBoost() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(400, now);
+          filter.frequency.exponentialRampToValueAtTime(2600, now + 0.18);
+
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.22);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.16, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        }
+
+        playPowerup(kind) {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          const notes = kind === 'split' ? [523.25, 659.25, 783.99, 1046.5] : [440, 587.33, 880];
+          notes.forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            const t = now + i * 0.045;
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.14, t + 0.01);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.24);
+          });
+        }
+
+        playCrystal(combo = 1) {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          const pentatonic = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51];
+          const freq = pentatonic[Math.min(pentatonic.length - 1, (combo - 1) % pentatonic.length)];
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.16);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+
+        playGoal() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          // Deep impact sub + glowing chord
+          const sub = this.ctx.createOscillator();
+          const subGain = this.ctx.createGain();
+          sub.type = 'sine';
+          sub.frequency.setValueAtTime(115, now);
+          sub.frequency.exponentialRampToValueAtTime(38, now + 0.4);
+          subGain.gain.setValueAtTime(0.4, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          sub.connect(subGain);
+          subGain.connect(this.masterGain);
+          sub.start(now);
+          sub.stop(now + 0.46);
+
+          const chord = [392.0, 493.88, 587.33, 783.99];
+          chord.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + idx * 0.055;
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.14, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.58);
+          });
+        }
+
+        playVictory() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          const melody = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+          melody.forEach((f, idx) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            const t = now + idx * 0.09;
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.18, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+            osc.connect(g);
+            g.connect(this.masterGain);
+            osc.start(t);
+            osc.stop(t + 0.7);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* =========================================================
+         2. DOM References & Game Configuration State
+      ========================================================= */
+      const stageFrame = document.getElementById('stage-frame');
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+
+      const overlayHome = document.getElementById('overlay-home');
+      const overlayResult = document.getElementById('overlay-result');
+      const modalSettings = document.getElementById('modal-settings');
+      const scoreboard = document.getElementById('scoreboard');
+      const eventBanner = document.getElementById('event-banner');
+
+      const btnHome = document.getElementById('btn-home');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnMute = document.getElementById('btn-mute');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const btnSettings = document.getElementById('btn-settings');
+      const btnCloseSettings = document.getElementById('btn-close-settings');
+      const btnRematch = document.getElementById('btn-rematch');
+      const btnBackMenu = document.getElementById('btn-back-menu');
+
+      const labelP1 = document.getElementById('label-p1');
+      const labelP2 = document.getElementById('label-p2');
+      const scoreP1El = document.getElementById('score-p1');
+      const scoreP2El = document.getElementById('score-p2');
+      const matchClockEl = document.getElementById('match-clock');
+      const matchMetaEl = document.getElementById('match-meta');
+
+      const homeScreenStatus = document.getElementById('home-screen-status');
+      const settingsScreenBadge = document.getElementById('settings-screen-badge');
+      const fullscreenText = document.getElementById('fullscreen-text');
+
+      const config = {
+        targetScore: 7,
+        aiDifficulty: 'medium',
+        powerupsEnabled: true,
+        viewportMode: 'auto'
+      };
+
+      const state = {
+        screen: 'home', // 'home' | 'playing' | 'paused' | 'result'
+        mode: 'pvp',    // 'pvp' | 'ai' | 'crystal'
+        width: 1280,
+        height: 720,
+        dpr: Math.min(window.devicePixelRatio || 1, 2),
+        isPanoramic: false,
+
+        // Arena geometry (recalculated on resize)
+        arena: { x: 40, y: 76, w: 1200, h: 604, cornerR: 28, goalHalf: 110 },
+
+        // Scores & stats
+        score1: 0,
+        score2: 0,
+        crystalScore: 0,
+        crystalBest: Number(localStorage.getItem('lx_starring_crystal_best') || 0),
+        crystalTime: 60,
+        combo: 0,
+        comboTimer: 0,
+        maxSpeedKmh: 0,
+        eventsTriggered: 0,
+
+        // Timing & juice
+        shake: 0,
+        hitStop: 0,
+        goalFreeze: 0,
+        goalFlashSide: 0, // -1 left scored on, +1 right scored on
+        goalFlashAlpha: 0,
+        ambientTime: 0,
+
+        // Entities
+        paddles: [],
+        pucks: [],
+        particles: [],
+        shockwaves: [],
+        crystals: [],
+        // Dynamic arena hazards / orbs
+        vortex: null,
+        boostGate: null,
+        orb: null,
+        shields: { left: 0, right: 0 },
+        eventTimer: 5.5,
+        bannerTimeout: null
+      };
+
+      // Active multi-touch / pointer bindings: pointerId -> paddleIndex (0 or 1)
+      const activePointers = new Map();
+      const keysPressed = new Set();
+
+      /* =========================================================
+         3. Responsive Screen & Panoramic Layout Engine
+      ========================================================= */
+      function updateArenaMetrics() {
+        const oldA = state.arena ? { ...state.arena } : null;
+        const rect = stageFrame.getBoundingClientRect();
+        state.width = Math.max(320, Math.floor(rect.width));
+        state.height = Math.max(240, Math.floor(rect.height));
+        state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(state.width * state.dpr);
+        canvas.height = Math.floor(state.height * state.dpr);
+        ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+
+        const aspect = state.width / state.height;
+        state.isPanoramic = aspect >= 2.15;
+        stageFrame.classList.toggle('compact-height', state.height < 480);
+
+        const topPad = state.height < 520 ? 58 : 78;
+        const sidePad = state.isPanoramic ? Math.max(26, state.width * 0.022) : Math.max(20, state.width * 0.025);
+        const bottomPad = state.height < 520 ? 14 : 24;
+
+        const aw = state.width - sidePad * 2;
+        const ah = state.height - topPad - bottomPad;
+        const goalRatio = state.isPanoramic ? 0.39 : 0.36;
+
+        const newA = {
+          x: sidePad,
+          y: topPad,
+          w: aw,
+          h: ah,
+          cornerR: Math.min(34, ah * 0.075),
+          goalHalf: Math.max(52, (ah * goalRatio) / 2)
+        };
+        state.arena = newA;
+
+        const screenTag = state.isPanoramic
+          ? `全景屏超宽模式 (${aspect.toFixed(1)}:1)`
+          : `标准单屏模式 (${aspect.toFixed(1)}:1)`;
+        homeScreenStatus.textContent = screenTag;
+        settingsScreenBadge.textContent = state.isPanoramic ? '全景屏超宽布局' : '双联屏单屏布局';
+        matchMetaEl.textContent = state.isPanoramic ? '全景屏' : '单屏';
+
+        // Helper to proportionally map old arena coords into new arena coords
+        const remapX = (x) => (oldA && oldA.w > 10 ? newA.x + ((x - oldA.x) / oldA.w) * newA.w : x);
+        const remapY = (y) => (oldA && oldA.h > 10 ? newA.y + ((y - oldA.y) / oldA.h) * newA.h : y);
+
+        const baseScale = Math.min(ah, aw * (state.isPanoramic ? 0.38 : 0.6));
+        const paddleR = Math.max(22, Math.min(44, baseScale * 0.076));
+        const puckR = Math.max(14, Math.min(26, baseScale * 0.045));
+
+        state.paddles.forEach((p, idx) => {
+          p.r = paddleR;
+          p.x = remapX(p.x);
+          p.y = remapY(p.y);
+          p.targetX = remapX(p.targetX);
+          p.targetY = remapY(p.targetY);
+          clampPaddle(p, idx);
+        });
+        state.pucks.forEach((pk) => {
+          pk.r = puckR;
+          pk.x = Math.max(newA.x + pk.r, Math.min(newA.x + newA.w - pk.r, remapX(pk.x)));
+          pk.y = Math.max(newA.y + pk.r, Math.min(newA.y + newA.h - pk.r, remapY(pk.y)));
+          pk.trail = [];
+        });
+        state.crystals.forEach((c) => {
+          c.x = Math.max(newA.x + newA.w * 0.5, Math.min(newA.x + newA.w - 34, remapX(c.x)));
+          c.y = Math.max(newA.y + 38, Math.min(newA.y + newA.h - 38, remapY(c.y)));
+        });
+        if (state.vortex) {
+          state.vortex.x = remapX(state.vortex.x);
+          state.vortex.y = remapY(state.vortex.y);
+          state.vortex.r = Math.min(130, newA.h * 0.25);
+        }
+        if (state.boostGate) {
+          state.boostGate.x = newA.x + newA.w * 0.5;
+          state.boostGate.y = remapY(state.boostGate.y);
+          state.boostGate.ry = Math.min(72, newA.h * 0.15);
+        }
+        if (state.orb) {
+          state.orb.x = remapX(state.orb.x);
+          state.orb.y = remapY(state.orb.y);
+        }
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => updateArenaMetrics()).observe(stageFrame);
+      }
+
+      function getPaddleRadius() {
+        const { w, h } = state.arena;
+        const base = Math.min(h, w * (state.isPanoramic ? 0.38 : 0.6));
+        return Math.max(24, Math.min(44, base * 0.076));
+      }
+
+      function getPuckRadius() {
+        const { w, h } = state.arena;
+        const base = Math.min(h, w * (state.isPanoramic ? 0.38 : 0.6));
+        return Math.max(15, Math.min(26, base * 0.045));
+      }
+
+      /* =========================================================
+         4. Entity Factory & Game Lifecycle
+      ========================================================= */
+      function showBanner(text, color = '#f0c97a') {
+        eventBanner.textContent = text;
+        eventBanner.style.color = color;
+        eventBanner.style.borderColor = color === '#3be8ff'
+          ? 'rgba(59, 232, 255, 0.45)'
+          : color === '#ff7a45'
+            ? 'rgba(255, 122, 69, 0.45)'
+            : 'rgba(240, 201, 122, 0.42)';
+        eventBanner.classList.add('show');
+        clearTimeout(state.bannerTimeout);
+        state.bannerTimeout = setTimeout(() => {
+          eventBanner.classList.remove('show');
+        }, 2200);
+      }
+
+      function createPuck(x, y, vx = 0, vy = 0, isTwin = false) {
+        return {
+          x,
+          y,
+          vx,
+          vy,
+          r: getPuckRadius(),
+          trail: [],
+          boosted: 0,
+          isTwin,
+          life: isTwin ? 11.5 : Infinity,
+          lastHitBy: -1,
+          stallTime: 0
+        };
+      }
+
+      function resetPositions(serveToward = 0) {
+        const a = state.arena;
+        const cy = a.y + a.h / 2;
+        const pr = getPaddleRadius();
+
+        state.paddles = [
+          {
+            x: a.x + a.w * 0.14,
+            y: cy,
+            vx: 0,
+            vy: 0,
+            targetX: a.x + a.w * 0.14,
+            targetY: cy,
+            r: pr,
+            color: '#3be8ff',
+            glow: 'rgba(59, 232, 255, 0.45)',
+            controlledByPointer: null
+          }
+        ];
+
+        if (state.mode !== 'crystal') {
+          state.paddles.push({
+            x: a.x + a.w * 0.86,
+            y: cy,
+            vx: 0,
+            vy: 0,
+            targetX: a.x + a.w * 0.86,
+            targetY: cy,
+            r: pr,
+            color: '#ff7a45',
+            glow: 'rgba(255, 122, 69, 0.45)',
+            controlledByPointer: null
+          });
+        }
+
+        activePointers.clear();
+
+        let px = a.x + a.w / 2;
+        if (state.mode === 'crystal') {
+          px = a.x + a.w * 0.34;
+        } else if (serveToward === -1) {
+          px = a.x + a.w * 0.38;
+        } else if (serveToward === 1) {
+          px = a.x + a.w * 0.62;
+        }
+
+        state.pucks = [createPuck(px, cy, 0, 0, false)];
+      }
+
+      function spawnCrystalCluster() {
+        const a = state.arena;
+        state.crystals = [];
+        const count = state.isPanoramic ? 7 : 5;
+        const minX = a.x + a.w * 0.52;
+        const maxX = a.x + a.w * 0.92;
+        const minY = a.y + 56;
+        const maxY = a.y + a.h - 56;
+
+        for (let i = 0; i < count; i++) {
+          let cx = 0, cy = 0, tries = 0;
+          do {
+            cx = minX + Math.random() * (maxX - minX);
+            cy = minY + Math.random() * (maxY - minY);
+            tries++;
+          } while (
+            tries < 25 &&
+            state.crystals.some((c) => Math.hypot(c.x - cx, c.y - cy) < 76)
+          );
+
+          const isGold = i === 0 || Math.random() < 0.25;
+          state.crystals.push({
+            x: cx,
+            y: cy,
+            r: isGold ? 24 : 20,
+            points: isGold ? 30 : 10,
+            color: isGold ? '#f0c97a' : '#3be8ff',
+            phase: Math.random() * Math.PI * 2,
+            vy: (Math.random() - 0.5) * (isGold ? 68 : 34)
+          });
+        }
+      }
+
+      function startGame(mode) {
+        sound.unlock();
+        state.mode = mode;
+        state.screen = 'playing';
+        state.score1 = 0;
+        state.score2 = 0;
+        state.crystalScore = 0;
+        state.crystalTime = 60;
+        state.combo = 0;
+        state.comboTimer = 0;
+        state.maxSpeedKmh = 0;
+        state.eventsTriggered = 0;
+        state.particles = [];
+        state.shockwaves = [];
+        state.vortex = null;
+        state.boostGate = null;
+        state.orb = null;
+        state.shields = { left: 0, right: 0 };
+        state.eventTimer = 4.5;
+        state.goalFreeze = 0;
+
+        overlayHome.classList.add('hidden');
+        overlayResult.classList.remove('visible');
+        scoreboard.classList.add('visible');
+        btnHome.style.display = 'inline-flex';
+        btnRestart.style.display = 'inline-flex';
+
+        if (mode === 'pvp') {
+          labelP1.textContent = '1P 青曜';
+          labelP2.textContent = '2P 炽金';
+          scoreP2El.className = 'score-num score-p2';
+          matchClockEl.textContent = `先得${config.targetScore}分`;
+        } else if (mode === 'ai') {
+          labelP1.textContent = '玩家 青曜';
+          const aiTag = config.aiDifficulty === 'easy' ? 'AI 舒适' : config.aiDifficulty === 'hard' ? 'AI 赛道' : 'AI 运动';
+          labelP2.textContent = aiTag;
+          scoreP2El.className = 'score-num score-p2';
+          matchClockEl.textContent = `先得${config.targetScore}分`;
+        } else {
+          labelP1.textContent = '得分';
+          labelP2.textContent = '最高纪录';
+          scoreP2El.className = 'score-num score-gold';
+          matchClockEl.textContent = '60.0s';
+        }
+
+        resetPositions(0);
+        if (mode === 'crystal') {
+          spawnCrystalCluster();
+          showBanner('星环晶石已就位 · 大力抽射连击破阵', '#3be8ff');
+        } else {
+          showBanner(mode === 'pvp' ? '双人同屏对战开始 · 左右手随时出击' : '人机竞技开始 · 击破星环防线', '#f0c97a');
+        }
+        syncScoreUI();
+      }
+
+      function returnToHome() {
+        state.screen = 'home';
+        overlayHome.classList.remove('hidden');
+        overlayResult.classList.remove('visible');
+        scoreboard.classList.remove('visible');
+        btnHome.style.display = 'none';
+        btnRestart.style.display = 'none';
+        initAttractScene();
+      }
+
+      function initAttractScene() {
+        // Live animated energy demo running softly behind the home screen
+        const a = state.arena;
+        state.paddles = [];
+        state.crystals = [];
+        state.vortex = null;
+        state.boostGate = null;
+        state.orb = null;
+        state.pucks = [
+          createPuck(a.x + a.w * 0.35, a.y + a.h * 0.4, 340, 220, false),
+          createPuck(a.x + a.w * 0.65, a.y + a.h * 0.6, -290, -250, true)
+        ];
+        state.pucks[1].life = Infinity;
+      }
+
+      function syncScoreUI() {
+        if (state.mode === 'crystal') {
+          scoreP1El.textContent = state.crystalScore;
+          scoreP2El.textContent = Math.max(state.crystalBest, state.crystalScore);
+          matchClockEl.textContent = `${Math.max(0, state.crystalTime).toFixed(1)}s`;
+        } else {
+          scoreP1El.textContent = state.score1;
+          scoreP2El.textContent = state.score2;
+          matchClockEl.textContent = `先得${config.targetScore}分`;
+        }
+      }
+
+      function finishGame(winnerTitle, scoreText, subText) {
+        state.screen = 'result';
+        sound.playVictory();
+        document.getElementById('result-title').textContent = winnerTitle;
+        document.getElementById('result-score').textContent = scoreText;
+        document.getElementById('result-sub').textContent = subText;
+        overlayResult.classList.add('visible');
+      }
+
+      /* =========================================================
+         5. Particles, Shockwaves & Arena Dynamic Events
+      ========================================================= */
+      function emitParticles(x, y, color, count = 18, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (70 + Math.random() * 340) * speedScale;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 1.8 + Math.random() * 3.4,
+            color,
+            alpha: 1,
+            life: 0.35 + Math.random() * 0.45,
+            maxLife: 0.8
+          });
+        }
+        if (state.particles.length > 260) {
+          state.particles.splice(0, state.particles.length - 260);
+        }
+      }
+
+      function emitShockwave(x, y, color, maxR = 110) {
+        state.shockwaves.push({ x, y, r: 8, maxR, color, alpha: 0.9 });
+      }
+
+      function spawnRandomArenaEvent() {
+        if (!config.powerupsEnabled || state.mode === 'crystal') return;
+        const a = state.arena;
+        const midX = a.x + a.w * (0.42 + Math.random() * 0.16);
+        const midY = a.y + a.h * (0.26 + Math.random() * 0.48);
+
+        const roll = Math.random();
+        if (roll < 0.34 && !state.boostGate) {
+          state.boostGate = {
+            x: a.x + a.w * 0.5,
+            y: midY,
+            rx: 18,
+            ry: Math.min(72, a.h * 0.15),
+            life: 13,
+            cooldown: 0
+          };
+          showBanner('⚡ 星环加速带开启 · 穿过瞬间飙升球速', '#f0c97a');
+          emitShockwave(state.boostGate.x, state.boostGate.y, '#f0c97a', 90);
+        } else if (roll < 0.64 && !state.vortex) {
+          state.vortex = {
+            x: midX,
+            y: midY,
+            r: Math.min(130, a.h * 0.25),
+            life: 11,
+            phase: 0
+          };
+          showBanner('🌀 引力黑洞显现 · 球路将发生弧线偏转', '#3be8ff');
+          emitShockwave(midX, midY, '#3be8ff', 100);
+        } else if (!state.orb) {
+          const kind = Math.random() < 0.55 ? 'split' : 'shield';
+          state.orb = {
+            x: midX,
+            y: midY,
+            r: 22,
+            kind,
+            life: 12,
+            phase: 0
+          };
+          showBanner(
+            kind === 'split' ? '✨ 双球分身晶核降临 · 击中分裂双球' : '🛡 球门能量护盾降临 · 击中获得防线护盾',
+            kind === 'split' ? '#f0c97a' : '#4be3a8'
+          );
+          emitShockwave(midX, midY, kind === 'split' ? '#f0c97a' : '#4be3a8', 80);
+        }
+      }
+
+      /* =========================================================
+         6. Multi-Touch Pointer & Keyboard Input Handling
+      ========================================================= */
+      function clampPaddle(p, idx) {
+        const a = state.arena;
+        const mid = a.x + a.w / 2;
+        const margin = p.r + 4;
+        if (idx === 0) {
+          const maxLeft = state.mode === 'crystal' ? a.x + a.w * 0.45 - p.r : mid - p.r - 4;
+          p.x = Math.max(a.x + margin, Math.min(maxLeft, p.x));
+        } else {
+          p.x = Math.max(mid + p.r + 4, Math.min(a.x + a.w - margin, p.x));
+        }
+        p.y = Math.max(a.y + margin, Math.min(a.y + a.h - margin, p.y));
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * state.width,
+          y: ((e.clientY - rect.top) / rect.height) * state.height
+        };
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        sound.unlock();
+        if (state.screen !== 'playing') return;
+        const pt = getCanvasPoint(e);
+        const mid = state.arena.x + state.arena.w / 2;
+
+        let paddleIdx = -1;
+        if (state.mode === 'pvp') {
+          paddleIdx = pt.x < mid ? 0 : 1;
+        } else {
+          // Single-player modes: left half controls player paddle
+          if (pt.x < mid + 40) paddleIdx = 0;
+        }
+
+        if (paddleIdx >= 0 && state.paddles[paddleIdx]) {
+          canvas.setPointerCapture(e.pointerId);
+          // Reassign pointer cleanly even if a previous pointer was held
+          for (const [pid, idx] of activePointers.entries()) {
+            if (idx === paddleIdx) activePointers.delete(pid);
+          }
+          activePointers.set(e.pointerId, paddleIdx);
+          state.paddles[paddleIdx].controlledByPointer = e.pointerId;
+          state.paddles[paddleIdx].targetX = pt.x;
+          state.paddles[paddleIdx].targetY = pt.y;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state.screen !== 'playing') return;
+        if (!activePointers.has(e.pointerId)) return;
+        const idx = activePointers.get(e.pointerId);
+        const p = state.paddles[idx];
+        if (!p) return;
+        const pt = getCanvasPoint(e);
+        p.targetX = pt.x;
+        p.targetY = pt.y;
+      });
+
+      function releasePointer(e) {
+        if (activePointers.has(e.pointerId)) {
+          const idx = activePointers.get(e.pointerId);
+          if (state.paddles[idx] && state.paddles[idx].controlledByPointer === e.pointerId) {
+            state.paddles[idx].controlledByPointer = null;
+          }
+          activePointers.delete(e.pointerId);
+        }
+      }
+
+      canvas.addEventListener('pointerup', releasePointer);
+      canvas.addEventListener('pointercancel', releasePointer);
+
+      window.addEventListener('keydown', (e) => {
+        keysPressed.add(e.code);
+        if (e.code === 'Escape' && modalSettings.classList.contains('open')) {
+          closeSettings();
+        }
+      });
+      window.addEventListener('keyup', (e) => keysPressed.delete(e.code));
+
+      /* =========================================================
+         7. Physics, AI & Sub-Stepped Collision Engine
+      ========================================================= */
+      function updateAI(dt) {
+        if (state.mode !== 'ai' || !state.paddles[1] || state.pucks.length === 0) return;
+        const ai = state.paddles[1];
+        const a = state.arena;
+        const mid = a.x + a.w / 2;
+
+        // Pick most threatening puck (closest to right goal or moving right)
+        let targetPuck = state.pucks[0];
+        let bestThreat = -Infinity;
+        for (const pk of state.pucks) {
+          const threat = pk.x + pk.vx * 0.35;
+          if (threat > bestThreat) {
+            bestThreat = threat;
+            targetPuck = pk;
+          }
+        }
+
+        const presets = {
+          easy:   { speed: 520, aggro: 0.45, reactOffset: 24 },
+          medium: { speed: 780, aggro: 0.72, reactOffset: 10 },
+          hard:   { speed: 1080, aggro: 0.94, reactOffset: 3 }
+        };
+        const cfg = presets[config.aiDifficulty] || presets.medium;
+
+        const homeX = a.x + a.w * 0.87;
+        const homeY = a.y + a.h * 0.5;
+        let tx = homeX;
+        let ty = homeY;
+
+        if (targetPuck.x > mid - a.w * 0.08) {
+          // Predict slightly ahead and attack puck from behind
+          const predictT = config.aiDifficulty === 'hard' ? 0.14 : 0.08;
+          const predX = targetPuck.x + targetPuck.vx * predictT;
+          const predY = targetPuck.y + targetPuck.vy * predictT;
+
+          if (targetPuck.x < ai.x + 12) {
+            // Strike forward toward player goal
+            tx = Math.max(mid + ai.r + 12, predX - 10);
+            ty = predY + Math.sin(state.ambientTime * 4) * cfg.reactOffset;
+          } else {
+            // Puck got behind AI: retreat smoothly around it without own-goaling
+            tx = Math.min(a.x + a.w - ai.r - 12, predX + ai.r * 1.5);
+            ty = predY + (predY < homeY ? 55 : -55);
+          }
+        } else {
+          // Defend goal line smoothly tracking puck Y
+          tx = homeX - (targetPuck.vx > 0 ? a.w * 0.05 * cfg.aggro : 0);
+          const clampedY = Math.max(homeY - a.goalHalf * 0.95, Math.min(homeY + a.goalHalf * 0.95, targetPuck.y));
+          ty = homeY + (clampedY - homeY) * cfg.aggro;
+        }
+
+        const dx = tx - ai.x;
+        const dy = ty - ai.y;
+        const dist = Math.hypot(dx, dy);
+        const step = Math.min(dist, cfg.speed * dt);
+        if (dist > 1) {
+          ai.targetX = ai.x + (dx / dist) * step;
+          ai.targetY = ai.y + (dy / dist) * step;
+        }
+      }
+
+      function updateKeyboardControls(dt) {
+        const keySpeed = 760;
+        const p1 = state.paddles[0];
+        if (p1 && p1.controlledByPointer === null) {
+          let mx = 0, my = 0;
+          if (keysPressed.has('KeyW')) my -= 1;
+          if (keysPressed.has('KeyS')) my += 1;
+          if (keysPressed.has('KeyA')) mx -= 1;
+          if (keysPressed.has('KeyD')) mx += 1;
+          if (mx || my) {
+            const len = Math.hypot(mx, my);
+            p1.targetX = p1.x + (mx / len) * keySpeed * dt;
+            p1.targetY = p1.y + (my / len) * keySpeed * dt;
+          }
+        }
+        const p2 = state.paddles[1];
+        if (state.mode === 'pvp' && p2 && p2.controlledByPointer === null) {
+          let mx = 0, my = 0;
+          if (keysPressed.has('ArrowUp')) my -= 1;
+          if (keysPressed.has('ArrowDown')) my += 1;
+          if (keysPressed.has('ArrowLeft')) mx -= 1;
+          if (keysPressed.has('ArrowRight')) mx += 1;
+          if (mx || my) {
+            const len = Math.hypot(mx, my);
+            p2.targetX = p2.x + (mx / len) * keySpeed * dt;
+            p2.targetY = p2.y + (my / len) * keySpeed * dt;
+          }
+        }
+      }
+
+      function stepPhysics(dt) {
+        const a = state.arena;
+        const cy = a.y + a.h / 2;
+        const goalTop = cy - a.goalHalf;
+        const goalBottom = cy + a.goalHalf;
+
+        // Attract background mode on Home Screen
+        if (state.screen === 'home') {
+          for (const pk of state.pucks) {
+            pk.x += pk.vx * dt;
+            pk.y += pk.vy * dt;
+            if (pk.x - pk.r < a.x) { pk.x = a.x + pk.r; pk.vx = Math.abs(pk.vx); emitParticles(pk.x, pk.y, '#3be8ff', 8, 0.5); }
+            if (pk.x + pk.r > a.x + a.w) { pk.x = a.x + a.w - pk.r; pk.vx = -Math.abs(pk.vx); emitParticles(pk.x, pk.y, '#ff7a45', 8, 0.5); }
+            if (pk.y - pk.r < a.y) { pk.y = a.y + pk.r; pk.vy = Math.abs(pk.vy); }
+            if (pk.y + pk.r > a.y + a.h) { pk.y = a.y + a.h - pk.r; pk.vy = -Math.abs(pk.vy); }
+            pk.trail.push({ x: pk.x, y: pk.y });
+            if (pk.trail.length > 18) pk.trail.shift();
+          }
+          return;
+        }
+
+        if (state.screen !== 'playing') return;
+
+        if (state.hitStop > 0) {
+          state.hitStop -= dt;
+          return;
+        }
+
+        if (state.goalFreeze > 0) {
+          state.goalFreeze -= dt;
+          if (state.goalFreeze <= 0) {
+            resetPositions(state.goalFlashSide);
+          }
+          return;
+        }
+
+        // Crystal mode timer & combo decay
+        if (state.mode === 'crystal') {
+          state.crystalTime -= dt;
+          if (state.comboTimer > 0) {
+            state.comboTimer -= dt;
+            if (state.comboTimer <= 0) state.combo = 0;
+          }
+          syncScoreUI();
+          if (state.crystalTime <= 0) {
+            const isNewRecord = state.crystalScore > state.crystalBest;
+            if (isNewRecord) {
+              state.crystalBest = state.crystalScore;
+              localStorage.setItem('lx_starring_crystal_best', String(state.crystalBest));
+            }
+            finishGame(
+              isNewRecord ? '刷新座舱最高纪录！' : '星环晶石闯关结束',
+              `${state.crystalScore} 分`,
+              `历史最佳 ${state.crystalBest} 分 · 最高抽射球速 ${Math.round(state.maxSpeedKmh)} km/h`
+            );
+            return;
+          }
+        }
+
+        // Arena dynamic events lifecycle
+        if (config.powerupsEnabled && state.mode !== 'crystal') {
+          state.eventTimer -= dt;
+          if (state.eventTimer <= 0) {
+            spawnRandomArenaEvent();
+            state.eventTimer = 7.5 + Math.random() * 4.5;
+          }
+          if (state.vortex) {
+            state.vortex.phase += dt * 3.4;
+            state.vortex.life -= dt;
+            if (state.vortex.life <= 0) state.vortex = null;
+          }
+          if (state.boostGate) {
+            state.boostGate.life -= dt;
+            if (state.boostGate.cooldown > 0) state.boostGate.cooldown -= dt;
+            if (state.boostGate.life <= 0) state.boostGate = null;
+          }
+          if (state.orb) {
+            state.orb.phase += dt * 4;
+            state.orb.life -= dt;
+            if (state.orb.life <= 0) state.orb = null;
+          }
+        }
+
+        updateKeyboardControls(dt);
+        updateAI(dt);
+
+        // Move paddles smoothly toward targets and capture instant velocity
+        const substeps = 8;
+        const subDt = dt / substeps;
+        const maxSpeed = state.isPanoramic ? 1750 : 1450;
+
+        for (let s = 0; s < substeps; s++) {
+          state.paddles.forEach((p, idx) => {
+            const prevX = p.x;
+            const prevY = p.y;
+            const lerp = p.controlledByPointer !== null ? 0.52 : 0.36;
+            p.x += (p.targetX - p.x) * lerp;
+            p.y += (p.targetY - p.y) * lerp;
+            clampPaddle(p, idx);
+            const instVx = (p.x - prevX) / subDt;
+            const instVy = (p.y - prevY) / subDt;
+            p.vx = p.vx * 0.45 + instVx * 0.55;
+            p.vy = p.vy * 0.45 + instVy * 0.55;
+          });
+
+          // Move & collide each puck
+          for (let i = state.pucks.length - 1; i >= 0; i--) {
+            const pk = state.pucks[i];
+
+            if (pk.isTwin) {
+              pk.life -= subDt;
+              if (pk.life <= 0 && state.pucks.length > 1) {
+                emitParticles(pk.x, pk.y, '#f0c97a', 14, 0.7);
+                state.pucks.splice(i, 1);
+                continue;
+              }
+            }
+            if (pk.boosted > 0) pk.boosted -= subDt;
+
+            // Vortex gravitational swirl force
+            if (state.vortex) {
+              const dx = state.vortex.x - pk.x;
+              const dy = state.vortex.y - pk.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist > 14 && dist < state.vortex.r) {
+                const factor = (1 - dist / state.vortex.r) * 1450;
+                // Radial pull + tangential orbital curve
+                const nx = dx / dist;
+                const ny = dy / dist;
+                pk.vx += (nx * 0.42 - ny * 0.85) * factor * subDt;
+                pk.vy += (ny * 0.42 + nx * 0.85) * factor * subDt;
+              }
+            }
+
+            // Integrate & air-cushion drag
+            pk.x += pk.vx * subDt;
+            pk.y += pk.vy * subDt;
+            const friction = Math.pow(0.9965, subDt * 60);
+            pk.vx *= friction;
+            pk.vy *= friction;
+
+            const speed = Math.hypot(pk.vx, pk.vy);
+            if (speed > maxSpeed) {
+              pk.vx = (pk.vx / speed) * maxSpeed;
+              pk.vy = (pk.vy / speed) * maxSpeed;
+            }
+            const kmh = speed * 0.145;
+            if (kmh > state.maxSpeedKmh) state.maxSpeedKmh = kmh;
+
+            // Anti-stall gentle nudge in corners
+            if (speed < 28 && state.mode !== 'crystal') {
+              pk.stallTime += subDt;
+              if (pk.stallTime > 3.2) {
+                const cx = a.x + a.w / 2;
+                pk.vx += (cx - pk.x) * 1.2;
+                pk.vy += (cy - pk.y) * 1.2;
+                pk.stallTime = 0;
+              }
+            } else {
+              pk.stallTime = 0;
+            }
+
+            // Boost Gate trigger
+            if (state.boostGate && state.boostGate.cooldown <= 0) {
+              const g = state.boostGate;
+              if (Math.abs(pk.x - g.x) < g.rx + pk.r && Math.abs(pk.y - g.y) < g.ry) {
+                const curSpd = Math.max(380, Math.hypot(pk.vx, pk.vy));
+                const dirX = Math.abs(pk.vx) < 20 ? (pk.lastHitBy === 0 ? 1 : -1) : pk.vx / curSpd;
+                const dirY = pk.vy / curSpd;
+                const boostedSpd = Math.min(maxSpeed, curSpd * 1.48);
+                pk.vx = dirX * boostedSpd;
+                pk.vy = dirY * boostedSpd;
+                pk.boosted = 1.6;
+                g.cooldown = 0.45;
+                state.eventsTriggered++;
+                state.shake = Math.max(state.shake, 6);
+                sound.playBoost();
+                emitParticles(pk.x, pk.y, '#f0c97a', 22, 1.15);
+                emitShockwave(pk.x, pk.y, '#f0c97a', 95);
+              }
+            }
+
+            // Powerup Orb collision
+            if (state.orb) {
+              const d = Math.hypot(pk.x - state.orb.x, pk.y - state.orb.y);
+              if (d < pk.r + state.orb.r) {
+                const kind = state.orb.kind;
+                const ox = state.orb.x;
+                const oy = state.orb.y;
+                state.orb = null;
+                state.eventsTriggered++;
+                sound.playPowerup(kind);
+                if (kind === 'split' && state.pucks.length < 3) {
+                  const angle = Math.atan2(pk.vy, pk.vx);
+                  const spd = Math.max(420, Math.hypot(pk.vx, pk.vy));
+                  const twin = createPuck(ox, oy, Math.cos(angle + 0.45) * spd, Math.sin(angle + 0.45) * spd, true);
+                  twin.lastHitBy = pk.lastHitBy;
+                  state.pucks.push(twin);
+                  emitParticles(ox, oy, '#f0c97a', 28, 1.1);
+                  emitShockwave(ox, oy, '#f0c97a', 120);
+                  showBanner('✨ 双球分身激活 · 全场双倍激战！', '#f0c97a');
+                } else {
+                  const side = pk.lastHitBy === 1 ? 'right' : 'left';
+                  state.shields[side] = 1;
+                  emitParticles(ox, oy, '#4be3a8', 24, 1.0);
+                  emitShockwave(ox, oy, '#4be3a8', 110);
+                  showBanner(side === 'left' ? '🛡 青曜方获得球门能量护盾' : '🛡 炽金方获得球门能量护盾', '#4be3a8');
+                }
+              }
+            }
+
+            // Paddle-to-Puck Elastic Collision
+            state.paddles.forEach((p, pidx) => {
+              const dx = pk.x - p.x;
+              const dy = pk.y - p.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = pk.r + p.r;
+              if (dist < minDist) {
+                const nx = dist > 0.001 ? dx / dist : (pidx === 0 ? 1 : -1);
+                const ny = dist > 0.001 ? dy / dist : 0;
+                // Separate overlap
+                const overlap = minDist - dist + 0.8;
+                pk.x += nx * overlap;
+                pk.y += ny * overlap;
+
+                const rvx = pk.vx - p.vx;
+                const rvy = pk.vy - p.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+
+                if (velAlongNormal < 0) {
+                  const restitution = 0.92;
+                  const j = -(1 + restitution) * velAlongNormal;
+                  pk.vx += j * nx + p.vx * 0.28;
+                  pk.vy += j * ny + p.vy * 0.28;
+                } else {
+                  pk.vx += nx * 180 + p.vx * 0.45;
+                  pk.vy += ny * 180 + p.vy * 0.45;
+                }
+
+                pk.lastHitBy = pidx;
+                const impactSpeed = Math.hypot(pk.vx, pk.vy);
+                const intensity = Math.min(1, impactSpeed / 1100);
+                sound.playHit(intensity, true);
+                emitParticles(p.x + nx * p.r, p.y + ny * p.r, p.color, Math.floor(8 + intensity * 16), 0.7 + intensity * 0.5);
+                if (intensity > 0.78) {
+                  state.shake = Math.max(state.shake, 5.5);
+                  state.hitStop = 0.018;
+                  emitShockwave(p.x + nx * p.r, p.y + ny * p.r, p.color, 72);
+                }
+              }
+            });
+
+            // Puck-to-Puck Collision (when Twin Split is active)
+            for (let j = i - 1; j >= 0; j--) {
+              const other = state.pucks[j];
+              const dx = pk.x - other.x;
+              const dy = pk.y - other.y;
+              const dist = Math.hypot(dx, dy);
+              const minD = pk.r + other.r;
+              if (dist < minD && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = (minD - dist) * 0.5;
+                pk.x += nx * overlap;
+                pk.y += ny * overlap;
+                other.x -= nx * overlap;
+                other.y -= ny * overlap;
+                const dvx = pk.vx - other.vx;
+                const dvy = pk.vy - other.vy;
+                const vn = dvx * nx + dvy * ny;
+                if (vn < 0) {
+                  pk.vx -= vn * nx;
+                  pk.vy -= vn * ny;
+                  other.vx += vn * nx;
+                  other.vy += vn * ny;
+                  sound.playHit(0.45, false);
+                }
+              }
+            }
+
+            // Crystal Mode Target Collisions
+            if (state.mode === 'crystal') {
+              for (let cIdx = state.crystals.length - 1; cIdx >= 0; cIdx--) {
+                const c = state.crystals[cIdx];
+                const d = Math.hypot(pk.x - c.x, pk.y - c.y);
+                if (d < pk.r + c.r) {
+                  const nx = (pk.x - c.x) / (d || 1);
+                  const ny = (pk.y - c.y) / (d || 1);
+                  const dot = pk.vx * nx + pk.vy * ny;
+                  if (dot < 0) {
+                    pk.vx -= 1.85 * dot * nx;
+                    pk.vy -= 1.85 * dot * ny;
+                  }
+                  state.combo++;
+                  state.comboTimer = 3.2;
+                  const mult = Math.min(5, 1 + Math.floor((state.combo - 1) / 2));
+                  const gained = c.points * mult;
+                  state.crystalScore += gained;
+                  state.eventsTriggered++;
+                  state.shake = Math.max(state.shake, 5);
+                  sound.playCrystal(state.combo);
+                  emitParticles(c.x, c.y, c.color, 26, 1.15);
+                  emitShockwave(c.x, c.y, c.color, 92);
+                  state.crystals.splice(cIdx, 1);
+                  if (state.combo >= 3) {
+                    showBanner(`🔥 ${state.combo} 连击 · 得分 ×${mult} (+${gained})`, c.color);
+                  }
+                  if (state.crystals.length === 0) {
+                    state.crystalTime += 6;
+                    spawnCrystalCluster();
+                    showBanner('⚡ 全清波次奖励 +6 秒 · 新晶石阵列已刷新', '#f0c97a');
+                  }
+                  syncScoreUI();
+                }
+              }
+            }
+
+            // Wall & Goal Collisions
+            // Top & bottom rails
+            if (pk.y - pk.r < a.y) {
+              pk.y = a.y + pk.r;
+              pk.vy = Math.abs(pk.vy) * 0.94;
+              sound.playHit(Math.min(0.7, Math.hypot(pk.vx, pk.vy) / 900), false);
+              emitParticles(pk.x, a.y + 2, '#9ec9ff', 6, 0.45);
+            } else if (pk.y + pk.r > a.y + a.h) {
+              pk.y = a.y + a.h - pk.r;
+              pk.vy = -Math.abs(pk.vy) * 0.94;
+              sound.playHit(Math.min(0.7, Math.hypot(pk.vx, pk.vy) / 900), false);
+              emitParticles(pk.x, a.y + a.h - 2, '#9ec9ff', 6, 0.45);
+            }
+
+            const inGoalMouth = pk.y > goalTop + pk.r * 0.35 && pk.y < goalBottom - pk.r * 0.35;
+
+            // Left wall / Left Goal
+            if (pk.x - pk.r < a.x) {
+              if (state.mode !== 'crystal' && inGoalMouth) {
+                if (state.shields.left > 0) {
+                  state.shields.left = 0;
+                  pk.x = a.x + pk.r + 4;
+                  pk.vx = Math.max(460, Math.abs(pk.vx) * 1.05);
+                  sound.playPowerup('shield');
+                  emitParticles(a.x + 6, pk.y, '#4be3a8', 26, 1.1);
+                  emitShockwave(a.x + 6, pk.y, '#4be3a8', 110);
+                  showBanner('🛡 青曜护盾完美格挡！', '#4be3a8');
+                } else if (pk.x < a.x - pk.r * 0.5) {
+                  handleGoal(2, pk);
+                  return;
+                }
+              } else {
+                pk.x = a.x + pk.r;
+                pk.vx = Math.abs(pk.vx) * 0.94;
+                sound.playHit(Math.min(0.7, Math.hypot(pk.vx, pk.vy) / 900), false);
+                emitParticles(a.x + 2, pk.y, '#3be8ff', 7, 0.5);
+              }
+            }
+
+            // Right wall / Right Goal
+            if (pk.x + pk.r > a.x + a.w) {
+              if (state.mode !== 'crystal' && inGoalMouth) {
+                if (state.shields.right > 0) {
+                  state.shields.right = 0;
+                  pk.x = a.x + a.w - pk.r - 4;
+                  pk.vx = -Math.max(460, Math.abs(pk.vx) * 1.05);
+                  sound.playPowerup('shield');
+                  emitParticles(a.x + a.w - 6, pk.y, '#4be3a8', 26, 1.1);
+                  emitShockwave(a.x + a.w - 6, pk.y, '#4be3a8', 110);
+                  showBanner('🛡 炽金护盾完美格挡！', '#4be3a8');
+                } else if (pk.x > a.x + a.w + pk.r * 0.5) {
+                  handleGoal(1, pk);
+                  return;
+                }
+              } else {
+                pk.x = a.x + a.w - pk.r;
+                pk.vx = -Math.abs(pk.vx) * 0.94;
+                sound.playHit(Math.min(0.7, Math.hypot(pk.vx, pk.vy) / 900), false);
+                emitParticles(a.x + a.w - 2, pk.y, '#ff7a45', 7, 0.5);
+              }
+            }
+          }
+        }
+
+        // Update crystal floating movement
+        if (state.mode === 'crystal') {
+          for (const c of state.crystals) {
+            c.phase += dt * 3;
+            c.y += c.vy * dt;
+            if (c.y < a.y + 42 || c.y > a.y + a.h - 42) c.vy *= -1;
+          }
+        }
+
+        // Update puck motion trails once per render frame
+        for (const pk of state.pucks) {
+          pk.trail.push({ x: pk.x, y: pk.y });
+          const maxLen = pk.boosted > 0 ? 22 : 13;
+          while (pk.trail.length > maxLen) pk.trail.shift();
+        }
+      }
+
+      function handleGoal(scoringPlayer, puck) {
+        sound.playGoal();
+        state.shake = 12;
+        state.goalFlashAlpha = 0.85;
+        state.goalFlashSide = scoringPlayer === 1 ? 1 : -1;
+
+        const color = scoringPlayer === 1 ? '#3be8ff' : '#ff7a45';
+        emitParticles(puck.x, puck.y, color, 52, 1.5);
+        emitShockwave(puck.x, puck.y, color, 220);
+
+        if (scoringPlayer === 1) {
+          state.score1++;
+        } else {
+          state.score2++;
+        }
+        syncScoreUI();
+
+        if (state.score1 >= config.targetScore || state.score2 >= config.targetScore) {
+          const p1Won = state.score1 >= config.targetScore;
+          const winnerName = p1Won
+            ? (state.mode === 'ai' ? '玩家 青曜星环 获胜！' : '1P 青曜星环 获胜！')
+            : (state.mode === 'ai' ? '智能 AI 炽金星环 获胜' : '2P 炽金星环 获胜！');
+          finishGame(
+            winnerName,
+            `${state.score1} : ${state.score2}`,
+            `本局最高球速 ${Math.round(state.maxSpeedKmh)} km/h · 触发星际机关 ${state.eventsTriggered} 次`
+          );
+        } else {
+          state.goalFreeze = 0.95;
+          showBanner(scoringPlayer === 1 ? 'GOAL! 青曜星环破门得分' : 'GOAL! 炽金星环破门得分', color);
+        }
+      }
+
+      function updateEffects(dt) {
+        state.ambientTime += dt;
+        if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 28);
+        if (state.goalFlashAlpha > 0) state.goalFlashAlpha = Math.max(0, state.goalFlashAlpha - dt * 1.4);
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vx *= Math.pow(0.92, dt * 60);
+          pt.vy *= Math.pow(0.92, dt * 60);
+          pt.life -= dt;
+          pt.alpha = Math.max(0, pt.life / pt.maxLife);
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+          const sw = state.shockwaves[i];
+          sw.r += (sw.maxR - sw.r) * Math.min(1, dt * 9);
+          sw.alpha -= dt * 2.2;
+          if (sw.alpha <= 0) state.shockwaves.splice(i, 1);
+        }
+      }
+
+      /* =========================================================
+         8. High-Craft Automotive OLED Canvas Renderer
+      ========================================================= */
+      function drawRoundedRectPath(x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function render() {
+        const w = state.width;
+        const h = state.height;
+        const a = state.arena;
+        const cx = a.x + a.w / 2;
+        const cy = a.y + a.h / 2;
+
+        // Pure OLED obsidian background
+        ctx.fillStyle = '#03050a';
+        ctx.fillRect(0, 0, w, h);
+
+        ctx.save();
+        if (state.shake > 0.2) {
+          const sx = (Math.random() - 0.5) * state.shake * 2;
+          const sy = (Math.random() - 0.5) * state.shake * 2;
+          ctx.translate(sx, sy);
+        }
+
+        // Subtle Arena Surface Depth (Brushed Obsidian Carbon Sheen)
+        const tableGrad = ctx.createRadialGradient(cx, cy, a.h * 0.08, cx, cy, a.w * 0.7);
+        tableGrad.addColorStop(0, '#0d1524');
+        tableGrad.addColorStop(0.55, '#070b14');
+        tableGrad.addColorStop(1, '#04060c');
+        drawRoundedRectPath(a.x, a.y, a.w, a.h, a.cornerR);
+        ctx.fillStyle = tableGrad;
+        ctx.fill();
+
+        // Ambient side glow behind each goal
+        const leftGlow = ctx.createRadialGradient(a.x, cy, 10, a.x, cy, a.h * 0.55);
+        leftGlow.addColorStop(0, 'rgba(59, 232, 255, 0.14)');
+        leftGlow.addColorStop(1, 'rgba(59, 232, 255, 0)');
+        ctx.save();
+        drawRoundedRectPath(a.x, a.y, a.w, a.h, a.cornerR);
+        ctx.clip();
+        ctx.fillStyle = leftGlow;
+        ctx.fillRect(a.x, a.y, a.w * 0.35, a.h);
+
+        if (state.mode !== 'crystal') {
+          const rightGlow = ctx.createRadialGradient(a.x + a.w, cy, 10, a.x + a.w, cy, a.h * 0.55);
+          rightGlow.addColorStop(0, 'rgba(255, 122, 69, 0.14)');
+          rightGlow.addColorStop(1, 'rgba(255, 122, 69, 0)');
+          ctx.fillStyle = rightGlow;
+          ctx.fillRect(a.x + a.w * 0.65, a.y, a.w * 0.35, a.h);
+        }
+
+        // Goal Flash Overlay
+        if (state.goalFlashAlpha > 0.01) {
+          const isLeftGoal = state.goalFlashSide === -1;
+          const flashColor = isLeftGoal
+            ? `rgba(255, 122, 69, ${state.goalFlashAlpha * 0.22})`
+            : `rgba(59, 232, 255, ${state.goalFlashAlpha * 0.22})`;
+          ctx.fillStyle = flashColor;
+          ctx.fillRect(a.x, a.y, a.w, a.h);
+        }
+
+        // Court Lines: Crisp Star-Ring Center Architecture
+        const centerX = state.mode === 'crystal' ? a.x + a.w * 0.46 : cx;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(centerX, a.y + 12);
+        ctx.lineTo(centerX, a.y + a.h - 12);
+        ctx.stroke();
+
+        // Signature Li Auto Star-Ring Center Emblem (subtle concentric light halo)
+        const ringR = Math.min(a.h * 0.22, 115);
+        ctx.strokeStyle = 'rgba(240, 201, 122, 0.18)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(centerX, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.07)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(centerX, cy, ringR * 0.52, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Goal Creases
+        if (state.mode !== 'crystal') {
+          ctx.strokeStyle = 'rgba(59, 232, 255, 0.22)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(a.x, cy, a.goalHalf * 1.05, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(255, 122, 69, 0.22)';
+          ctx.beginPath();
+          ctx.arc(a.x + a.w, cy, a.goalHalf * 1.05, Math.PI / 2, (Math.PI * 3) / 2);
+          ctx.stroke();
+        }
+
+        // Panoramic subtle flanking distance chevrons
+        if (state.isPanoramic && state.mode !== 'crystal') {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+          ctx.lineWidth = 1.5;
+          [0.25, 0.75].forEach((ratio) => {
+            const xPos = a.x + a.w * ratio;
+            ctx.beginPath();
+            ctx.moveTo(xPos, a.y + 24);
+            ctx.lineTo(xPos, a.y + a.h - 24);
+            ctx.stroke();
+          });
+        }
+
+        // Render Dynamic Vortex
+        if (state.vortex) {
+          const v = state.vortex;
+          const alpha = Math.min(1, v.life / 1.5);
+          const vGrad = ctx.createRadialGradient(v.x, v.y, 4, v.x, v.y, v.r);
+          vGrad.addColorStop(0, `rgba(59, 232, 255, ${0.32 * alpha})`);
+          vGrad.addColorStop(0.45, `rgba(24, 110, 175, ${0.14 * alpha})`);
+          vGrad.addColorStop(1, 'rgba(59, 232, 255, 0)');
+          ctx.fillStyle = vGrad;
+          ctx.beginPath();
+          ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          for (let k = 0; k < 3; k++) {
+            const rRing = 18 + k * 24 + ((v.phase * 18) % 24);
+            if (rRing < v.r) {
+              ctx.strokeStyle = `rgba(59, 232, 255, ${(1 - rRing / v.r) * 0.55 * alpha})`;
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.arc(v.x, v.y, rRing, v.phase + k * 2, v.phase + k * 2 + Math.PI * 1.25);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Render Star-Ring Boost Gate
+        if (state.boostGate) {
+          const g = state.boostGate;
+          const alpha = Math.min(1, g.life / 1.5);
+          const pulse = 0.85 + Math.sin(state.ambientTime * 8) * 0.15;
+          ctx.save();
+          ctx.shadowColor = '#f0c97a';
+          ctx.shadowBlur = 18;
+          ctx.strokeStyle = `rgba(240, 201, 122, ${0.85 * alpha * pulse})`;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(g.x, g.y, g.rx, g.ry, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = `rgba(240, 201, 122, ${0.12 * alpha})`;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Render Powerup Orb
+        if (state.orb) {
+          const o = state.orb;
+          const col = o.kind === 'split' ? '#f0c97a' : '#4be3a8';
+          const bob = Math.sin(o.phase) * 4;
+          ctx.save();
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 22;
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y + bob, o.r * 0.62, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(o.x, o.y + bob, o.r + Math.sin(o.phase * 1.5) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = '#060911';
+          ctx.font = '700 13px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(o.kind === 'split' ? '×2' : '盾', o.x, o.y + bob + 0.5);
+          ctx.restore();
+        }
+
+        // Render Crystals (Crystal Challenge Mode)
+        if (state.mode === 'crystal') {
+          for (const c of state.crystals) {
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.phase * 0.45);
+            ctx.shadowColor = c.color;
+            ctx.shadowBlur = 18;
+            ctx.fillStyle = c.color;
+            ctx.beginPath();
+            for (let s = 0; s < 6; s++) {
+              const ang = (s * Math.PI) / 3;
+              const px = Math.cos(ang) * c.r;
+              const py = Math.sin(ang) * c.r;
+              if (s === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.globalAlpha = 0.28;
+            ctx.fill();
+            ctx.globalAlpha = 0.95;
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = c.color;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(0, 0, c.r * 0.32, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Render Shockwaves
+        for (const sw of state.shockwaves) {
+          ctx.save();
+          ctx.strokeStyle = sw.color;
+          ctx.globalAlpha = Math.max(0, sw.alpha);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Render Particles
+        for (const pt of state.particles) {
+          ctx.save();
+          ctx.globalAlpha = pt.alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Render Pucks & Luminous Motion Trails
+        for (const pk of state.pucks) {
+          const isBoosted = pk.boosted > 0;
+          const puckCol = isBoosted ? '#f0c97a' : pk.isTwin ? '#ffd584' : '#eef6ff';
+
+          if (pk.trail.length > 2) {
+            for (let t = 1; t < pk.trail.length; t++) {
+              const ratio = t / pk.trail.length;
+              ctx.strokeStyle = isBoosted
+                ? `rgba(240, 201, 122, ${ratio * 0.55})`
+                : pk.lastHitBy === 0
+                  ? `rgba(59, 232, 255, ${ratio * 0.45})`
+                  : pk.lastHitBy === 1
+                    ? `rgba(255, 122, 69, ${ratio * 0.45})`
+                    : `rgba(230, 240, 255, ${ratio * 0.3})`;
+              ctx.lineWidth = pk.r * 1.4 * ratio;
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(pk.trail[t - 1].x, pk.trail[t - 1].y);
+              ctx.lineTo(pk.trail[t].x, pk.trail[t].y);
+              ctx.stroke();
+            }
+          }
+
+          ctx.save();
+          ctx.shadowColor = isBoosted ? '#f0c97a' : '#ffffff';
+          ctx.shadowBlur = isBoosted ? 28 : 16;
+          ctx.fillStyle = puckCol;
+          ctx.beginPath();
+          ctx.arc(pk.x, pk.y, pk.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = isBoosted ? '#ffffff' : 'rgba(6, 12, 24, 0.45)';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(pk.x, pk.y, pk.r * 0.58, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Render Paddles (Star-Ring Luminous Strikers)
+        state.paddles.forEach((p) => {
+          ctx.save();
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 22;
+
+          // Outer dark ceramic body
+          ctx.fillStyle = '#0c1322';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Luminous star-ring rim
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r - 2, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Inner grip ring
+          ctx.shadowBlur = 0;
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.32)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.52, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Core center dot
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * 0.16, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        ctx.restore(); // end clip inside arena
+
+        // Outer Arena Star-Ring Frame Rail
+        drawRoundedRectPath(a.x, a.y, a.w, a.h, a.cornerR);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Goal Mouth Luminous Bars & Active Shields
+        if (state.mode !== 'crystal') {
+          const goalTop = cy - a.goalHalf;
+          const goalBottom = cy + a.goalHalf;
+
+          // Left goal slot
+          ctx.save();
+          ctx.fillStyle = '#03050a';
+          ctx.fillRect(a.x - 4, goalTop, 8, a.goalHalf * 2);
+          ctx.shadowColor = '#3be8ff';
+          ctx.shadowBlur = 16;
+          ctx.strokeStyle = '#3be8ff';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(a.x, goalTop);
+          ctx.lineTo(a.x, goalBottom);
+          ctx.stroke();
+
+          if (state.shields.left > 0) {
+            ctx.shadowColor = '#4be3a8';
+            ctx.strokeStyle = '#4be3a8';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(a.x + 12, goalTop - 6);
+            ctx.lineTo(a.x + 12, goalBottom + 6);
+            ctx.stroke();
+          }
+          ctx.restore();
+
+          // Right goal slot
+          ctx.save();
+          ctx.fillStyle = '#03050a';
+          ctx.fillRect(a.x + a.w - 4, goalTop, 8, a.goalHalf * 2);
+          ctx.shadowColor = '#ff7a45';
+          ctx.shadowBlur = 16;
+          ctx.strokeStyle = '#ff7a45';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(a.x + a.w, goalTop);
+          ctx.lineTo(a.x + a.w, goalBottom);
+          ctx.stroke();
+
+          if (state.shields.right > 0) {
+            ctx.shadowColor = '#4be3a8';
+            ctx.strokeStyle = '#4be3a8';
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(a.x + a.w - 12, goalTop - 6);
+            ctx.lineTo(a.x + a.w - 12, goalBottom + 6);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        ctx.restore(); // end shake transform
+      }
+
+      /* =========================================================
+         9. Main Animation Loop
+      ========================================================= */
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+        lastTime = now;
+
+        stepPhysics(dt);
+        updateEffects(dt);
+        render();
+
+        requestAnimationFrame(loop);
+      }
+
+      /* =========================================================
+         10. UI & Settings Event Wiring
+      ========================================================= */
+      document.querySelectorAll('.mode-card').forEach((btn) => {
+        btn.addEventListener('click', () => startGame(btn.dataset.mode));
+      });
+
+      btnHome.addEventListener('click', returnToHome);
+      btnRestart.addEventListener('click', () => startGame(state.mode));
+      btnRematch.addEventListener('click', () => startGame(state.mode));
+      btnBackMenu.addEventListener('click', returnToHome);
+
+      btnMute.addEventListener('click', () => {
+        sound.unlock();
+        const nextMuted = !sound.muted;
+        sound.setMuted(nextMuted);
+        document.getElementById('icon-sound-on').style.display = nextMuted ? 'none' : 'block';
+        document.getElementById('icon-sound-off').style.display = nextMuted ? 'block' : 'none';
+      });
+
+      btnFullscreen.addEventListener('click', () => {
+        const doc = document;
+        const el = doc.documentElement;
+        if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+          (el.requestFullscreen || el.webkitRequestFullscreen)?.call(el)?.catch?.(() => {});
+        } else {
+          (doc.exitFullscreen || doc.webkitExitFullscreen)?.call(doc)?.catch?.(() => {});
+        }
+      });
+
+      function syncFullscreenLabel() {
+        const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        fullscreenText.textContent = isFs ? '退出全屏' : '全屏';
+        setTimeout(updateArenaMetrics, 80);
+      }
+      document.addEventListener('fullscreenchange', syncFullscreenLabel);
+      document.addEventListener('webkitfullscreenchange', syncFullscreenLabel);
+
+      let prevScreenBeforeSettings = 'home';
+      function openSettings() {
+        prevScreenBeforeSettings = state.screen;
+        if (state.screen === 'playing') state.screen = 'paused';
+        modalSettings.classList.add('open');
+      }
+      function closeSettings() {
+        modalSettings.classList.remove('open');
+        if (state.screen === 'paused') state.screen = prevScreenBeforeSettings;
+      }
+
+      btnSettings.addEventListener('click', openSettings);
+      btnCloseSettings.addEventListener('click', closeSettings);
+      modalSettings.addEventListener('click', (e) => {
+        if (e.target === modalSettings) closeSettings();
+      });
+
+      function bindSegmented(containerId, onSelect) {
+        const el = document.getElementById(containerId);
+        el.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            el.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            onSelect(btn.dataset.val);
+          });
+        });
+      }
+
+      bindSegmented('seg-viewport', (val) => {
+        config.viewportMode = val;
+        stageFrame.classList.remove('sim-panoramic', 'sim-single');
+        if (val === 'panoramic') stageFrame.classList.add('sim-panoramic');
+        if (val === 'single') stageFrame.classList.add('sim-single');
+        setTimeout(updateArenaMetrics, 310);
+      });
+
+      bindSegmented('seg-target', (val) => {
+        config.targetScore = Number(val);
+        syncScoreUI();
+      });
+
+      bindSegmented('seg-ai', (val) => {
+        config.aiDifficulty = val;
+        if (state.mode === 'ai') {
+          labelP2.textContent = val === 'easy' ? 'AI 舒适' : val === 'hard' ? 'AI 赛道' : 'AI 运动';
+        }
+      });
+
+      const togglePowerups = document.getElementById('toggle-powerups');
+      togglePowerups.addEventListener('click', () => {
+        config.powerupsEnabled = !config.powerupsEnabled;
+        togglePowerups.classList.toggle('on', config.powerupsEnabled);
+        togglePowerups.setAttribute('aria-checked', String(config.powerupsEnabled));
+        if (!config.powerupsEnabled) {
+          state.vortex = null;
+          state.boostGate = null;
+          state.orb = null;
+        }
+      });
+
+      const sliderVolume = document.getElementById('slider-volume');
+      const volumeReadout = document.getElementById('volume-readout');
+      sliderVolume.addEventListener('input', () => {
+        sound.unlock();
+        const val = Number(sliderVolume.value);
+        volumeReadout.textContent = `${val}%`;
+        sound.setVolume(val / 100);
+        if (val > 0 && sound.muted) {
+          sound.setMuted(false);
+          document.getElementById('icon-sound-on').style.display = 'block';
+          document.getElementById('icon-sound-off').style.display = 'none';
+        }
+      });
+
+      window.addEventListener('resize', updateArenaMetrics);
+
+      // Boot
+      updateArenaMetrics();
+      initAttractScene();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
