@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>理想大屏 AI 创意大赛 · 老田有理想啊 作品集</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Cpath d='M12 36 Q32 22 52 36' stroke='%23ffffff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Cpath d='M18 44 Q32 36 46 44' stroke='%23f0b36a' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #070a12;
+      --card: rgba(18, 22, 34, 0.78);
+      --border: rgba(242, 214, 178, 0.16);
+      --border-hover: rgba(245, 195, 108, 0.52);
+      --gold: #f5c36c;
+      --cyan: #5be6d8;
+      --text: #f7f4ef;
+      --muted: #9da8be;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(ellipse at 20% 0%, rgba(245, 195, 108, 0.12), transparent 46%),
+        radial-gradient(ellipse at 85% 15%, rgba(91, 230, 216, 0.1), transparent 42%),
+        linear-gradient(180deg, #0b1020 0%, #060911 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 36px 20px 56px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 34px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(245, 195, 108, 0.36);
+      background: rgba(245, 195, 108, 0.1);
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4vw, 40px);
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff 0%, #f5dfc1 55%, #7ceee2 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0 auto;
+      max-width: 680px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 30px 0 14px;
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .section-title span.tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(91, 230, 216, 0.14);
+      border: 1px solid rgba(91, 230, 216, 0.35);
+      color: var(--cyan);
+    }
+
+    .section-title span.tag.b {
+      background: rgba(245, 195, 108, 0.14);
+      border-color: rgba(245, 195, 108, 0.38);
+      color: var(--gold);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .card.featured {
+      border-color: rgba(245, 195, 108, 0.45);
+      background: linear-gradient(155deg, rgba(44, 34, 28, 0.82), rgba(16, 20, 32, 0.88));
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ico {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #dfe6f5;
+    }
+
+    .pill.gold {
+      background: rgba(245, 195, 108, 0.2);
+      color: #ffe2a8;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+      flex: 1;
+    }
+
+    .go {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .card.featured .go { color: var(--gold); }
+
+    footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 600px) {
+      .wrap { padding: 24px 14px 40px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">理想大屏 AI 创意大赛 · 原创作品合集</div>
+      <h1>老田有理想啊 · 车机大屏作品馆</h1>
+      <p class="subtitle">全部 8 款作品均为纯前端零依赖单页应用，独立适配 <strong>16:9 单屏</strong> 与 <strong>32:9 超宽全景联屏</strong>，支持全屏沉浸体验，无登录、无广告、无外链，仅限驻车 P 挡状态下娱乐使用。</p>
+    </header>
+
+    <div class="section-title">
+      <span>B 赛道 · 沉浸式氛围与动态交互场景</span>
+      <span class="tag b">3 款作品</span>
+    </div>
+    <div class="grid">
+      <a class="card featured" href="./li-i6-pearl-caramel-sanctuary/">
+        <div class="card-top">
+          <div class="ico">🚘</div>
+          <span class="pill gold">i6 定制主推</span>
+        </div>
+        <h3>白棕之境 · 2026款理想 i6 时光漫游舱</h3>
+        <p>珍珠白双色车身与暖棕环抱座舱双视角切换，内置元旦跨年、丁未新春、初冬晴雪、落日海岸、5C 星空与雨夜 6 大时境及实时音律联动。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+
+      <a class="card" href="./star-ring-aurora-campfire/">
+        <div class="card-top">
+          <div class="ico">🎊</div>
+          <span class="pill">节日音律</span>
+        </div>
+        <h3>星环岁时极光 · 节日音律座舱</h3>
+        <p>元旦跨年、丁未新春、梅雪节气、露营篝火四大主舞台自由切换，内置 4 首原创合成乐曲与 FFT 实时频谱星环律动。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+
+      <a class="card" href="./shanhai-seasons-2027/">
+        <div class="card-top">
+          <div class="ico">🎆</div>
+          <span class="pill">国风岁时</span>
+        </div>
+        <h3>山海岁时 · 2027 鎏金烟火与节气长卷</h3>
+        <p>沉浸式东方山水与鎏金烟花长卷，支持放飞心愿花灯、触控燃放礼花与多轨自然白噪音混音。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+    </div>
+
+    <div class="section-title">
+      <span>A 赛道 · 车机大屏互动小游戏</span>
+      <span class="tag">5 款作品</span>
+    </div>
+    <div class="grid">
+      <a class="card" href="./sand-galaxy-tetris/">
+        <div class="card-top">
+          <div class="ico">🌌</div>
+          <span class="pill">流沙物理</span>
+        </div>
+        <h3>流沙星河 · 车舱解压盘</h3>
+        <p>真实流沙物理消除玩法，含单人画卷解锁、主副驾双人流沙对战、自由指尖沙画三种模式与微风吹沙技能。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+
+      <a class="card" href="./star-ring-pinball-rogue/">
+        <div class="card-top">
+          <div class="ico">⚡</div>
+          <span class="pill">肉鸽弹珠</span>
+        </div>
+        <h3>星环弹珠 · 充能柏青哥</h3>
+        <p>预测反射瞄准、多球裂变、雷霆连锁与暴击星环！5 大关卡配 10 种肉鸽强化词条三选一，充电碎片解压神器。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+
+      <a class="card" href="./trunk-treasure-match/">
+        <div class="card-top">
+          <div class="ico">🦆</div>
+          <span class="pill">堆叠三消</span>
+        </div>
+        <h3>后备箱大寻宝 · 露营趣消</h3>
+        <p>14 款原创露营/车生活好物立体堆叠三消，内置旋风翻堆、智能凑三与放回技能，支持全家闯关与双人同屏竞速。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+
+      <a class="card" href="./star-ring-air-hockey/">
+        <div class="card-top">
+          <div class="ico">🏒</div>
+          <span class="pill">双人对战</span>
+        </div>
+        <h3>星环双人冰球 · 能量竞技场</h3>
+        <p>丝滑多指触控物理冰球对战，支持单人 AI 与同屏主副驾 PK，充能球拍带来爽快连击与光效反馈。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+
+      <a class="card" href="./starlight-camping-kitchen/">
+        <div class="card-top">
+          <div class="ico">🍳</div>
+          <span class="pill">亲子合作</span>
+        </div>
+        <h3>移动的家 · 星空露营料理台</h3>
+        <p>温馨星空露营主题协作料理游戏，适合家人与小朋友同屏配合切配、烹饪与出餐得分。</p>
+        <div class="go"><span>打开体验</span><span>→</span></div>
+      </a>
+    </div>
+
+    <footer>
+      作者昵称：<strong>老田有理想啊</strong>（与理想社区账号一致，每款作品设置页内均有展示）<br/>
+      安全提示：请在车辆停稳并挂入 P 挡后打开体验 · 各子作品页面本身不含任何外部链接、登录或广告
+    </footer>
+  </div>
+</body>
+</html>
