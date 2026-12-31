@@ -3,24 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>移动的家 · 星空露营料理台 | 理想大屏AI创意大赛</title>
-  <meta name="description" content="专为理想汽车全景屏与双联屏打造的亲子协作露营烹饪游戏：多点触控烤棉花糖、煎牛排堡、冲热可可、做鲜果松饼，招待原创森林小伙伴。原创作者：老田有理想啊。" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080d17'/%3E%3Ccircle cx='32' cy='36' r='16' fill='%23f5b85c'/%3E%3Ccircle cx='32' cy='36' r='9' fill='%23fff3cf'/%3E%3C/svg%3E" />
+  <title>移动的家 · 星空露营料理台</title>
+  <meta name="description" content="专为理想汽车全景屏与双联屏打造的亲子协作露营烹饪游戏：6大主题关卡、2.2kW外放电速热、6位森林食客与主副驾多指协同。原创作者：老田有理想啊。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c101b'/%3E%3Ccircle cx='32' cy='35' r='16' fill='%23f5b85c'/%3E%3Ccircle cx='32' cy='35' r='9' fill='%23fff3cf'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-oled: #050810;
-      --surface: rgba(16, 20, 30, 0.86);
-      --surface-strong: rgba(18, 22, 32, 0.96);
-      --border-hairline: rgba(245, 198, 118, 0.22);
-      --border-subtle: rgba(255, 255, 255, 0.13);
+      --bg-oled: #070a12;
+      --surface: rgba(18, 22, 34, 0.90);
+      --surface-strong: rgba(16, 20, 30, 0.97);
+      --border-hairline: rgba(245, 198, 118, 0.28);
+      --border-subtle: rgba(255, 255, 255, 0.14);
       --text-primary: #fbf6ec;
-      --text-secondary: rgba(244, 234, 216, 0.72);
-      --text-muted: rgba(226, 214, 194, 0.48);
+      --text-secondary: rgba(244, 234, 216, 0.78);
+      --text-muted: rgba(226, 214, 194, 0.54);
       --amber: #f5b85c;
       --amber-bright: #ffe09e;
-      --coral: #ff7750;
+      --coral: #ff735c;
       --mint: #4ce0a8;
       --cyan: #57d8f5;
+      --ui-scale: 1;
       --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
@@ -31,6 +32,7 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -49,7 +51,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle at 50% 40%, #101728 0%, #050810 78%);
+      background: radial-gradient(circle at 50% 40%, #121a2d 0%, #060911 78%);
     }
 
     #stage-frame {
@@ -57,7 +59,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #060a14;
+      background: #070b15;
       transition: width 0.22s ease, height 0.22s ease, border-radius 0.22s ease;
     }
 
@@ -65,14 +67,14 @@
       width: min(98vw, calc(94vh * 32 / 9));
       height: min(94vh, calc(98vw * 9 / 32));
       border-radius: 18px;
-      box-shadow: 0 0 0 1px rgba(245, 198, 118, 0.25), 0 24px 80px rgba(0, 0, 0, 0.88);
+      box-shadow: 0 0 0 1px rgba(245, 198, 118, 0.28), 0 24px 80px rgba(0, 0, 0, 0.88);
     }
 
     #stage-frame.sim-single {
       width: min(96vw, calc(94vh * 16 / 9));
       height: min(94vh, calc(96vw * 9 / 16));
       border-radius: 18px;
-      box-shadow: 0 0 0 1px rgba(245, 198, 118, 0.25), 0 24px 80px rgba(0, 0, 0, 0.88);
+      box-shadow: 0 0 0 1px rgba(245, 198, 118, 0.28), 0 24px 80px rgba(0, 0, 0, 0.88);
     }
 
     #game-canvas {
@@ -83,31 +85,78 @@
       cursor: pointer;
     }
 
-    /* Top HUD (z-index 40 above home/result overlays) */
+    /* Li Auto Star-Ring Optical Top Canopy Rail */
+    .star-ring-rail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      z-index: 45;
+      background: linear-gradient(90deg, #07090f 0%, #131826 50%, #07090f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 26px;
+      pointer-events: none;
+    }
+
+    .sr-amber {
+      width: 30px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff7a18, #ffb84d);
+      box-shadow: 0 0 8px rgba(255, 152, 56, 0.9);
+      flex-shrink: 0;
+    }
+
+    .sr-blade {
+      flex: 1;
+      max-width: 920px;
+      height: 2.4px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.65) 0%, #ffffff 16%, #fffaf2 50%, #ffffff 84%, rgba(255,255,255,0.65) 100%);
+      box-shadow: 0 0 10px rgba(255, 250, 240, 0.85), 0 0 22px rgba(245, 184, 92, 0.35);
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    #stage-frame.v2l-active .sr-blade {
+      background: linear-gradient(90deg, #7be6ff 0%, #ffffff 28%, #ffe7a3 50%, #ffffff 72%, #7be6ff 100%);
+      box-shadow: 0 0 14px rgba(87, 216, 245, 0.95), 0 0 28px rgba(245, 184, 92, 0.65);
+    }
+
+    #stage-frame.fever-active .sr-blade {
+      background: linear-gradient(90deg, #4ce0a8 0%, #ffffff 30%, #ffe09e 50%, #ffffff 70%, #4ce0a8 100%);
+      box-shadow: 0 0 14px rgba(76, 224, 168, 0.95), 0 0 28px rgba(245, 184, 92, 0.6);
+    }
+
+    /* Top HUD */
     #hud-top {
       position: absolute;
       top: 12px;
-      left: 16px;
-      right: 16px;
+      left: 14px;
+      right: 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       pointer-events: none;
       z-index: 40;
-      gap: 10px;
+      gap: 8px;
     }
 
     .hud-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       pointer-events: auto;
+      flex-shrink: 0;
     }
 
     .hud-btn {
-      height: 40px;
-      min-width: 40px;
-      padding: 0 13px;
+      height: 38px;
+      min-width: 38px;
+      padding: 0 12px;
       border-radius: 999px;
       border: 1px solid var(--border-subtle);
       background: var(--surface);
@@ -116,41 +165,47 @@
       color: var(--text-primary);
       font-size: 13px;
       font-weight: 600;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.02em;
       white-space: nowrap;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       cursor: pointer;
       transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
     }
 
     .hud-btn:hover {
-      background: rgba(30, 36, 52, 0.92);
+      background: rgba(32, 38, 56, 0.95);
       border-color: var(--border-hairline);
     }
 
     .hud-btn:active { transform: scale(0.95); }
-    .hud-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+    .hud-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+
+    .hud-btn.accent {
+      border-color: rgba(245, 184, 92, 0.45);
+      background: linear-gradient(135deg, rgba(245, 184, 92, 0.22), rgba(168, 112, 42, 0.18));
+      color: var(--amber-bright);
+    }
 
     /* Center Status Bar */
     #status-pill {
-      pointer-events: none;
+      pointer-events: auto;
       display: flex;
       align-items: center;
-      gap: 16px;
-      height: 46px;
-      padding: 0 20px;
+      gap: 13px;
+      height: 44px;
+      padding: 0 16px;
       border-radius: 999px;
-      background: rgba(12, 16, 26, 0.84);
+      background: rgba(12, 16, 26, 0.88);
       border: 1px solid var(--border-hairline);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       opacity: 0;
       transform: translateY(-8px);
-      transition: opacity 0.24s ease, transform 0.24s ease;
+      transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     #status-pill.visible {
@@ -158,21 +213,31 @@
       transform: translateY(0);
     }
 
+    .stage-pill-tag {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(245, 184, 92, 0.16);
+      border: 1px solid rgba(245, 184, 92, 0.42);
+      color: var(--amber-bright);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
     .stat-item {
       display: flex;
       align-items: baseline;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
     }
 
     .stat-label {
       font-size: 11px;
       color: var(--text-secondary);
-      letter-spacing: 0.05em;
     }
 
     .stat-val {
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
       color: var(--amber-bright);
@@ -184,12 +249,12 @@
     .fever-meter-wrap {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
     }
 
     .fever-bar-bg {
-      width: 78px;
-      height: 8px;
+      width: 68px;
+      height: 7px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.12);
       overflow: hidden;
@@ -203,6 +268,45 @@
       transition: width 0.2s ease;
     }
 
+    /* Li Auto 2.2kW V2L Active Skill Pill inside Status Bar */
+    #btn-v2l {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(87, 216, 245, 0.35);
+      background: rgba(22, 34, 48, 0.9);
+      color: #b7efff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    #btn-v2l svg { width: 13px; height: 13px; }
+
+    #btn-v2l.ready {
+      border-color: #ffe09e;
+      background: linear-gradient(135deg, rgba(87, 216, 245, 0.34), rgba(245, 184, 92, 0.34));
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(87, 216, 245, 0.55);
+      animation: v2lPulse 1.1s infinite alternate;
+    }
+
+    #btn-v2l.active {
+      border-color: #4ce0a8;
+      background: linear-gradient(135deg, rgba(76, 224, 168, 0.36), rgba(87, 216, 245, 0.36));
+      color: #ffffff;
+    }
+
+    @keyframes v2lPulse {
+      from { box-shadow: 0 0 6px rgba(87, 216, 245, 0.4); }
+      to { box-shadow: 0 0 18px rgba(245, 184, 92, 0.85); }
+    }
+
     /* Event Banner */
     #toast-banner {
       position: absolute;
@@ -211,17 +315,18 @@
       transform: translateX(-50%) translateY(-8px);
       padding: 7px 18px;
       border-radius: 999px;
-      background: rgba(16, 22, 34, 0.92);
-      border: 1px solid rgba(245, 184, 92, 0.45);
+      background: rgba(16, 22, 34, 0.94);
+      border: 1px solid rgba(245, 184, 92, 0.48);
       color: var(--amber-bright);
       font-size: 13px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       pointer-events: none;
       opacity: 0;
-      z-index: 25;
+      z-index: 35;
       white-space: nowrap;
       transition: opacity 0.22s ease, transform 0.22s ease;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
     }
 
     #toast-banner.show {
@@ -229,202 +334,181 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Home Overlay */
-    #overlay-home {
+    /* Full-Viewport Frosted Overlays (z-index 60 cleanly covers #hud-top) */
+    .full-overlay {
       position: absolute;
       inset: 0;
-      z-index: 30;
+      z-index: 60;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 64px 24px 20px;
-      background: radial-gradient(ellipse at 50% 42%, rgba(15, 23, 38, 0.72) 0%, rgba(5, 8, 16, 0.92) 78%);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: opacity 0.3s ease, visibility 0.3s ease;
+      padding: 18px;
+      background: radial-gradient(ellipse at 50% 42%, rgba(14, 21, 36, 0.82) 0%, rgba(5, 8, 16, 0.94) 80%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      transition: opacity 0.24s ease, visibility 0.24s ease;
     }
 
-    #overlay-home.hidden {
+    .full-overlay.hidden {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
 
-    .hero-block {
+    .home-card, .modal-sheet, .result-box {
+      width: min(820px, 95%);
+      max-height: 92%;
+      overflow-y: auto;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(24, 30, 44, 0.97) 0%, rgba(12, 16, 26, 0.98) 100%);
+      border: 1px solid var(--border-hairline);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(255, 240, 210, 0.12);
+      padding: 24px 28px;
+    }
+
+    .home-card {
       text-align: center;
-      max-width: 760px;
-      margin-bottom: 22px;
     }
 
     .hero-kicker {
-      font-size: 12px;
-      letter-spacing: 0.24em;
-      color: var(--amber);
-      margin-bottom: 8px;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(245, 184, 92, 0.14);
+      border: 1px solid rgba(245, 184, 92, 0.34);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: var(--amber-bright);
+      margin-bottom: 10px;
+      font-weight: 700;
     }
 
     .hero-title {
-      font-size: clamp(26px, 3.6vw, 44px);
+      font-size: clamp(26px, 3.2vw, 38px);
       font-weight: 800;
-      letter-spacing: 0.07em;
-      color: #fffaf0;
-      line-height: 1.18;
+      letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #fffdf8 0%, #ffe09e 58%, #6ef0c4 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.2;
       margin-bottom: 8px;
     }
 
     .hero-sub {
-      font-size: clamp(13px, 1.3vw, 15px);
+      font-size: 13.5px;
       color: var(--text-secondary);
       line-height: 1.55;
-      letter-spacing: 0.03em;
+      max-width: 660px;
+      margin: 0 auto 18px;
     }
 
     .mode-row {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 16px;
-      width: min(760px, 92%);
-      margin-bottom: 18px;
+      gap: 14px;
+      margin-bottom: 16px;
     }
 
     .mode-card {
       text-align: left;
-      padding: 20px 22px 18px;
-      border-radius: 20px;
-      background: linear-gradient(160deg, rgba(26, 30, 42, 0.9) 0%, rgba(12, 15, 24, 0.96) 100%);
-      border: 1px solid var(--border-subtle);
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(160deg, rgba(28, 34, 50, 0.92) 0%, rgba(14, 18, 28, 0.96) 100%);
+      border: 1.5px solid var(--border-subtle);
       color: var(--text-primary);
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      gap: 6px;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .mode-card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(245, 184, 92, 0.55);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      transform: translateY(-2px);
+      border-color: rgba(245, 184, 92, 0.62);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
     }
 
     .mode-card:active { transform: scale(0.98); }
 
     .mode-card.featured {
-      background: linear-gradient(155deg, rgba(44, 34, 24, 0.92) 0%, rgba(14, 17, 26, 0.96) 100%);
-      border-color: rgba(245, 184, 92, 0.42);
+      background: linear-gradient(155deg, rgba(46, 36, 24, 0.92) 0%, rgba(14, 18, 28, 0.96) 100%);
+      border-color: rgba(245, 184, 92, 0.45);
     }
 
     .mode-tag {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.08em;
       color: var(--amber);
     }
 
     .mode-card[data-mode="relax"] .mode-tag { color: var(--mint); }
-    .mode-name { font-size: 20px; font-weight: 800; letter-spacing: 0.03em; }
-    .mode-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.5; flex: 1; }
-    .mode-cta { margin-top: 6px; font-size: 13px; font-weight: 700; color: var(--amber-bright); }
+    .mode-name { font-size: 18px; font-weight: 800; }
+    .mode-desc { font-size: 12.5px; color: var(--text-secondary); line-height: 1.5; flex: 1; }
+    .mode-cta { margin-top: 4px; font-size: 13px; font-weight: 800; color: var(--amber-bright); display: inline-flex; align-items: center; gap: 5px; }
     .mode-card[data-mode="relax"] .mode-cta { color: var(--mint); }
+
+    .home-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .btn-amber, .btn-ghost {
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-amber {
+      border: none;
+      background: linear-gradient(135deg, #f8cf7c 0%, #e59c43 100%);
+      color: #191005;
+      box-shadow: 0 8px 22px rgba(245, 184, 92, 0.32);
+    }
+    .btn-amber:hover { filter: brightness(1.06); }
+    .btn-amber:active { transform: scale(0.97); }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: var(--amber);
+    }
+    .btn-ghost:active { transform: scale(0.97); }
+    .btn-ghost svg, .btn-amber svg { width: 15px; height: 15px; flex-shrink: 0; }
 
     .home-footer {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: center;
-      gap: 8px 22px;
-      font-size: 12px;
+      gap: 6px 18px;
+      font-size: 11.5px;
       color: var(--text-muted);
     }
 
     .home-footer strong { color: var(--text-secondary); }
 
-    /* Result Overlay */
-    #overlay-result {
-      position: absolute;
-      inset: 0;
-      z-index: 35;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(5, 8, 16, 0.8);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.26s ease, visibility 0.26s ease;
-    }
-
-    #overlay-result.visible { opacity: 1; visibility: visible; }
-
-    .result-box {
-      width: min(460px, 90%);
-      padding: 28px 26px;
-      border-radius: 24px;
-      background: var(--surface-strong);
-      border: 1px solid var(--border-hairline);
-      text-align: center;
-      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
-    }
-
-    .result-stars {
-      font-size: 32px;
-      letter-spacing: 8px;
-      color: var(--amber-bright);
-      margin-bottom: 8px;
-    }
-
-    .result-title { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
-    .result-score { font-size: 40px; font-weight: 800; color: var(--amber-bright); font-variant-numeric: tabular-nums; margin: 8px 0; }
-    .result-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 22px; }
-    .result-actions { display: flex; gap: 12px; justify-content: center; }
-
-    .btn-amber, .btn-ghost {
-      height: 44px;
-      padding: 0 24px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      cursor: pointer;
-      border: none;
-    }
-
-    .btn-amber { background: linear-gradient(135deg, #f8cf7c 0%, #e59c43 100%); color: #191005; }
-    .btn-ghost { background: rgba(255, 255, 255, 0.09); color: var(--text-primary); border: 1px solid var(--border-subtle); }
-
-    /* Settings Modal */
-    #modal-settings {
-      position: absolute;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      background: rgba(3, 5, 11, 0.78);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.22s ease, visibility 0.22s ease;
-    }
-
-    #modal-settings.open { opacity: 1; visibility: visible; }
-
-    .settings-sheet {
-      width: min(550px, 94%);
-      max-height: 88%;
-      overflow-y: auto;
-      border-radius: 22px;
-      background: var(--surface-strong);
-      border: 1px solid var(--border-hairline);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.85);
-      padding: 20px 22px 22px;
-    }
-
+    /* Modal Sheet Header */
     .sheet-header {
       display: flex;
       align-items: center;
@@ -434,9 +518,181 @@
       margin-bottom: 14px;
     }
 
-    .sheet-title { font-size: 18px; font-weight: 700; letter-spacing: 0.05em; color: var(--amber-bright); }
-    .sheet-close { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.07); color: var(--text-primary); font-size: 18px; cursor: pointer; }
+    .sheet-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--amber-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
 
+    .sheet-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-primary);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 6-Stage Grid */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    .stage-card {
+      background: rgba(14, 18, 28, 0.92);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 12px 13px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s ease;
+    }
+
+    .stage-card:hover {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+      background: rgba(30, 36, 52, 0.96);
+    }
+
+    .stage-card.active {
+      border-color: var(--mint);
+      box-shadow: 0 0 0 1px rgba(76, 224, 168, 0.45);
+    }
+
+    .st-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--amber-bright);
+    }
+
+    .st-name { font-size: 14px; font-weight: 800; color: #fff; }
+    .st-meta { font-size: 11px; color: var(--text-secondary); line-height: 1.4; }
+    .st-stars { display: flex; align-items: center; gap: 3px; margin-top: 3px; }
+
+    .star-svg { width: 14px; height: 14px; }
+    .star-svg.on { color: #ffc845; }
+    .star-svg.off { color: rgba(255, 255, 255, 0.16); }
+
+    /* Work Intro Modal (作品介绍) */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .intro-card {
+      background: rgba(14, 18, 30, 0.88);
+      border: 1px solid rgba(245, 198, 118, 0.22);
+      border-radius: 16px;
+      padding: 14px 15px;
+    }
+
+    .intro-card.wide {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(245, 184, 92, 0.12), rgba(76, 224, 168, 0.09));
+      border-color: rgba(245, 184, 92, 0.36);
+    }
+
+    .intro-card h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--amber-bright);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .intro-card p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.62;
+    }
+
+    .intro-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .intro-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(87, 216, 245, 0.14);
+      border: 1px solid rgba(87, 216, 245, 0.32);
+      color: #a9ebff;
+    }
+
+    /* Result Box */
+    .result-box {
+      width: min(520px, 92%);
+      text-align: center;
+      padding: 26px 26px 24px;
+    }
+
+    .result-stars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .result-stars .star-svg {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 4px 12px rgba(255, 200, 69, 0.35));
+    }
+
+    .result-title { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+    .result-score { font-size: 36px; font-weight: 900; color: var(--amber-bright); font-variant-numeric: tabular-nums; margin: 4px 0 8px; }
+    .result-sub { font-size: 13px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 14px; }
+
+    .coop-report {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .coop-chip {
+      background: rgba(14, 18, 30, 0.9);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .coop-chip-k { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .coop-chip-v { font-size: 16px; font-weight: 800; color: var(--amber-bright); }
+    .coop-chip.right .coop-chip-v { color: var(--mint); }
+
+    .result-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+    /* Creator Card & Settings */
     .creator-card {
       padding: 13px 15px;
       border-radius: 14px;
@@ -449,21 +705,20 @@
     .creator-row:last-child { margin-bottom: 0; }
     .creator-label { font-size: 12px; color: var(--text-secondary); }
     .creator-value { font-size: 14px; font-weight: 700; color: var(--amber-bright); }
-    .creator-note { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
 
     .setting-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 11px 0;
+      padding: 10px 0;
       border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     }
 
     .setting-row:last-of-type { border-bottom: none; }
-    .setting-info { display: flex; flex-direction: column; gap: 2px; }
-    .setting-name { font-size: 14px; font-weight: 600; }
-    .setting-hint { font-size: 12px; color: var(--text-muted); }
+    .setting-info { display: flex; flex-direction: column; gap: 2px; text-align: left; }
+    .setting-name { font-size: 13.5px; font-weight: 600; }
+    .setting-hint { font-size: 11.5px; color: var(--text-muted); }
 
     .seg-group {
       display: inline-flex;
@@ -488,36 +743,26 @@
     }
 
     .seg-btn.active { background: var(--amber); color: #191005; }
-    .screen-badge { font-size: 12px; color: var(--mint); font-weight: 600; padding: 4px 10px; border-radius: 999px; background: rgba(76, 224, 168, 0.14); border: 1px solid rgba(76, 224, 168, 0.3); }
-
     .volume-wrap { display: flex; align-items: center; gap: 10px; }
     .volume-slider { width: 112px; accent-color: var(--amber); cursor: pointer; }
 
-    /* Compact Height Rules for 32:9 Panoramic Displays */
-    #stage-frame.compact-height #overlay-home { padding: 46px 20px 10px; }
-    #stage-frame.compact-height .hero-block { margin-bottom: 10px; }
-    #stage-frame.compact-height .hero-kicker { font-size: 11px; margin-bottom: 3px; }
-    #stage-frame.compact-height .hero-title { font-size: clamp(20px, 2.6vw, 28px); margin-bottom: 4px; }
-    #stage-frame.compact-height .hero-sub { font-size: 12px; line-height: 1.35; }
-    #stage-frame.compact-height .mode-row { gap: 12px; margin-bottom: 10px; }
-    #stage-frame.compact-height .mode-card { padding: 11px 15px; gap: 4px; border-radius: 14px; }
+    /* Compact Height / 32:9 Panoramic Rules */
+    #stage-frame.compact-height #hud-top { top: 9px; left: 12px; right: 12px; }
+    #stage-frame.compact-height .hud-btn { height: 34px; padding: 0 10px; font-size: 12px; }
+    #stage-frame.compact-height #status-pill { height: 36px; padding: 0 13px; gap: 10px; }
+    #stage-frame.compact-height .stat-val { font-size: 16px; }
+    #stage-frame.compact-height #toast-banner { top: 52px; font-size: 12px; padding: 5px 15px; }
+    #stage-frame.compact-height .home-card,
+    #stage-frame.compact-height .modal-sheet { padding: 16px 22px; border-radius: 18px; }
+    #stage-frame.compact-height .hero-title { font-size: 24px; margin-bottom: 5px; }
+    #stage-frame.compact-height .hero-sub { font-size: 12px; margin-bottom: 11px; }
+    #stage-frame.compact-height .mode-row { gap: 10px; margin-bottom: 11px; }
+    #stage-frame.compact-height .mode-card { padding: 12px 15px; }
     #stage-frame.compact-height .mode-name { font-size: 16px; }
-    #stage-frame.compact-height .mode-desc { font-size: 11.5px; line-height: 1.35; }
-    #stage-frame.compact-height .mode-cta { margin-top: 2px; font-size: 12px; }
-    #stage-frame.compact-height .home-footer { font-size: 11px; gap: 6px 16px; }
-    #stage-frame.compact-height #hud-top { top: 8px; }
-    #stage-frame.compact-height .hud-btn { height: 34px; padding: 0 11px; font-size: 12px; }
-    #stage-frame.compact-height #status-pill { height: 36px; padding: 0 14px; gap: 12px; }
-    #stage-frame.compact-height .stat-val { font-size: 17px; }
+    #stage-frame.compact-height .mode-desc { font-size: 11.5px; }
 
-    @media (max-width: 720px) {
-      .mode-row { grid-template-columns: 1fr; gap: 10px; }
-      .hud-btn span.btn-text { display: none; }
-      .setting-row { flex-direction: column; align-items: flex-start; }
-    }
-  
-    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
-    #hud-top, #toast-banner, .overlay-card, .modal-card {
+    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen & 32:9 panoramic) */
+    #hud-top, #toast-banner, .home-card, .modal-sheet, .result-box {
       zoom: var(--ui-scale, 1);
     }
   </style>
@@ -525,6 +770,13 @@
 <body>
   <div id="app-shell">
     <div id="stage-frame">
+      <!-- Li Auto Star-Ring Optical Top Canopy Rail -->
+      <div class="star-ring-rail" aria-hidden="true">
+        <span class="sr-amber"></span>
+        <span class="sr-blade"></span>
+        <span class="sr-amber"></span>
+      </div>
+
       <canvas id="game-canvas" aria-label="移动的家星空露营料理台画布"></canvas>
 
       <!-- Top HUD -->
@@ -532,7 +784,15 @@
         <div class="hud-group">
           <button id="btn-home" class="hud-btn" type="button" style="display:none;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
-            <span class="btn-text">模式</span>
+            <span class="btn-text">主页</span>
+          </button>
+          <button id="btn-stages" class="hud-btn accent" type="button" style="display:none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="btn-text">选关</span>
+          </button>
+          <button id="btn-pause" class="hud-btn" type="button" style="display:none;">
+            <svg id="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+            <span class="btn-text" id="txt-pause">暂停</span>
           </button>
           <button id="btn-restart" class="hud-btn" type="button" style="display:none;">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
@@ -541,91 +801,214 @@
         </div>
 
         <div id="status-pill" aria-live="polite">
+          <span class="stage-pill-tag" id="hud-stage-tag">第 1 关 · 森林初夜</span>
           <div class="stat-item">
             <span class="stat-label">评分</span>
             <span class="stat-val" id="hud-score">0</span>
           </div>
           <div class="stat-item">
             <span class="stat-label" id="hud-time-label">剩余</span>
-            <span class="stat-val cyan" id="hud-time">90s</span>
+            <span class="stat-val cyan" id="hud-time">75s</span>
           </div>
           <div class="stat-item">
             <span class="stat-label">连击</span>
             <span class="stat-val mint" id="hud-combo">×1</span>
           </div>
-          <div class="fever-meter-wrap" title="极光狂欢热度">
+          <div class="fever-meter-wrap">
             <span class="stat-label" id="hud-fever-label">极光热度</span>
             <div class="fever-bar-bg"><div class="fever-bar-fill" id="fever-fill"></div></div>
           </div>
+          <button id="btn-v2l" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span id="txt-v2l">外放电 60%</span>
+          </button>
         </div>
 
         <div class="hud-group">
-          <button id="btn-mute" class="hud-btn" type="button" title="音效开关">
+          <button id="btn-intro-hud" class="hud-btn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span class="btn-text">介绍</span>
+          </button>
+          <button id="btn-mute" class="hud-btn" type="button">
             <svg id="icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             <svg id="icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
           </button>
-          <button id="btn-fullscreen" class="hud-btn" type="button" title="切换全屏">
+          <button id="btn-fullscreen" class="hud-btn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
             <span class="btn-text" id="fullscreen-text">全屏</span>
           </button>
-          <button id="btn-settings" class="hud-btn" type="button" title="设置与创作者信息">
+          <button id="btn-settings" class="hud-btn" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span class="btn-text">设置</span>
           </button>
         </div>
       </header>
 
-      <div id="toast-banner" role="status">星空极光狂欢时刻 · 双倍得分！</div>
+      <div id="toast-banner" role="status">星空极光狂欢时刻开启 · 双倍得分</div>
 
-      <!-- Home Overlay -->
-      <main id="overlay-home">
-        <div class="hero-block">
-          <div class="hero-kicker">理想大屏AI创意大赛 · A赛道 亲子互动游戏</div>
+      <!-- Home Overlay (Full Viewport) -->
+      <main class="full-overlay" id="overlay-home">
+        <div class="home-card">
+          <div class="hero-kicker">理想移动的家 · 星空露营亲子协同料理台</div>
           <h1 class="hero-title">移动的家 · 星空露营料理台</h1>
-          <p class="hero-sub">在星空营地开一家森林露营餐车！支持多指分工协作，轻点或拖拽食材：篝火烤棉花糖、滋滋牛排堡、暖冬热可可、鲜果松饼，一起招待可爱的森林小伙伴。</p>
-        </div>
+          <p class="hero-sub">在星空营地展开理想露营天幕与 2.2kW 外放电料理台，支持主副驾与小朋友多指分工协作——烤棉花糖、煎牛排堡、冲热可可、做鲜果松饼，招待 6 位森林小伙伴。</p>
 
-        <section class="mode-row" aria-label="选择游戏模式">
-          <button class="mode-card featured" type="button" data-mode="challenge" id="mode-btn-challenge">
-            <span class="mode-tag">双人默契协作 · 90秒冲三星</span>
-            <span class="mode-name">星空营业挑战</span>
-            <span class="mode-desc">全景屏下左烤台 + 右甜品吧台分工协作！注意把控烤网火候，连击出餐触发「极光双倍狂欢」。</span>
-            <span class="mode-cta">开张营业 →</span>
-          </button>
-          <button class="mode-card" type="button" data-mode="relax" id="mode-btn-relax">
-            <span class="mode-tag">低龄宝宝友好 · 永不烤焦</span>
-            <span class="mode-name">轻松亲子模式</span>
-            <span class="mode-desc">无时间焦虑、不烤焦食材，森林小动物耐心等候。适合带娃在露营或充电等待时轻松互动。</span>
-            <span class="mode-cta">温馨开玩 →</span>
-          </button>
-        </section>
+          <section class="mode-row" aria-label="选择游戏模式">
+            <button class="mode-card featured" type="button" data-mode="challenge" id="mode-btn-challenge">
+              <span class="mode-tag">6 大星空主题关卡 · 主副驾默契冲星</span>
+              <span class="mode-name">星空营业挑战</span>
+              <span class="mode-desc">左烤台 + 右甜品吧台协同出餐，巧用「2.2kW 外放电速热」与 VIP 金冠双倍奖励，冲刺全 18 星露营大满贯。</span>
+              <span class="mode-cta">
+                开张营业
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </button>
+            <button class="mode-card" type="button" data-mode="relax" id="mode-btn-relax">
+              <span class="mode-tag">低龄宝宝友好 · 永不烤焦无限时</span>
+              <span class="mode-name">轻松亲子模式</span>
+              <span class="mode-desc">无倒计时焦虑、食材永不烤焦，6 位森林小伙伴与 VIP 神秘食客耐心等候，充电或露营驻车时全家轻松畅玩。</span>
+              <span class="mode-cta">
+                温馨开玩
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </span>
+            </button>
+          </section>
 
-        <div class="home-footer">
-          <span>安全提示：<strong>请确保车辆处于驻车（P挡）状态下体验</strong></span>
-          <span>适配状态：<strong id="home-screen-status">自动识别中</strong></span>
-          <span>点击下方食材开始制作 · 熟透后点击或拖拽送给对应小动物</span>
+          <div class="home-actions-bar">
+            <button class="btn-ghost" type="button" id="btn-home-stages">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              选择关卡（<span id="home-stars-total">0 / 18 ★</span>）
+            </button>
+            <button class="btn-ghost" type="button" id="btn-home-intro">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              作品介绍与理想特色
+            </button>
+            <button class="btn-ghost" type="button" id="btn-home-settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              设置
+            </button>
+          </div>
+
+          <div class="home-footer">
+            <span>安全提示：<strong>请确保车辆处于驻车 P 挡状态下体验</strong></span>
+            <span>当前视图：<strong id="home-screen-status">自动适配中</strong></span>
+          </div>
         </div>
       </main>
 
+      <!-- Work Introduction Overlay (作品介绍与理想特色) -->
+      <div class="full-overlay hidden" id="modal-intro" role="dialog" aria-modal="true" aria-labelledby="intro-heading">
+        <div class="modal-sheet" style="width:min(820px, 95%);">
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="intro-heading">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              作品介绍 · 移动的家 星空露营料理台
+            </h2>
+            <button class="sheet-close" type="button" id="btn-close-intro" aria-label="关闭介绍">×</button>
+          </div>
+
+          <div class="intro-grid">
+            <div class="intro-card wide">
+              <h3>创意理念：把「理想移动的家」变成全家共享的星空露营餐车</h3>
+              <p>灵感源自理想车主最钟爱的家庭露营生活——打开尾门支起天幕、插上 2.2kW 外放电炉具、在满天繁星下与孩子一起烤棉花糖、煎牛排堡、煮热可可。本作将理想大屏化作一张温润实木露营料理台，全离线运行、零广告打扰，让一家人在充电补能或户外露营驻车时，就能并肩开启一场治愈温馨的亲子厨房协作派对。</p>
+              <div class="intro-tags">
+                <span class="intro-tag">32:9 联屏 / 16:9 6K 原生适配</span>
+                <span class="intro-tag">2.2kW 外放电速热</span>
+                <span class="intro-tag">理想星环光学天幕</span>
+                <span class="intro-tag">多点触控主副驾协同</span>
+              </div>
+            </div>
+
+            <div class="intro-card">
+              <h3>核心玩法与 6 大星空主题关卡</h3>
+              <p>点击或拖拽食材完成制作与出餐，支持多人多指同时触控。内含<strong>「星空营业挑战」6 大递进关卡</strong>（森林初夜 → 溪畔夜宵 → 萤火派对 → 极光之夜 → 满月露营节 → 理想星空嘉年华），逐步解锁双菜大单与 <strong>VIP 金冠食客</strong>（双倍积分与快速充能）；另设<strong>「轻松亲子模式」</strong>，无倒计时、永不烤焦，低龄宝宝也能快乐上手。</p>
+            </div>
+
+            <div class="intro-card">
+              <h3>理想汽车专属座舱特色深度融合</h3>
+              <p>1. <strong>2.2kW 外放电速热技能</strong>：致敬理想车尾外放电露营体验，充能满格一键激活 8 秒高能速热（烹饪 ×1.8 提速 + 全场防烤焦护航）。<br/>2. <strong>左右分区双人默契协作</strong>：左侧烧烤区（主驾）+ 右侧甜品暖饮区（副驾）独立统计出餐贡献，结算生成专属双人默契称号。<br/>3. <strong>星环灯天幕与极光狂欢</strong>：顶部贯穿式星环光带与连击极光幕布实时联动，营造沉浸座舱光影氛围。</p>
+            </div>
+          </div>
+
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <button class="btn-amber" type="button" id="btn-intro-play">立即开张体验</button>
+            <button class="btn-ghost" type="button" id="btn-intro-close2">返回</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Stage Selector Overlay -->
+      <div class="full-overlay hidden" id="overlay-stages" role="dialog" aria-modal="true" aria-labelledby="stages-heading">
+        <div class="modal-sheet" style="width:min(820px, 95%);">
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="stages-heading">星空露营关卡地图</h2>
+            <button class="sheet-close" type="button" id="btn-close-stages" aria-label="关闭选关">×</button>
+          </div>
+          <p id="stages-summary" style="font-size:12.5px;color:var(--text-secondary);margin-bottom:13px;">共 6 大主题关卡 · 已集星 0 / 18 ★ · 点击任意关卡即可直接开张</p>
+          <div class="stage-grid" id="stage-grid"></div>
+          <div style="display:flex;justify-content:center;">
+            <button class="btn-ghost" type="button" id="btn-stages-back">返回</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="full-overlay hidden" id="overlay-pause" role="dialog" aria-modal="true">
+        <div class="result-box" style="width:min(460px, 92%);">
+          <h2 class="result-title" style="color:var(--amber-bright);">营地料理台已暂停</h2>
+          <p class="result-sub" id="pause-desc" style="margin-bottom:14px;">第 1 关 · 森林初夜</p>
+          <div class="coop-report" style="margin-bottom:16px;">
+            <div class="coop-chip">
+              <div class="coop-chip-k">当前评分</div>
+              <div class="coop-chip-v" id="pause-score">0</div>
+            </div>
+            <div class="coop-chip right">
+              <div class="coop-chip-k">已招待食客</div>
+              <div class="coop-chip-v" id="pause-served">0 位</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="btn-amber" type="button" id="btn-resume" style="width:100%;">继续营业</button>
+            <div style="display:flex;gap:10px;">
+              <button class="btn-ghost" type="button" id="btn-pause-restart" style="flex:1;">重新本关</button>
+              <button class="btn-ghost" type="button" id="btn-pause-stages" style="flex:1;">切换关卡</button>
+            </div>
+            <button class="btn-ghost" type="button" id="btn-pause-home" style="width:100%;border-color:var(--border-subtle);color:var(--text-secondary);">返回主界面</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Result Overlay -->
-      <section id="overlay-result" aria-live="assertive">
+      <section class="full-overlay hidden" id="overlay-result" aria-live="assertive">
         <div class="result-box">
-          <div class="result-stars" id="result-stars">★★★</div>
+          <div class="result-stars" id="result-stars"></div>
           <h2 class="result-title" id="result-title">今晚营地大丰收！</h2>
           <div class="result-score" id="result-score">1,280 分</div>
-          <p class="result-sub" id="result-sub">共招待 14 位森林小伙伴 · 最高连击 ×6 · 历史最佳 1,280 分</p>
+          <p class="result-sub" id="result-sub">共招待 14 位森林小伙伴 · 最高连击 ×6</p>
+          <div class="coop-report">
+            <div class="coop-chip">
+              <div class="coop-chip-k">主驾 · 左侧烧烤区</div>
+              <div class="coop-chip-v" id="res-left-served">0 份</div>
+            </div>
+            <div class="coop-chip right">
+              <div class="coop-chip-k">副驾 · 右侧甜品暖饮区</div>
+              <div class="coop-chip-v" id="res-right-served">0 份</div>
+            </div>
+          </div>
+          <div id="res-coop-badge" style="font-size:12.5px;font-weight:700;color:var(--mint);margin-bottom:16px;">默契称号：五星露营搭档</div>
           <div class="result-actions">
-            <button class="btn-amber" type="button" id="btn-rematch">再开一局</button>
-            <button class="btn-ghost" type="button" id="btn-back-menu">切换模式</button>
+            <button class="btn-amber" type="button" id="btn-next-stage">挑战下一关</button>
+            <button class="btn-ghost" type="button" id="btn-rematch">再玩本关</button>
+            <button class="btn-ghost" type="button" id="btn-res-stages">关卡地图</button>
           </div>
         </div>
       </section>
 
       <!-- Settings Modal -->
-      <div id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
-        <div class="settings-sheet">
+      <div class="full-overlay hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-heading">
+        <div class="modal-sheet" style="width:min(560px, 94%);">
           <div class="sheet-header">
-            <h2 class="sheet-title" id="settings-heading">设置与作品信息</h2>
+            <h2 class="sheet-title" id="settings-heading">座舱设置与作者信息</h2>
             <button class="sheet-close" type="button" id="btn-close-settings" aria-label="关闭设置">×</button>
           </div>
 
@@ -642,16 +1025,8 @@
 
           <div class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">当前屏幕适配状态</span>
-              <span class="setting-hint">全景屏自动展开四工位双人流水线，单屏自动紧凑适配</span>
-            </div>
-            <span class="screen-badge" id="settings-screen-badge">自动适配</span>
-          </div>
-
-          <div class="setting-row">
-            <div class="setting-info">
-              <span class="setting-name">屏幕比例视图（方便演示测试）</span>
-              <span class="setting-hint">车机上保持「自动填满」即可</span>
+              <span class="setting-name">屏幕比例视图</span>
+              <span class="setting-hint">车机上保持「自动填满」，可快速切换预览 32:9 / 16:9</span>
             </div>
             <div class="seg-group" id="seg-viewport">
               <button class="seg-btn active" type="button" data-val="auto">自动填满</button>
@@ -662,25 +1037,29 @@
 
           <div class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">挑战模式局时长</span>
-              <span class="setting-hint">设置星空营业挑战的倒计时长</span>
+              <span class="setting-name">营地篝火夜风氛围音</span>
+              <span class="setting-hint">轻柔合成的木柴微响与星空营地底噪</span>
             </div>
-            <div class="seg-group" id="seg-duration">
-              <button class="seg-btn" type="button" data-val="60">60秒</button>
-              <button class="seg-btn active" type="button" data-val="90">90秒</button>
-              <button class="seg-btn" type="button" data-val="120">120秒</button>
+            <div class="seg-group" id="seg-ambience">
+              <button class="seg-btn active" type="button" data-val="on">开启</button>
+              <button class="seg-btn" type="button" data-val="off">关闭</button>
             </div>
           </div>
 
           <div class="setting-row">
             <div class="setting-info">
               <span class="setting-name">合成音效音量</span>
-              <span class="setting-hint">篝火滋滋烤制声、出餐清脆叮咚与极光和弦</span>
+              <span class="setting-hint">滋滋烤制、冲饮咕噜、VIP 风铃与外放电提示</span>
             </div>
             <div class="volume-wrap">
               <input id="slider-volume" class="volume-slider" type="range" min="0" max="100" value="75" />
               <span id="volume-readout" style="font-size:12px;color:var(--text-secondary);min-width:34px;text-align:right;font-variant-numeric:tabular-nums;">75%</span>
             </div>
+          </div>
+
+          <div style="display:flex;justify-content:center;gap:10px;margin-top:16px;">
+            <button class="btn-amber" type="button" id="btn-settings-done">完成并返回</button>
+            <button class="btn-ghost" type="button" id="btn-settings-intro">查看作品介绍</button>
           </div>
         </div>
       </div>
@@ -692,7 +1071,7 @@
       'use strict';
 
       /* =========================================================
-         1. Procedural Cozy Camping SFX Engine (Web Audio)
+         1. Procedural Cozy Camping SFX & Campfire Ambience Engine
       ========================================================= */
       class KitchenAudio {
         constructor() {
@@ -700,6 +1079,9 @@
           this.master = null;
           this.muted = false;
           this.volume = 0.75;
+          this.ambienceOn = true;
+          this.ambGain = null;
+          this.ambStarted = false;
         }
         unlock() {
           if (!this.ctx) {
@@ -711,6 +1093,38 @@
             this.master.connect(this.ctx.destination);
           }
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          if (this.ctx && !this.ambStarted) this.startAmbience();
+        }
+        startAmbience() {
+          if (!this.ctx || this.ambStarted) return;
+          this.ambStarted = true;
+          // Soft warm lowpass campfire wind bed
+          const sr = this.ctx.sampleRate;
+          const len = sr * 3;
+          const buf = this.ctx.createBuffer(1, len, sr);
+          const d = buf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) {
+            const w = Math.random() * 2 - 1;
+            last = (last + 0.03 * w) / 1.03;
+            d[i] = last * 1.4;
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const lp = this.ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 340;
+          this.ambGain = this.ctx.createGain();
+          this.ambGain.gain.value = this.ambienceOn ? 0.075 : 0;
+          src.connect(lp); lp.connect(this.ambGain); this.ambGain.connect(this.master);
+          src.start();
+        }
+        setAmbience(on) {
+          this.ambienceOn = on;
+          if (this.ambGain && this.ctx) {
+            this.ambGain.gain.setTargetAtTime(on ? 0.075 : 0, this.ctx.currentTime, 0.08);
+          }
         }
         setVolume(v) {
           this.volume = Math.max(0, Math.min(1, v));
@@ -723,54 +1137,85 @@
         playPop(pitch = 420) {
           if (!this.ctx || this.muted || this.volume <= 0.01) return;
           const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-          osc.type = 'sine'; osc.frequency.setValueAtTime(pitch, now); osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.075);
-          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.2, now + 0.008); g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-          osc.connect(g); g.connect(this.master); osc.start(now); osc.stop(now + 0.1);
+          osc.type = 'sine'; osc.frequency.setValueAtTime(pitch, now); osc.frequency.exponentialRampToValueAtTime(pitch * 1.45, now + 0.07);
+          g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.18, now + 0.008); g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+          osc.connect(g); g.connect(this.master); osc.start(now); osc.stop(now + 0.095);
         }
         playSizzle() {
           if (!this.ctx || this.muted || this.volume <= 0.01) return;
-          const now = this.ctx.currentTime, sr = this.ctx.sampleRate, len = Math.floor(sr * 0.24), buf = this.ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
-          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.5);
+          const now = this.ctx.currentTime, sr = this.ctx.sampleRate, len = Math.floor(sr * 0.25), buf = this.ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.4);
           const src = this.ctx.createBufferSource(); src.buffer = buf;
-          const filt = this.ctx.createBiquadFilter(); filt.type = 'highpass'; filt.frequency.value = 2600;
+          const filt = this.ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 3200;
           const g = this.ctx.createGain(); g.gain.value = 0.14;
           src.connect(filt); filt.connect(g); g.connect(this.master); src.start(now);
+        }
+        playPour() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          [320, 440, 560].forEach((f, i) => {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.045;
+            osc.type = 'sine'; osc.frequency.setValueAtTime(f, t); osc.frequency.exponentialRampToValueAtTime(f * 1.25, t + 0.05);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.09, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+            osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.08);
+          });
         }
         playReady() {
           if (!this.ctx || this.muted || this.volume <= 0.01) return;
           const now = this.ctx.currentTime;
           [659.25, 880].forEach((f, i) => {
-            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.06;
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.055;
             osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
-            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.15, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
             osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.24);
           });
         }
-        playServe(combo = 1) {
+        playVipChime() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          [880, 1174.66, 1567.98].forEach((f, i) => {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.05;
+            osc.type = 'sine'; osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.11, t + 0.01); g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+            osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.32);
+          });
+        }
+        playV2L() {
+          if (!this.ctx || this.muted || this.volume <= 0.01) return;
+          const now = this.ctx.currentTime;
+          [392, 523.25, 659.25, 1046.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.045;
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.16, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+            osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.4);
+          });
+        }
+        playServe(combo = 1, isVip = false) {
           if (!this.ctx || this.muted || this.volume <= 0.01) return;
           const now = this.ctx.currentTime, scale = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66];
           const base = scale[Math.min(scale.length - 1, Math.max(0, combo - 1))];
-          [base, base * 1.25, base * 1.5].forEach((f, i) => {
-            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.055;
-            osc.type = 'triangle'; osc.frequency.setValueAtTime(f, t);
-            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.2, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+          const mults = isVip ? [1, 1.25, 1.5, 2] : [1, 1.25, 1.5];
+          mults.forEach((m, i) => {
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.05;
+            osc.type = isVip ? 'sine' : 'triangle'; osc.frequency.setValueAtTime(base * m, t);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.19, t + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
             osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.36);
           });
         }
         playBurn() {
           if (!this.ctx || this.muted || this.volume <= 0.01) return;
           const now = this.ctx.currentTime, osc = this.ctx.createOscillator(), g = this.ctx.createGain();
-          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, now); osc.frequency.exponentialRampToValueAtTime(95, now + 0.22);
-          g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.type = 'sawtooth'; osc.frequency.setValueAtTime(190, now); osc.frequency.exponentialRampToValueAtTime(92, now + 0.22);
+          g.gain.setValueAtTime(0.12, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
           osc.connect(g); g.connect(this.master); osc.start(now); osc.stop(now + 0.26);
         }
         playFever() {
           if (!this.ctx || this.muted || this.volume <= 0.01) return;
           const now = this.ctx.currentTime;
           [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
-            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.07;
+            const osc = this.ctx.createOscillator(), g = this.ctx.createGain(), t = now + i * 0.065;
             osc.type = 'sine'; osc.frequency.setValueAtTime(f, t);
-            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+            g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.17, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
             osc.connect(g); g.connect(this.master); osc.start(t); osc.stop(t + 0.58);
           });
         }
@@ -778,21 +1223,51 @@
       const sfx = new KitchenAudio();
 
       /* =========================================================
-         2. Recipes & Original Forest Friends Catalog
+         2. Recipes, 6 Forest Friends & 6 Themed Camping Stages
       ========================================================= */
       const RECIPES = [
-        { id: 'marshmallow', name: '烤棉花糖', cookTime: 3.0, burnTime: 7.5, points: 100, accent: '#ffe8b8', stationName: '篝火烤架' },
-        { id: 'burger',      name: '露营牛排堡', cookTime: 3.8, burnTime: 8.5, points: 130, accent: '#ff9058', stationName: '铁板烤炉' },
-        { id: 'cocoa',       name: '暖冬热可可', cookTime: 2.6, burnTime: 99,  points: 95,  accent: '#d99a6c', stationName: '热可可壶' },
-        { id: 'pancake',     name: '鲜果松饼',   cookTime: 3.2, burnTime: 8.2, points: 115, accent: '#ff7b89', stationName: '松饼煎锅' }
+        { id: 'marshmallow', name: '烤棉花糖', cookTime: 2.9, burnTime: 7.8, points: 100, accent: '#ffe5a8', stationName: '篝火烤架', zone: 'left' },
+        { id: 'burger',      name: '露营牛排堡', cookTime: 3.6, burnTime: 8.4, points: 135, accent: '#ff965e', stationName: '铁板烤炉', zone: 'left' },
+        { id: 'cocoa',       name: '暖冬热可可', cookTime: 2.5, burnTime: 99,  points: 95,  accent: '#e2a372', stationName: '热可可壶', zone: 'right' },
+        { id: 'pancake',     name: '鲜果松饼',   cookTime: 3.1, burnTime: 8.2, points: 120, accent: '#ff7e8f', stationName: '松饼煎锅', zone: 'right' }
       ];
 
       const ANIMALS = [
-        { id: 'deer',   name: '星光小鹿', fur: '#d59a63', belly: '#f7e1c2', ear: '#b87a45', fav: ['marshmallow', 'pancake'] },
-        { id: 'bear',   name: '暖冬棕熊', fur: '#8c5a3c', belly: '#d9b596', ear: '#6b422a', fav: ['burger', 'cocoa'] },
-        { id: 'fox',    name: '橘绒小狐', fur: '#e2763b', belly: '#fff1dc', ear: '#4a2b20', fav: ['marshmallow', 'burger'] },
-        { id: 'rabbit', name: '雪团小兔', fur: '#ebe7df', belly: '#ffffff', ear: '#f4b5bc', fav: ['cocoa', 'pancake'] }
+        { id: 'deer',   name: '星光小鹿', fur: '#d59a63', belly: '#f7e1c2', ear: '#b87a45', scarf: '#e05753', fav: ['marshmallow', 'pancake'] },
+        { id: 'bear',   name: '暖冬棕熊', fur: '#8c5a3c', belly: '#d9b596', ear: '#6b422a', scarf: '#4ce0a8', fav: ['burger', 'cocoa'] },
+        { id: 'fox',    name: '橘绒小狐', fur: '#e2763b', belly: '#fff1dc', ear: '#4a2b20', scarf: '#f5b85c', fav: ['marshmallow', 'burger'] },
+        { id: 'rabbit', name: '雪团小兔', fur: '#ebe7df', belly: '#ffffff', ear: '#f4b5bc', scarf: '#57d8f5', fav: ['cocoa', 'pancake'] },
+        { id: 'panda',  name: '圆耳小熊', fur: '#f4f2ec', belly: '#ffffff', ear: '#252830', scarf: '#59d68d', fav: ['burger', 'pancake'] },
+        { id: 'owl',    name: '星空猫头鹰', fur: '#626f8f', belly: '#dfe5f2', ear: '#45506b', scarf: '#f6c25b', fav: ['cocoa', 'marshmallow'] }
       ];
+
+      const STAGES = [
+        { name: '第 1 关 · 森林初夜', shortName: '森林初夜', duration: 75,  doubleChance: 0.12, vipChance: 0.00, patience: 28, stars: [600,  1000, 1450], desc: '轻节奏热身，熟悉四工位出餐' },
+        { name: '第 2 关 · 溪畔夜宵', shortName: '溪畔夜宵', duration: 85,  doubleChance: 0.30, vipChance: 0.15, patience: 26, stars: [950,  1450, 1950], desc: 'VIP 金冠食客首秀，双倍小费' },
+        { name: '第 3 关 · 萤火派对', shortName: '萤火派对', duration: 90,  doubleChance: 0.42, vipChance: 0.22, patience: 24, stars: [1250, 1850, 2450], desc: '双菜订单增多，巧用外放电速热' },
+        { name: '第 4 关 · 极光之夜', shortName: '极光之夜', duration: 95,  doubleChance: 0.52, vipChance: 0.30, patience: 22, stars: [1550, 2250, 3000], desc: '高频极光狂欢，连击分飙升' },
+        { name: '第 5 关 · 满月露营节', shortName: '满月露营节', duration: 100, doubleChance: 0.62, vipChance: 0.35, patience: 21, stars: [1900, 2700, 3550], desc: '主副驾高效分工，应对夜宵高峰' },
+        { name: '第 6 关 · 理想星空嘉年华', shortName: '理想星空嘉年华', duration: 110, doubleChance: 0.72, vipChance: 0.42, patience: 20, stars: [2300, 3300, 4300], desc: '全员森林食客齐聚，终极冲星' }
+      ];
+
+      const SAVE_KEY = 'lx_camping_kitchen_save_v2';
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && Array.isArray(p.stars)) return p;
+          }
+        } catch (e) {}
+        return { stars: Array(STAGES.length).fill(0), bestScores: Array(STAGES.length).fill(0) };
+      }
+      let saveData = loadSave();
+      function persistSave() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      }
+      function totalStars() {
+        return saveData.stars.reduce((a, b) => a + (b || 0), 0);
+      }
 
       /* =========================================================
          3. State & Layout Engine
@@ -802,16 +1277,20 @@
       const ctx = canvas.getContext('2d', { alpha: false });
 
       const overlayHome = document.getElementById('overlay-home');
+      const overlayStages = document.getElementById('overlay-stages');
+      const overlayPause = document.getElementById('overlay-pause');
       const overlayResult = document.getElementById('overlay-result');
+      const modalIntro = document.getElementById('modal-intro');
       const modalSettings = document.getElementById('modal-settings');
       const statusPill = document.getElementById('status-pill');
       const toastBanner = document.getElementById('toast-banner');
 
-      const config = { duration: 90, viewportMode: 'auto' };
+      const config = { viewportMode: 'auto' };
 
       const state = {
         screen: 'home', // 'home' | 'playing' | 'paused' | 'result'
-        mode: 'challenge', // 'challenge' | 'relax'
+        mode: 'challenge',
+        stageIdx: 0,
         w: 1280,
         h: 720,
         dpr: Math.min(window.devicePixelRatio || 1, 2),
@@ -819,22 +1298,27 @@
         time: 0,
 
         score: 0,
-        bestScore: Number(localStorage.getItem('lx_camping_kitchen_best') || 0),
         servedCount: 0,
-        timeLeft: 90,
+        leftServed: 0,
+        rightServed: 0,
+        timeLeft: 75,
         combo: 0,
         maxCombo: 0,
-        fever: 0,      // 0..100
-        feverTime: 0,  // >0 when Aurora Fever active
+        fever: 0,
+        feverTime: 0,
+        v2lCharge: 60, // 0..100 (starts partially charged so players can trigger 2.2kW boost!)
+        v2lTime: 0,    // >0 when 2.2kW V2L boost active
 
         stars: [],
-        customers: [],      // slots matching customerSlots.length
-        customerSlots: [],  // geometry
-        stations: [],       // 4 interactive cooking stations, each with 2 slots!
+        fireflies: [],
+        meteors: [],
+        customers: [],
+        customerSlots: [],
+        stations: [],
         flyingDishes: [],
         particles: [],
         floatingTexts: [],
-        drags: new Map(),   // pointerId -> { stationIdx, slotIdx, recipeId, x, y }
+        drags: new Map(),
         toastTimeout: null
       };
 
@@ -842,7 +1326,7 @@
         toastBanner.textContent = msg;
         toastBanner.classList.add('show');
         clearTimeout(state.toastTimeout);
-        state.toastTimeout = setTimeout(() => toastBanner.classList.remove('show'), 2200);
+        state.toastTimeout = setTimeout(() => toastBanner.classList.remove('show'), 2300);
       }
 
       function computeLayout() {
@@ -856,54 +1340,62 @@
 
         const aspect = state.w / state.h;
         state.isPanoramic = aspect >= 2.15;
-        stageFrame.classList.toggle('compact-height', state.h < 480);
+        stageFrame.classList.toggle('compact-height', state.h < 560 || aspect > 2.15);
 
         document.getElementById('home-screen-status').textContent = state.isPanoramic
-          ? `全景屏双人流水线 (${aspect.toFixed(1)}:1)`
-          : `双联屏单屏料理台 (${aspect.toFixed(1)}:1)`;
-        document.getElementById('settings-screen-badge').textContent = state.isPanoramic
-          ? '全景屏超宽流水线'
-          : '双联屏单屏料理台';
+          ? `全景双人流水线 (${aspect.toFixed(1)}:1)`
+          : `单屏协同料理台 (${aspect.toFixed(1)}:1)`;
 
-        // Regenerate twinkling stars cleanly
-        const sc = state.isPanoramic ? 110 : 75;
+        // Twinkling stars & fireflies
+        const sc = state.isPanoramic ? 130 : 85;
         state.stars = [];
         for (let i = 0; i < sc; i++) {
           state.stars.push({
             x: Math.random() * state.w,
-            y: Math.random() * (state.h * 0.44),
-            r: 0.7 + Math.random() * 1.4,
+            y: Math.random() * (state.h * 0.40),
+            r: 0.65 + Math.random() * 1.45,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        state.fireflies = [];
+        const fc = state.isPanoramic ? 24 : 16;
+        for (let i = 0; i < fc; i++) {
+          state.fireflies.push({
+            x: Math.random() * state.w,
+            y: state.h * (0.20 + Math.random() * 0.22),
+            vx: (Math.random() - 0.5) * 14,
             phase: Math.random() * Math.PI * 2
           });
         }
 
         const w = state.w, h = state.h;
-        const counterY = Math.floor(h * (h < 460 ? 0.50 : 0.49));
+        // Better vertical balance: ~44% starry campsite + customers, ~56% luxury wood kitchen counter
+        const counterY = Math.floor(h * (state.isPanoramic ? 0.44 : 0.45));
         const custCount = state.isPanoramic ? 4 : 3;
 
-        // Customer seats along starry campsite window
         state.customerSlots = [];
-        const usableW = w * (state.isPanoramic ? 0.86 : 0.88);
+        const usableW = w * (state.isPanoramic ? 0.84 : 0.86);
         const startX = (w - usableW) * 0.5;
         for (let i = 0; i < custCount; i++) {
           const cx = startX + ((i + 0.5) / custCount) * usableW;
           state.customerSlots.push({
             x: cx,
-            y: counterY - Math.min(26, h * 0.04),
-            w: usableW / custCount - 18,
+            y: counterY - Math.min(24, h * 0.038),
+            w: usableW / custCount - 16,
             counterY
           });
         }
-        // Adjust active customers array length smoothly on aspect switch
         while (state.customers.length < custCount) state.customers.push(null);
         if (state.customers.length > custCount) state.customers.length = custCount;
 
-        // 4 Cooking Stations along the wood & cast-iron counter (1 per recipe, 2 cook slots each!)
-        const padX = state.isPanoramic ? w * 0.04 : w * 0.03;
-        const gap = state.isPanoramic ? 18 : 12;
-        const stationW = (w - padX * 2 - gap * 3) / 4;
-        const stationY = counterY + (h < 460 ? 12 : 18);
-        const stationH = h - stationY - (h < 460 ? 10 : 18);
+        // 4 Cooking Stations (2 left grill zone + wider center divider + 2 right dessert/drink zone)
+        const padX = state.isPanoramic ? w * 0.032 : w * 0.028;
+        const innerGap = state.isPanoramic ? 14 : 10;
+        const centerGap = state.isPanoramic ? 28 : 18;
+        const stationW = (w - padX * 2 - innerGap * 2 - centerGap) / 4;
+        const topHeaderPad = state.isPanoramic ? 22 : 26;
+        const stationY = counterY + topHeaderPad;
+        const stationH = h - stationY - (state.isPanoramic ? 10 : 14);
 
         if (state.stations.length === 0) {
           RECIPES.forEach((rec) => {
@@ -921,23 +1413,24 @@
         }
 
         state.stations.forEach((st, i) => {
-          const sx = padX + i * (stationW + gap);
+          const extraMid = i >= 2 ? (centerGap - innerGap) : 0;
+          const sx = padX + i * (stationW + innerGap) + extraMid;
           st.rect = { x: sx, y: stationY, w: stationW, h: stationH };
-          const btnH = Math.max(36, Math.min(48, stationH * 0.25));
-          const slotsAreaH = stationH - btnH - 22;
-          const slotGap = 8;
-          const slotW = (stationW - 20 - slotGap) / 2;
-          const slotH = Math.max(46, Math.min(slotsAreaH - 20, stationH * 0.46));
-          const slotY = stationY + Math.max(24, (stationH - btnH - slotH) * 0.52);
+          const btnH = Math.max(40, Math.min(52, stationH * 0.24));
+          const slotsAreaH = stationH - btnH - 28;
+          const slotGap = 9;
+          const slotW = (stationW - 22 - slotGap) / 2;
+          const slotH = Math.max(54, Math.min(slotsAreaH - 14, stationH * 0.52));
+          const slotY = stationY + Math.max(30, (stationH - btnH - slotH) * 0.52);
 
           st.slotRects = [
-            { x: sx + 10, y: slotY, w: slotW, h: slotH },
-            { x: sx + 10 + slotW + slotGap, y: slotY, w: slotW, h: slotH }
+            { x: sx + 11, y: slotY, w: slotW, h: slotH },
+            { x: sx + 11 + slotW + slotGap, y: slotY, w: slotW, h: slotH }
           ];
           st.sourceBtn = {
-            x: sx + 10,
-            y: stationY + stationH - btnH - 8,
-            w: stationW - 20,
+            x: sx + 11,
+            y: stationY + stationH - btnH - 9,
+            w: stationW - 22,
             h: btnH
           };
         });
@@ -948,74 +1441,160 @@
       }
 
       /* =========================================================
-         4. Game Lifecycle & Customer Spawner
+         4. Game Lifecycle, Stage Spawner & VIP Customers
       ========================================================= */
       function createCustomer(slotIdx) {
-        const animal = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
-        // Prefer animal favorite 60% of time, else random recipe for fun variety
+        const stage = STAGES[state.stageIdx] || STAGES[0];
+        // Pick an animal not currently sitting if possible for lively variety
+        const usedIds = new Set(state.customers.filter(Boolean).map(c => c.animal.id));
+        const candidates = ANIMALS.filter(a => !usedIds.has(a.id));
+        const pool = candidates.length > 0 ? candidates : ANIMALS;
+        const animal = pool[Math.floor(Math.random() * pool.length)];
+
+        const isVip = state.mode === 'relax'
+          ? (Math.random() < 0.20)
+          : (Math.random() < stage.vipChance);
+
         const wants = [];
-        const orderCount = (state.mode === 'challenge' && state.servedCount >= 4 && Math.random() < 0.35) ? 2 : 1;
+        const orderCount = (state.mode === 'challenge' && (isVip || (state.servedCount >= 2 && Math.random() < stage.doubleChance))) ? 2 : 1;
         for (let k = 0; k < orderCount; k++) {
-          const rid = Math.random() < 0.6
+          const rid = Math.random() < 0.58
             ? animal.fav[Math.floor(Math.random() * animal.fav.length)]
             : RECIPES[Math.floor(Math.random() * RECIPES.length)].id;
           wants.push({ recipeId: rid, served: false });
         }
-        const maxPatience = state.mode === 'relax' ? 999 : (orderCount === 2 ? 32 : 24);
+        const maxPatience = state.mode === 'relax' ? 999 : (orderCount === 2 ? stage.patience + 7 : stage.patience);
+        if (isVip && state.screen === 'playing') {
+          sfx.playVipChime();
+        }
         return {
           slotIdx,
           animal,
+          isVip,
           wants,
           patience: maxPatience,
           maxPatience,
           enterAnim: 0,
           happyTimer: 0,
+          blinkTimer: 1.5 + Math.random() * 3,
           bobPhase: Math.random() * Math.PI * 2
         };
       }
 
-      function startGame(mode) {
+      function startGame(mode, stageIdx = state.stageIdx) {
         sfx.unlock();
         state.mode = mode;
+        state.stageIdx = Math.max(0, Math.min(STAGES.length - 1, stageIdx));
+        const stCfg = STAGES[state.stageIdx];
+
         state.screen = 'playing';
         state.score = 0;
         state.servedCount = 0;
-        state.timeLeft = config.duration;
+        state.leftServed = 0;
+        state.rightServed = 0;
+        state.timeLeft = stCfg.duration;
         state.combo = 0;
         state.maxCombo = 0;
         state.fever = 0;
         state.feverTime = 0;
+        state.v2lCharge = 60;
+        state.v2lTime = 0;
         state.flyingDishes = [];
         state.particles = [];
         state.floatingTexts = [];
         state.drags.clear();
 
-        // Reset cooking stations
+        stageFrame.classList.remove('v2l-active', 'fever-active');
+
         state.stations.forEach((st) => {
           st.slots.forEach((sl) => { sl.state = 'empty'; sl.progress = 0; sl.burn = 0; sl.readyNotified = false; });
         });
 
-        // Spawn initial customers
-        state.customers = state.customerSlots.map((_, idx) => createCustomer(idx));
+        state.customers = [];
+        for (let idx = 0; idx < state.customerSlots.length; idx++) {
+          state.customers.push(createCustomer(idx));
+        }
 
         overlayHome.classList.add('hidden');
-        overlayResult.classList.remove('visible');
+        overlayStages.classList.add('hidden');
+        overlayPause.classList.add('hidden');
+        overlayResult.classList.add('hidden');
+        modalIntro.classList.add('hidden');
+        modalSettings.classList.add('hidden');
         statusPill.classList.add('visible');
+
         document.getElementById('btn-home').style.display = 'inline-flex';
+        document.getElementById('btn-stages').style.display = mode === 'challenge' ? 'inline-flex' : 'none';
+        document.getElementById('btn-pause').style.display = 'inline-flex';
         document.getElementById('btn-restart').style.display = 'inline-flex';
+        document.getElementById('hud-stage-tag').textContent = mode === 'relax' ? '轻松亲子模式' : stCfg.name;
         document.getElementById('hud-time-label').textContent = mode === 'relax' ? '模式' : '剩余';
 
+        syncPauseBtn();
         syncHUD();
-        showToast(mode === 'relax' ? '🌲 轻松亲子模式开张 · 永不烤焦，慢慢享受烹饪！' : '✨ 星空餐车开张 · 轻点下方食材上锅，熟了即送！');
+        showToast(mode === 'relax' ? '轻松亲子模式开张 · 永不烤焦，慢慢享受烹饪' : `${stCfg.name}开张 · 多指协作冲三星`);
       }
 
       function returnHome() {
         state.screen = 'home';
+        stageFrame.classList.remove('v2l-active', 'fever-active');
         overlayHome.classList.remove('hidden');
-        overlayResult.classList.remove('visible');
+        overlayStages.classList.add('hidden');
+        overlayPause.classList.add('hidden');
+        overlayResult.classList.add('hidden');
         statusPill.classList.remove('visible');
         document.getElementById('btn-home').style.display = 'none';
+        document.getElementById('btn-stages').style.display = 'none';
+        document.getElementById('btn-pause').style.display = 'none';
         document.getElementById('btn-restart').style.display = 'none';
+        renderStageGrid();
+      }
+
+      function syncPauseBtn() {
+        const ic = document.getElementById('ic-pause');
+        const txt = document.getElementById('txt-pause');
+        if (state.screen === 'paused') {
+          ic.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+          txt.textContent = '继续';
+        } else {
+          ic.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/>';
+          txt.textContent = '暂停';
+        }
+      }
+
+      function openPause() {
+        if (state.screen !== 'playing') return;
+        state.screen = 'paused';
+        syncPauseBtn();
+        const stCfg = STAGES[state.stageIdx];
+        document.getElementById('pause-desc').textContent = state.mode === 'relax' ? '轻松亲子模式 · 永不烤焦' : stCfg.name;
+        document.getElementById('pause-score').textContent = state.score.toLocaleString();
+        document.getElementById('pause-served').textContent = `${state.servedCount} 位`;
+        document.getElementById('btn-pause-stages').style.display = state.mode === 'challenge' ? 'inline-flex' : 'none';
+        overlayPause.classList.remove('hidden');
+      }
+
+      function closePauseAndResume() {
+        overlayPause.classList.add('hidden');
+        state.screen = 'playing';
+        syncPauseBtn();
+      }
+
+      function triggerV2L() {
+        if (state.screen !== 'playing') return;
+        if (state.v2lTime > 0 || state.v2lCharge < 100) {
+          showToast(`2.2kW 外放电充能中（${Math.floor(state.v2lCharge)}%）`);
+          return;
+        }
+        state.v2lCharge = 0;
+        state.v2lTime = 8.0;
+        stageFrame.classList.add('v2l-active');
+        sfx.playV2L();
+        showToast('理想 2.2kW 外放电速热开启 · 8秒火力×1.8且防烤焦');
+        state.stations.forEach((st) => {
+          emitParticles(st.rect.x + st.rect.w / 2, st.rect.y + st.rect.h * 0.4, '#57d8f5', 14);
+        });
+        syncHUD();
       }
 
       function syncHUD() {
@@ -1024,43 +1603,58 @@
         document.getElementById('hud-combo').textContent = `×${Math.max(1, state.combo)}`;
         const pct = state.feverTime > 0 ? (state.feverTime / 10) * 100 : state.fever;
         document.getElementById('fever-fill').style.width = `${Math.max(0, Math.min(100, pct))}%`;
-        document.getElementById('hud-fever-label').textContent = state.feverTime > 0 ? '极光双倍!' : '极光热度';
+        document.getElementById('hud-fever-label').textContent = state.feverTime > 0 ? '极光双倍' : '极光热度';
+
+        const vBtn = document.getElementById('btn-v2l');
+        const vTxt = document.getElementById('txt-v2l');
+        if (state.v2lTime > 0) {
+          vBtn.classList.remove('ready');
+          vBtn.classList.add('active');
+          vTxt.textContent = `速热 ${Math.ceil(state.v2lTime)}s`;
+        } else if (state.v2lCharge >= 100) {
+          vBtn.classList.remove('active');
+          vBtn.classList.add('ready');
+          vTxt.textContent = '2.2kW 外放电';
+        } else {
+          vBtn.classList.remove('ready', 'active');
+          vTxt.textContent = `外放电 ${Math.floor(state.v2lCharge)}%`;
+        }
       }
 
-      function emitParticles(x, y, color, count = 16) {
+      function emitParticles(x, y, color, count = 16, upward = false) {
         for (let i = 0; i < count; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 40 + Math.random() * 170;
+          const ang = upward ? (-Math.PI * 0.5 + (Math.random() - 0.5) * 0.9) : (Math.random() * Math.PI * 2);
+          const spd = upward ? (25 + Math.random() * 55) : (40 + Math.random() * 170);
           state.particles.push({
             x, y,
             vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 35,
+            vy: Math.sin(ang) * spd - (upward ? 15 : 35),
             size: 2 + Math.random() * 3.5,
             color,
+            gravity: upward ? -20 : 240,
             life: 0.45 + Math.random() * 0.45,
             maxLife: 0.9
           });
         }
-        if (state.particles.length > 220) state.particles.splice(0, state.particles.length - 220);
+        if (state.particles.length > 260) state.particles.splice(0, state.particles.length - 260);
       }
 
       function emitFloatText(x, y, text, color = '#ffe09e') {
-        state.floatingTexts.push({ x, y, text, color, life: 1.05, maxLife: 1.05 });
+        state.floatingTexts.push({ x, y, text, color, life: 1.1, maxLife: 1.1 });
       }
 
       /* =========================================================
-         5. Tactile Actions: Cook, Serve, Drag, Discard Burnt
+         5. Tactile Multi-Touch Cooking & Serving
       ========================================================= */
       function placeIngredientOnStation(stIdx) {
         const st = state.stations[stIdx];
         const emptySlot = st.slots.find((sl) => sl.state === 'empty');
         if (!emptySlot) {
-          // If one is ready, smart-serve it on tap for effortless flow!
           const readyIdx = st.slots.findIndex((sl) => sl.state === 'ready');
           if (readyIdx >= 0) {
             tryDeliverSlot(stIdx, readyIdx, null);
           } else {
-            showToast(`${st.recipe.stationName}已满，稍等出锅哦！`);
+            showToast(`${st.recipe.stationName}炉位已满，稍等出锅`);
           }
           return;
         }
@@ -1068,8 +1662,9 @@
         emptySlot.progress = 0;
         emptySlot.burn = 0;
         emptySlot.readyNotified = false;
-        sfx.playPop(380 + stIdx * 65);
+        sfx.playPop(390 + stIdx * 60);
         if (stIdx < 2) sfx.playSizzle();
+        else if (stIdx === 2) sfx.playPour();
         const r = st.slotRects[st.slots.indexOf(emptySlot)];
         emitParticles(r.x + r.w / 2, r.y + r.h / 2, st.recipe.accent, 10);
       }
@@ -1082,19 +1677,17 @@
         const sy = sRect.y + sRect.h / 2;
 
         if (sl.state === 'burnt') {
-          // Clean burnt dish with 1 tap!
           sl.state = 'empty';
           sl.progress = 0;
           sl.burn = 0;
           sfx.playPop(240);
-          emitParticles(sx, sy, '#8892a6', 12);
-          emitFloatText(sx, sy - 10, '已清理烤焦食材', '#cbd5e1');
+          emitParticles(sx, sy, '#94a3b8', 12, true);
+          emitFloatText(sx, sy - 10, '已清理炉位', '#cbd5e1');
           return true;
         }
 
         if (sl.state !== 'ready') return false;
 
-        // Find matching customer (preferred first, otherwise most urgent matching customer)
         let targetCustIdx = -1;
         let targetWantIdx = -1;
 
@@ -1120,12 +1713,11 @@
         }
 
         if (targetCustIdx < 0) {
-          emitFloatText(sx, sy - 16, '暂无小伙伴点这道菜', '#ffd09c');
+          emitFloatText(sx, sy - 16, '暂无食客点这道菜', '#ffd09c');
           sfx.playPop(220);
           return false;
         }
 
-        // Consume slot & launch flying dish animation toward customer!
         sl.state = 'empty';
         sl.progress = 0;
         sl.burn = 0;
@@ -1139,39 +1731,47 @@
           recipeId: st.recipe.id,
           sx, sy,
           tx: cSlot.x,
-          ty: cSlot.y - 45,
+          ty: cSlot.y - 46,
           t: 0,
-          duration: 0.28
+          duration: 0.27
         });
 
-        // Score & Fever
+        // Score, Co-op Zone Tracking, V2L Charge & Fever
         state.combo++;
         if (state.combo > state.maxCombo) state.maxCombo = state.combo;
         const feverMult = state.feverTime > 0 ? 2 : 1;
-        const comboBonus = Math.min(80, (state.combo - 1) * 15);
-        const gained = (st.recipe.points + comboBonus) * feverMult;
+        const vipMult = cust.isVip ? 2 : 1;
+        const comboBonus = Math.min(90, (state.combo - 1) * 16);
+        const gained = (st.recipe.points + comboBonus) * feverMult * vipMult;
         state.score += gained;
         state.servedCount++;
-        sfx.playServe(state.combo);
-        emitParticles(cSlot.x, cSlot.y - 40, '#ffe09e', 22);
-        emitFloatText(cSlot.x, cSlot.y - 78, `+${gained}${feverMult > 1 ? ' 极光×2' : ''}`, feverMult > 1 ? '#4ce0a8' : '#ffe09e');
+        if (st.recipe.zone === 'left') state.leftServed++;
+        else state.rightServed++;
+
+        if (state.v2lTime <= 0) {
+          state.v2lCharge = Math.min(100, state.v2lCharge + (cust.isVip ? 24 : 14));
+        }
+
+        sfx.playServe(state.combo, cust.isVip);
+        emitParticles(cSlot.x, cSlot.y - 40, cust.isVip ? '#fde047' : '#ffe09e', cust.isVip ? 28 : 20);
+        const tag = cust.isVip ? ' VIP×2' : (feverMult > 1 ? ' 极光×2' : '');
+        emitFloatText(cSlot.x, cSlot.y - 80, `+${gained}${tag}`, cust.isVip ? '#fde047' : (feverMult > 1 ? '#4ce0a8' : '#ffe09e'));
 
         if (state.feverTime <= 0) {
-          state.fever = Math.min(100, state.fever + 24);
+          state.fever = Math.min(100, state.fever + 22);
           if (state.fever >= 100) {
             state.fever = 0;
             state.feverTime = 10;
+            stageFrame.classList.add('fever-active');
             sfx.playFever();
-            showToast('🌌 星空极光狂欢时刻开启 · 10秒双倍评分！');
+            showToast('星环极光狂欢开启 · 10秒双倍评分且食客暂停掉耐心');
           }
         }
 
-        // Check if customer order is completely fulfilled
         if (cust.wants.every((w) => w.served)) {
-          cust.happyTimer = 0.72;
+          cust.happyTimer = 0.78;
           emitParticles(cSlot.x, cSlot.y - 52, '#4ce0a8', 24);
         } else {
-          // Partial order served boosts patience nicely
           cust.patience = Math.min(cust.maxPatience, cust.patience + 7);
         }
 
@@ -1180,7 +1780,7 @@
       }
 
       /* =========================================================
-         6. Multi-Touch Pointer Input (Supports Tap + Drag Simultaneously!)
+         6. Multi-Touch Pointer Input
       ========================================================= */
       function getCanvasPt(e) {
         const rect = canvas.getBoundingClientRect();
@@ -1199,7 +1799,6 @@
         if (state.screen !== 'playing') return;
         const pt = getCanvasPt(e);
 
-        // 1. Check Source Ingredient Buttons (one tap puts item on stove!)
         for (let i = 0; i < state.stations.length; i++) {
           const st = state.stations[i];
           if (hitRect(pt, st.sourceBtn)) {
@@ -1208,7 +1807,6 @@
           }
         }
 
-        // 2. Check Cooking Slots (tap empty to cook; tap/drag ready to serve; tap burnt to clean)
         for (let i = 0; i < state.stations.length; i++) {
           const st = state.stations[i];
           for (let j = 0; j < st.slots.length; j++) {
@@ -1221,13 +1819,8 @@
               } else if (sl.state === 'ready') {
                 canvas.setPointerCapture(e.pointerId);
                 state.drags.set(e.pointerId, {
-                  stationIdx: i,
-                  slotIdx: j,
-                  recipeId: st.recipe.id,
-                  startX: pt.x,
-                  startY: pt.y,
-                  x: pt.x,
-                  y: pt.y
+                  stationIdx: i, slotIdx: j, recipeId: st.recipe.id,
+                  startX: pt.x, startY: pt.y, x: pt.x, y: pt.y
                 });
                 sfx.playPop(580);
               }
@@ -1236,12 +1829,12 @@
           }
         }
 
-        // 3. Tapping a Customer directly auto-delivers any ready dish they ordered!
+        // Tap a customer directly to auto-serve any ready matching dish
         for (let cIdx = 0; cIdx < state.customerSlots.length; cIdx++) {
           const cs = state.customerSlots[cIdx];
           const cust = state.customers[cIdx];
           if (!cust || cust.happyTimer > 0) continue;
-          if (Math.abs(pt.x - cs.x) < cs.w * 0.46 && pt.y < cs.counterY + 10 && pt.y > 46) {
+          if (Math.abs(pt.x - cs.x) < cs.w * 0.48 && pt.y < cs.counterY + 10 && pt.y > 54) {
             for (const want of cust.wants) {
               if (want.served) continue;
               const stIdx = state.stations.findIndex((s) => s.recipe.id === want.recipeId);
@@ -1272,13 +1865,11 @@
         const pt = getCanvasPt(e);
         const moved = Math.hypot(pt.x - d.startX, pt.y - d.startY);
 
-        // If quick tap (< 24px), auto-deliver to matching customer!
         if (moved < 24) {
           tryDeliverSlot(d.stationIdx, d.slotIdx, null);
           return;
         }
 
-        // Otherwise check which customer it was dropped onto
         let hitCust = null;
         for (let cIdx = 0; cIdx < state.customerSlots.length; cIdx++) {
           const cs = state.customerSlots[cIdx];
@@ -1294,23 +1885,44 @@
       canvas.addEventListener('pointercancel', finishDrag);
 
       /* =========================================================
-         7. Update Simulation Loop
+         7. Simulation Loop
       ========================================================= */
       function update(dt) {
         state.time += dt;
 
-        // Particles & floating texts update always
+        // Ambient fireflies & occasional shooting stars
+        for (const ff of state.fireflies) {
+          ff.x += ff.vx * dt;
+          if (ff.x < 10) ff.x = state.w - 10;
+          if (ff.x > state.w - 10) ff.x = 10;
+        }
+        if (Math.random() < dt * 0.16 && state.meteors.length < 2) {
+          state.meteors.push({
+            x: state.w * (0.2 + Math.random() * 0.7),
+            y: 30 + Math.random() * (state.h * 0.14),
+            vx: -260 - Math.random() * 140,
+            vy: 95 + Math.random() * 55,
+            life: 0.75
+          });
+        }
+        for (let i = state.meteors.length - 1; i >= 0; i--) {
+          const m = state.meteors[i];
+          m.x += m.vx * dt; m.y += m.vy * dt; m.life -= dt;
+          if (m.life <= 0) state.meteors.splice(i, 1);
+        }
+
+        // Particles & floating texts
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
-          p.vy += 240 * dt;
+          p.vy += (p.gravity ?? 240) * dt;
           p.life -= dt;
           if (p.life <= 0) state.particles.splice(i, 1);
         }
         for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
           const ft = state.floatingTexts[i];
-          ft.y -= 38 * dt;
+          ft.y -= 36 * dt;
           ft.life -= dt;
           if (ft.life <= 0) state.floatingTexts.splice(i, 1);
         }
@@ -1322,13 +1934,20 @@
 
         if (state.screen !== 'playing') return;
 
-        // Fever countdown
+        // Fever & 2.2kW V2L timers
         if (state.feverTime > 0) {
           state.feverTime = Math.max(0, state.feverTime - dt);
-          syncHUD();
+          if (state.feverTime === 0) stageFrame.classList.remove('fever-active');
+        }
+        if (state.v2lTime > 0) {
+          state.v2lTime = Math.max(0, state.v2lTime - dt);
+          if (state.v2lTime === 0) stageFrame.classList.remove('v2l-active');
+        } else {
+          // Gentle passive V2L recharge
+          state.v2lCharge = Math.min(100, state.v2lCharge + dt * 2.2);
         }
 
-        // Challenge mode timer
+        // Challenge timer
         if (state.mode === 'challenge') {
           state.timeLeft -= dt;
           if (state.timeLeft <= 0) {
@@ -1339,38 +1958,55 @@
           }
         }
 
-        // Update Cooking Stations
+        // Cooking Stations
         state.stations.forEach((st, stIdx) => {
           st.slots.forEach((sl, slIdx) => {
+            const sr = st.slotRects[slIdx];
             if (sl.state === 'cooking') {
-              const speedBoost = state.feverTime > 0 ? 1.35 : 1.0;
-              sl.progress += (dt * speedBoost) / st.recipe.cookTime;
+              let boost = 1.0;
+              if (state.feverTime > 0) boost *= 1.3;
+              if (state.v2lTime > 0) boost *= 1.8;
+              sl.progress += (dt * boost) / st.recipe.cookTime;
+
+              // Subtle rising steam/spark particles while cooking
+              if (Math.random() < dt * 4.5) {
+                emitParticles(
+                  sr.x + sr.w * (0.35 + Math.random() * 0.3),
+                  sr.y + sr.h * 0.42,
+                  stIdx < 2 ? 'rgba(255, 198, 120, 0.7)' : 'rgba(255, 250, 240, 0.55)',
+                  1, true
+                );
+              }
+
               if (sl.progress >= 1) {
                 sl.progress = 1;
                 sl.state = 'ready';
                 if (!sl.readyNotified) {
                   sl.readyNotified = true;
                   sfx.playReady();
-                  const r = st.slotRects[slIdx];
-                  emitParticles(r.x + r.w / 2, r.y + r.h / 2, '#ffe09e', 10);
+                  emitParticles(sr.x + sr.w / 2, sr.y + sr.h / 2, '#ffe09e', 10);
                 }
               }
-            } else if (sl.state === 'ready' && state.mode === 'challenge' && st.recipe.burnTime < 50) {
-              // Gentle burn countdown only in Challenge mode for grill items
+            } else if (sl.state === 'ready' && state.mode === 'challenge' && st.recipe.burnTime < 50 && state.v2lTime <= 0) {
+              // 2.2kW V2L freezes burn timers!
               sl.burn += dt / st.recipe.burnTime;
+              if (sl.burn > 0.65 && Math.random() < dt * 6) {
+                emitParticles(sr.x + sr.w * 0.5, sr.y + sr.h * 0.35, 'rgba(130, 138, 154, 0.7)', 1, true);
+              }
               if (sl.burn >= 1) {
                 sl.state = 'burnt';
                 state.combo = 0;
                 sfx.playBurn();
-                const r = st.slotRects[slIdx];
-                emitFloatText(r.x + r.w / 2, r.y, '哎呀烤焦啦 · 轻点清理', '#ff8266');
+                emitFloatText(sr.x + sr.w / 2, sr.y, '烤焦啦 · 轻点清理', '#ff8266');
                 syncHUD();
               }
+            } else if (sl.state === 'burnt' && Math.random() < dt * 3.5) {
+              emitParticles(sr.x + sr.w * 0.5, sr.y + sr.h * 0.36, 'rgba(110, 118, 132, 0.6)', 1, true);
             }
           });
         });
 
-        // Update Customers
+        // Forest Customers
         for (let i = 0; i < state.customers.length; i++) {
           const c = state.customers[i];
           if (!c) {
@@ -1379,16 +2015,17 @@
           }
           c.enterAnim = Math.min(1, c.enterAnim + dt * 3.8);
           c.bobPhase += dt * 2.8;
+          c.blinkTimer -= dt;
+          if (c.blinkTimer <= -0.14) c.blinkTimer = 2.0 + Math.random() * 3.2;
 
           if (c.happyTimer > 0) {
             c.happyTimer -= dt;
             if (c.happyTimer <= 0) {
               state.customers[i] = createCustomer(i);
             }
-          } else if (state.mode === 'challenge') {
+          } else if (state.mode === 'challenge' && state.feverTime <= 0) {
             c.patience -= dt;
             if (c.patience <= 0) {
-              // Customer leaves gently
               state.combo = 0;
               const cs = state.customerSlots[i];
               emitFloatText(cs.x, cs.y - 60, '小伙伴先去逛营地啦', '#9fb3d4');
@@ -1399,147 +2036,231 @@
         }
       }
 
+      function starSvg(on) {
+        return `<svg class="star-svg ${on ? 'on' : 'off'}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+      }
+
+      function renderStageGrid() {
+        const grid = document.getElementById('stage-grid');
+        grid.innerHTML = '';
+        const tot = totalStars();
+        document.getElementById('home-stars-total').textContent = `${tot} / ${STAGES.length * 3} ★`;
+        document.getElementById('stages-summary').textContent = `共 ${STAGES.length} 大主题关卡 · 已集星 ${tot} / ${STAGES.length * 3} ★ · 点击任意关卡即可直接开张`;
+
+        STAGES.forEach((st, idx) => {
+          const card = document.createElement('div');
+          card.className = 'stage-card' + (idx === state.stageIdx ? ' active' : '');
+          const earned = saveData.stars[idx] || 0;
+          const best = saveData.bestScores[idx] || 0;
+          card.innerHTML = `
+            <div class="st-top">
+              <span>第 ${idx + 1} 关</span>
+              <span style="color:var(--cyan);">${st.duration}s</span>
+            </div>
+            <div class="st-name">${st.shortName}</div>
+            <div class="st-meta">${st.desc}</div>
+            <div class="st-top" style="margin-top:4px;">
+              <div class="st-stars">${starSvg(earned >= 1)}${starSvg(earned >= 2)}${starSvg(earned >= 3)}</div>
+              <span style="font-size:10.5px;color:var(--text-muted);">${best > 0 ? `最高 ${best.toLocaleString()}` : `三星 ${st.stars[2]}`}</span>
+            </div>
+          `;
+          card.addEventListener('click', () => startGame('challenge', idx));
+          grid.appendChild(card);
+        });
+      }
+
       function finishRound() {
         state.screen = 'result';
-        const isRecord = state.score > state.bestScore;
-        if (isRecord) {
-          state.bestScore = state.score;
-          localStorage.setItem('lx_camping_kitchen_best', String(state.bestScore));
-        }
-        const stars = state.score >= 1500 ? '★★★' : state.score >= 850 ? '★★☆' : '★☆☆';
-        document.getElementById('result-stars').textContent = stars;
-        document.getElementById('result-title').textContent = isRecord ? '刷新营地最高人气纪录！' : '今晚星空露营大丰收！';
+        stageFrame.classList.remove('v2l-active', 'fever-active');
+        const stCfg = STAGES[state.stageIdx];
+        let earned = 0;
+        if (state.score >= stCfg.stars[2]) earned = 3;
+        else if (state.score >= stCfg.stars[1]) earned = 2;
+        else if (state.score >= stCfg.stars[0]) earned = 1;
+
+        const isRecord = state.score > (saveData.bestScores[state.stageIdx] || 0);
+        if (isRecord) saveData.bestScores[state.stageIdx] = state.score;
+        if (earned > (saveData.stars[state.stageIdx] || 0)) saveData.stars[state.stageIdx] = earned;
+        persistSave();
+        renderStageGrid();
+
+        document.getElementById('result-stars').innerHTML = starSvg(earned >= 1) + starSvg(earned >= 2) + starSvg(earned >= 3);
+        document.getElementById('result-title').textContent = earned >= 3 ? `${stCfg.shortName} · 三星大满贯！` : (earned >= 1 ? `${stCfg.shortName} · 营地营业成功！` : '再加把火，冲刺星级目标！');
         document.getElementById('result-score').textContent = `${state.score.toLocaleString()} 分`;
-        document.getElementById('result-sub').textContent = `共招待 ${state.servedCount} 位森林小伙伴 · 最高连击 ×${Math.max(1, state.maxCombo)} · 历史最佳 ${state.bestScore.toLocaleString()} 分`;
+        document.getElementById('result-sub').textContent = `共招待 ${state.servedCount} 位森林食客 · 最高连击 ×${Math.max(1, state.maxCombo)} · 本关最佳 ${saveData.bestScores[state.stageIdx].toLocaleString()} 分`;
+
+        document.getElementById('res-left-served').textContent = `${state.leftServed} 份`;
+        document.getElementById('res-right-served').textContent = `${state.rightServed} 份`;
+        const balanced = state.leftServed > 0 && state.rightServed > 0 && Math.abs(state.leftServed - state.rightServed) <= 3;
+        const coopTitle = balanced ? '默契称号：五星露营黄金搭档' : (state.leftServed >= state.rightServed ? '默契称号：炽热烤台大师' : '默契称号：暖心甜品主厨');
+        document.getElementById('res-coop-badge').textContent = coopTitle;
+
+        const hasNext = state.stageIdx < STAGES.length - 1;
+        document.getElementById('btn-next-stage').style.display = hasNext ? 'inline-flex' : 'none';
+
         sfx.playFever();
-        overlayResult.classList.add('visible');
+        overlayResult.classList.remove('hidden');
       }
 
       /* =========================================================
-         8. Rich Original Vector Food, Animal & Campsite Renderer
+         8. Rich Vector Food, 6 Forest Animals & Luxury Campsite Renderer
       ========================================================= */
       function drawDishIcon(recipeId, x, y, r, status = 'ready') {
         ctx.save();
         ctx.translate(x, y);
         const burnt = status === 'burnt';
-        if (burnt) ctx.filter = 'brightness(0.42) saturate(0.2)';
+        if (burnt) ctx.filter = 'brightness(0.38) saturate(0.18)';
 
         if (recipeId === 'marshmallow') {
-          // Skewer stick
-          ctx.strokeStyle = '#c99b66';
-          ctx.lineWidth = Math.max(2, r * 0.13);
+          ctx.strokeStyle = '#c89762';
+          ctx.lineWidth = Math.max(2.2, r * 0.13);
           ctx.lineCap = 'round';
           ctx.beginPath();
-          ctx.moveTo(-r * 0.95, r * 0.65);
-          ctx.lineTo(r * 0.88, -r * 0.65);
+          ctx.moveTo(-r * 0.96, r * 0.66);
+          ctx.lineTo(r * 0.90, -r * 0.66);
           ctx.stroke();
 
-          // Two fluffy toasted marshmallows
           [-0.28, 0.34].forEach((off) => {
             ctx.save();
             ctx.translate(off * r, -off * r * 0.72);
             ctx.rotate(-0.62);
-            ctx.fillStyle = status === 'cooking' ? '#fffdf8' : '#fff0cf';
+            const mg = ctx.createLinearGradient(0, -r * 0.3, 0, r * 0.3);
+            mg.addColorStop(0, '#ffffff');
+            mg.addColorStop(1, status === 'cooking' ? '#f6efe4' : '#ffe3b3');
+            ctx.fillStyle = mg;
             ctx.beginPath();
-            ctx.roundRect(-r * 0.34, -r * 0.28, r * 0.68, r * 0.56, r * 0.18);
+            ctx.roundRect(-r * 0.36, -r * 0.29, r * 0.72, r * 0.58, r * 0.2);
             ctx.fill();
             if (status === 'ready') {
-              ctx.fillStyle = 'rgba(218, 128, 52, 0.55)';
+              ctx.fillStyle = 'rgba(208, 114, 38, 0.62)';
               ctx.beginPath();
-              ctx.ellipse(0, -r * 0.08, r * 0.24, r * 0.12, 0, 0, Math.PI * 2);
+              ctx.ellipse(0, -r * 0.08, r * 0.25, r * 0.11, 0, 0, Math.PI * 2);
               ctx.fill();
             }
             ctx.restore();
           });
         } else if (recipeId === 'burger') {
-          // Bottom bun
-          ctx.fillStyle = '#d98f45';
+          ctx.fillStyle = '#cf833c';
           ctx.beginPath();
-          ctx.roundRect(-r * 0.78, r * 0.18, r * 1.56, r * 0.36, r * 0.18);
+          ctx.roundRect(-r * 0.80, r * 0.20, r * 1.60, r * 0.36, r * 0.18);
           ctx.fill();
-          // Patty
-          ctx.fillStyle = status === 'cooking' ? '#a84738' : '#63321e';
+          ctx.fillStyle = status === 'cooking' ? '#a64435' : '#5c2d1b';
           ctx.beginPath();
-          ctx.roundRect(-r * 0.82, -r * 0.04, r * 1.64, r * 0.28, r * 0.12);
+          ctx.roundRect(-r * 0.84, -r * 0.04, r * 1.68, r * 0.29, r * 0.12);
           ctx.fill();
-          // Lettuce & cheese
-          ctx.fillStyle = '#5bd17f';
-          ctx.fillRect(-r * 0.76, -r * 0.14, r * 1.52, r * 0.12);
-          ctx.fillStyle = '#f8c84b';
-          ctx.beginPath();
-          ctx.moveTo(-r * 0.65, -r * 0.02);
-          ctx.lineTo(r * 0.65, -r * 0.02);
-          ctx.lineTo(0, r * 0.18);
-          ctx.closePath();
-          ctx.fill();
-          // Top dome bun + sesame
-          ctx.fillStyle = '#e89d4e';
-          ctx.beginPath();
-          ctx.arc(0, -r * 0.12, r * 0.76, Math.PI, 0);
-          ctx.closePath();
-          ctx.fill();
-          ctx.fillStyle = '#fff3d1';
-          [-0.32, 0, 0.3].forEach((sx, idx) => {
+          // Sear stripes on ready patty
+          if (status === 'ready') {
+            ctx.strokeStyle = 'rgba(30, 12, 6, 0.55)';
+            ctx.lineWidth = Math.max(1.5, r * 0.07);
             ctx.beginPath();
-            ctx.arc(sx * r, -r * (0.45 + (idx === 1 ? 0.1 : 0)), r * 0.06, 0, Math.PI * 2);
+            ctx.moveTo(-r * 0.45, -r * 0.02); ctx.lineTo(-r * 0.25, r * 0.22);
+            ctx.moveTo(r * 0.15, -r * 0.02); ctx.lineTo(r * 0.35, r * 0.22);
+            ctx.stroke();
+          }
+          ctx.fillStyle = '#53d17a';
+          ctx.beginPath();
+          ctx.roundRect(-r * 0.80, -r * 0.15, r * 1.60, r * 0.13, 4);
+          ctx.fill();
+          ctx.fillStyle = '#fbc946';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.68, -r * 0.03);
+          ctx.lineTo(r * 0.68, -r * 0.03);
+          ctx.lineTo(0, r * 0.19);
+          ctx.closePath();
+          ctx.fill();
+          const bg = ctx.createRadialGradient(-r * 0.2, -r * 0.45, r * 0.1, 0, -r * 0.12, r * 0.85);
+          bg.addColorStop(0, '#f7be74');
+          bg.addColorStop(1, '#d98438');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.12, r * 0.78, Math.PI, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.fillStyle = '#fff5d8';
+          [-0.34, 0, 0.32].forEach((sx, idx) => {
+            ctx.beginPath();
+            ctx.arc(sx * r, -r * (0.46 + (idx === 1 ? 0.11 : 0)), r * 0.06, 0, Math.PI * 2);
             ctx.fill();
           });
         } else if (recipeId === 'cocoa') {
-          // Handle
           ctx.strokeStyle = '#e56f54';
-          ctx.lineWidth = Math.max(2.5, r * 0.16);
+          ctx.lineWidth = Math.max(2.6, r * 0.16);
           ctx.beginPath();
           ctx.arc(r * 0.56, r * 0.06, r * 0.28, -Math.PI / 2, Math.PI / 2);
           ctx.stroke();
-          // Camping enamel mug
-          ctx.fillStyle = '#e56f54';
+          const cg = ctx.createLinearGradient(-r * 0.62, 0, r * 0.62, 0);
+          cg.addColorStop(0, '#ec7c60');
+          cg.addColorStop(0.6, '#d95d42');
+          cg.addColorStop(1, '#b8462f');
+          ctx.fillStyle = cg;
           ctx.beginPath();
-          ctx.roundRect(-r * 0.62, -r * 0.36, r * 1.24, r * 0.96, [4, 4, r * 0.24, r * 0.24]);
+          ctx.roundRect(-r * 0.62, -r * 0.36, r * 1.24, r * 0.98, [5, 5, r * 0.26, r * 0.26]);
           ctx.fill();
-          // Cocoa top & whipped cream cloud
-          ctx.fillStyle = '#5e3422';
+          // Enamel rim
+          ctx.strokeStyle = '#fff3e2';
+          ctx.lineWidth = Math.max(1.5, r * 0.07);
           ctx.beginPath();
-          ctx.ellipse(0, -r * 0.34, r * 0.58, r * 0.18, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, -r * 0.34, r * 0.60, r * 0.18, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#5c311f';
+          ctx.beginPath();
+          ctx.ellipse(0, -r * 0.34, r * 0.56, r * 0.16, 0, 0, Math.PI * 2);
           ctx.fill();
           if (status === 'ready') {
-            ctx.fillStyle = '#fff9ee';
+            // Cinnamon stick & fluffy cream cloud
+            ctx.strokeStyle = '#9c582b';
+            ctx.lineWidth = Math.max(2.2, r * 0.12);
+            ctx.beginPath(); ctx.moveTo(r * 0.18, -r * 0.36); ctx.lineTo(r * 0.42, -r * 0.72); ctx.stroke();
+            ctx.fillStyle = '#fffaf0';
             ctx.beginPath();
             ctx.arc(-r * 0.18, -r * 0.42, r * 0.22, 0, Math.PI * 2);
-            ctx.arc(r * 0.16, -r * 0.42, r * 0.2, 0, Math.PI * 2);
-            ctx.arc(0, -r * 0.56, r * 0.22, 0, Math.PI * 2);
+            ctx.arc(r * 0.14, -r * 0.42, r * 0.20, 0, Math.PI * 2);
+            ctx.arc(0, -r * 0.58, r * 0.22, 0, Math.PI * 2);
             ctx.fill();
           }
         } else {
-          // Pancake stack
-          ctx.fillStyle = '#c8833c';
+          // Layered Golden Pancakes with maple syrup & berries
+          [0.28, 0.04, -0.20].forEach((yy, idx) => {
+            ctx.fillStyle = idx === 0 ? '#be7832' : idx === 1 ? '#dc9544' : '#f4ba62';
+            ctx.beginPath();
+            ctx.ellipse(0, r * yy, r * (0.84 - idx * 0.05), r * 0.30, 0, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Maple syrup glaze
+          ctx.fillStyle = 'rgba(180, 84, 18, 0.62)';
           ctx.beginPath();
-          ctx.ellipse(0, r * 0.28, r * 0.82, r * 0.32, 0, 0, Math.PI * 2);
+          ctx.ellipse(0, -r * 0.20, r * 0.52, r * 0.17, 0, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#e39e4c';
-          ctx.beginPath();
-          ctx.ellipse(0, r * 0.04, r * 0.78, r * 0.3, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.fillStyle = '#f2b761';
-          ctx.beginPath();
-          ctx.ellipse(0, -r * 0.2, r * 0.72, r * 0.28, 0, 0, Math.PI * 2);
-          ctx.fill();
-          // Berry & honey butter pat
-          ctx.fillStyle = '#ff5c72';
-          ctx.beginPath();
-          ctx.arc(-r * 0.18, -r * 0.34, r * 0.2, 0, Math.PI * 2);
-          ctx.fill();
+          // Strawberry, blueberry & honey butter
+          ctx.fillStyle = '#ff546e';
+          ctx.beginPath(); ctx.arc(-r * 0.22, -r * 0.35, r * 0.20, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#5c7cfa';
+          ctx.beginPath(); ctx.arc(r * 0.26, -r * 0.29, r * 0.13, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fff3b8';
-          ctx.beginPath();
-          ctx.roundRect(r * 0.04, -r * 0.44, r * 0.3, r * 0.22, 4);
-          ctx.fill();
+          ctx.beginPath(); ctx.roundRect(-r * 0.02, -r * 0.45, r * 0.28, r * 0.20, 4); ctx.fill();
         }
         ctx.restore();
       }
 
-      function drawAnimalAvatar(animal, x, y, scale, isHappy) {
+      function drawAnimalAvatar(c, x, y, scale) {
+        const animal = c.animal;
+        const isHappy = c.happyTimer > 0;
+        const isUrgent = state.mode === 'challenge' && !isHappy && (c.patience / c.maxPatience) < 0.32;
+        const isBlink = !isHappy && c.blinkTimer < 0;
+
         ctx.save();
-        ctx.translate(x, y);
+        const shakeX = isUrgent ? Math.sin(state.time * 26) * 2.2 : 0;
+        ctx.translate(x + shakeX, y);
         ctx.scale(scale, scale);
+
+        // VIP Golden Halo behind avatar
+        if (c.isVip) {
+          const vg = ctx.createRadialGradient(0, -10, 12, 0, -10, 52);
+          vg.addColorStop(0, 'rgba(253, 224, 71, 0.34)');
+          vg.addColorStop(1, 'rgba(253, 224, 71, 0)');
+          ctx.fillStyle = vg;
+          ctx.beginPath(); ctx.arc(0, -10, 52, 0, Math.PI * 2); ctx.fill();
+        }
 
         // Soft shoulders
         ctx.fillStyle = animal.fur;
@@ -1548,22 +2269,18 @@
         ctx.fill();
 
         // Cozy camping scarf
-        ctx.fillStyle = animal.id === 'deer' ? '#d9534f' : animal.id === 'bear' ? '#4ce0a8' : animal.id === 'fox' ? '#f5b85c' : '#57d8f5';
+        ctx.fillStyle = animal.scarf;
         ctx.beginPath();
         ctx.roundRect(-22, 16, 44, 11, 5);
         ctx.fill();
 
-        // Ears / Antlers
+        // Ears / Antlers per species
         if (animal.id === 'deer') {
-          ctx.strokeStyle = '#7d5434';
-          ctx.lineWidth = 4;
-          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#7d5434'; ctx.lineWidth = 4; ctx.lineCap = 'round';
           [-1, 1].forEach((dir) => {
             ctx.beginPath();
-            ctx.moveTo(dir * 14, -22);
-            ctx.lineTo(dir * 22, -42);
-            ctx.moveTo(dir * 18, -32);
-            ctx.lineTo(dir * 10, -39);
+            ctx.moveTo(dir * 14, -22); ctx.lineTo(dir * 22, -42);
+            ctx.moveTo(dir * 18, -32); ctx.lineTo(dir * 10, -39);
             ctx.stroke();
           });
           ctx.fillStyle = animal.fur;
@@ -1582,84 +2299,149 @@
             ctx.fillStyle = animal.ear;
             ctx.beginPath(); ctx.moveTo(dir * 18, -31); ctx.lineTo(dir * 26, -38); ctx.lineTo(dir * 26, -24); ctx.closePath(); ctx.fill();
           });
-        } else {
+        } else if (animal.id === 'owl') {
           [-1, 1].forEach((dir) => {
-            ctx.fillStyle = animal.fur;
+            ctx.fillStyle = animal.ear;
+            ctx.beginPath(); ctx.moveTo(dir * 10, -24); ctx.lineTo(dir * 24, -36); ctx.lineTo(dir * 22, -16); ctx.closePath(); ctx.fill();
+          });
+        } else {
+          // Bear & Panda round ears
+          [-1, 1].forEach((dir) => {
+            ctx.fillStyle = animal.id === 'panda' ? animal.ear : animal.fur;
             ctx.beginPath(); ctx.arc(dir * 21, -21, 11, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = animal.belly;
-            ctx.beginPath(); ctx.arc(dir * 21, -21, 6, 0, Math.PI * 2); ctx.fill();
+            if (animal.id !== 'panda') {
+              ctx.fillStyle = animal.belly;
+              ctx.beginPath(); ctx.arc(dir * 21, -21, 6, 0, Math.PI * 2); ctx.fill();
+            }
           });
         }
 
         // Head
         ctx.fillStyle = animal.fur;
-        ctx.beginPath();
-        ctx.arc(0, -4, 27, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(0, -4, 27, 0, Math.PI * 2); ctx.fill();
 
-        // Muzzle / Cheeks
-        ctx.fillStyle = animal.belly;
-        ctx.beginPath();
-        ctx.ellipse(0, 6, 15, 11, 0, 0, Math.PI * 2);
-        ctx.fill();
+        // Species face markings
+        if (animal.id === 'panda') {
+          ctx.fillStyle = '#252830';
+          ctx.beginPath(); ctx.ellipse(-10, -6, 7.5, 6, -0.25, 0, Math.PI * 2); ctx.ellipse(10, -6, 7.5, 6, 0.25, 0, Math.PI * 2); ctx.fill();
+        } else if (animal.id === 'owl') {
+          ctx.fillStyle = animal.belly;
+          ctx.beginPath(); ctx.arc(-9, -6, 10, 0, Math.PI * 2); ctx.arc(9, -6, 10, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = animal.belly;
+          ctx.beginPath(); ctx.ellipse(0, 6, 15, 11, 0, 0, Math.PI * 2); ctx.fill();
+        }
 
-        // Eyes
-        ctx.strokeStyle = '#1d1917';
-        ctx.fillStyle = '#1d1917';
+        // Eyes (Happy / Blink / Normal)
+        const eyeCol = animal.id === 'panda' ? '#ffffff' : '#1d1917';
+        ctx.strokeStyle = eyeCol;
+        ctx.fillStyle = eyeCol;
         ctx.lineWidth = 2.4;
         if (isHappy) {
           [-10, 10].forEach((ex) => {
-            ctx.beginPath();
-            ctx.arc(ex, -6, 4.5, Math.PI, 0);
-            ctx.stroke();
+            ctx.beginPath(); ctx.arc(ex, -6, 4.5, Math.PI, 0); ctx.stroke();
+          });
+        } else if (isBlink) {
+          [-10, 10].forEach((ex) => {
+            ctx.beginPath(); ctx.moveTo(ex - 4, -6); ctx.lineTo(ex + 4, -6); ctx.stroke();
           });
         } else {
           [-10, 10].forEach((ex) => {
-            ctx.beginPath(); ctx.arc(ex, -7, 3.3, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#ffffff';
-            ctx.beginPath(); ctx.arc(ex + 1, -8.2, 1.2, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = '#1d1917';
+            ctx.beginPath(); ctx.arc(ex, -6.5, 3.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = animal.id === 'panda' ? '#1d1917' : '#ffffff';
+            ctx.beginPath(); ctx.arc(ex + 1, -7.8, 1.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = eyeCol;
           });
         }
 
-        // Rosy blush & nose
-        ctx.fillStyle = 'rgba(255, 130, 128, 0.42)';
-        ctx.beginPath(); ctx.ellipse(-16, 1, 5, 3, 0, 0, Math.PI * 2); ctx.ellipse(16, 1, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#2d1e19';
-        ctx.beginPath(); ctx.ellipse(0, 1, 4.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        // Rosy blush & nose/beak
+        ctx.fillStyle = 'rgba(255, 130, 128, 0.44)';
+        ctx.beginPath(); ctx.ellipse(-16, 2, 5, 3, 0, 0, Math.PI * 2); ctx.ellipse(16, 2, 5, 3, 0, 0, Math.PI * 2); ctx.fill();
+        if (animal.id === 'owl') {
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.moveTo(-4, -1); ctx.lineTo(4, -1); ctx.lineTo(0, 6); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.fillStyle = '#2d1e19';
+          ctx.beginPath(); ctx.ellipse(0, 1, 4.5, 3.2, 0, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Urgent sweat drop when patience low
+        if (isUrgent) {
+          ctx.fillStyle = '#57d8f5';
+          ctx.beginPath();
+          ctx.moveTo(22, -20);
+          ctx.quadraticCurveTo(27, -12, 22, -9);
+          ctx.quadraticCurveTo(17, -12, 22, -20);
+          ctx.fill();
+        }
+
+        // VIP Golden Crown on head
+        if (c.isVip) {
+          ctx.fillStyle = '#fbbf24';
+          ctx.strokeStyle = '#fffbeb';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(-12, -29);
+          ctx.lineTo(-14, -42);
+          ctx.lineTo(-5, -35);
+          ctx.lineTo(0, -45);
+          ctx.lineTo(5, -35);
+          ctx.lineTo(14, -42);
+          ctx.lineTo(12, -29);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
 
         ctx.restore();
       }
 
-      function render() {
-        const w = state.w, h = state.h;
-        const counterY = state.customerSlots[0] ? state.customerSlots[0].counterY : Math.floor(h * 0.5);
-
-        // 1. Starry Campsite Sky (Shifts to shimmering Emerald Aurora during Fever!)
+      function drawCampingSilhouetteBg(w, h, counterY) {
+        // 1. Rich Night Sky Gradient (Shifts into Emerald-Gold Aurora during Fever)
         const sky = ctx.createLinearGradient(0, 0, 0, counterY);
         if (state.feverTime > 0) {
-          sky.addColorStop(0, '#04121b');
-          sky.addColorStop(0.55, '#0c2b2c');
-          sky.addColorStop(1, '#1a2726');
+          sky.addColorStop(0, '#04141e');
+          sky.addColorStop(0.55, '#0c3032');
+          sky.addColorStop(1, '#1d2b2b');
         } else {
-          sky.addColorStop(0, '#040710');
-          sky.addColorStop(0.65, '#0c1324');
-          sky.addColorStop(1, '#181c2b');
+          sky.addColorStop(0, '#040814');
+          sky.addColorStop(0.52, '#0c1529');
+          sky.addColorStop(1, '#1a2034');
         }
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, w, counterY);
 
-        // Aurora Fever Ribbons
+        // Soft Nebula Glow & True Transparent Crescent Moon
+        const moonX = w * 0.86;
+        const moonY = Math.min(counterY * 0.42, 114);
+        const moonHalo = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 62);
+        moonHalo.addColorStop(0, 'rgba(255, 240, 196, 0.24)');
+        moonHalo.addColorStop(1, 'rgba(255, 240, 196, 0)');
+        ctx.fillStyle = moonHalo;
+        ctx.beginPath(); ctx.arc(moonX, moonY, 62, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.translate(moonX, moonY);
+        ctx.rotate(-0.35);
+        ctx.fillStyle = '#fff3cf';
+        ctx.beginPath();
+        ctx.arc(0, 0, 15, 0.25 * Math.PI, 1.75 * Math.PI, false);
+        ctx.quadraticCurveTo(4, 0, 15 * Math.cos(0.25 * Math.PI), 15 * Math.sin(0.25 * Math.PI));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        // Multi-Ribbon Aurora Borealis during Fever
         if (state.feverTime > 0) {
           ctx.save();
-          for (let b = 0; b < 3; b++) {
+          for (let b = 0; b < 4; b++) {
             ctx.beginPath();
-            for (let x = 0; x <= w; x += 36) {
-              const y = counterY * (0.28 + b * 0.14) + Math.sin(x * 0.008 + state.time * 2.5 + b * 2) * 24;
+            for (let x = 0; x <= w; x += 28) {
+              const y = counterY * (0.24 + b * 0.12) + Math.sin(x * 0.006 + state.time * 2.2 + b * 1.6) * 20;
               if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             }
-            ctx.strokeStyle = b === 1 ? 'rgba(245, 200, 108, 0.25)' : 'rgba(76, 224, 168, 0.28)';
-            ctx.lineWidth = 28;
+            ctx.strokeStyle = b % 2 === 0 ? 'rgba(76, 224, 168, 0.24)' : 'rgba(245, 198, 108, 0.22)';
+            ctx.lineWidth = 34;
             ctx.stroke();
           }
           ctx.restore();
@@ -1667,51 +2449,112 @@
 
         // Twinkling Stars
         for (const st of state.stars) {
-          const al = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(state.time * 2 + st.phase));
-          ctx.fillStyle = `rgba(255, 240, 204, ${al * 0.85})`;
-          ctx.beginPath();
-          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          ctx.fill();
+          const al = 0.32 + 0.68 * (0.5 + 0.5 * Math.sin(state.time * 2.2 + st.phase));
+          ctx.fillStyle = `rgba(255, 242, 212, ${al * 0.88})`;
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
         }
 
-        // Distant Pine Forest Silhouette
-        ctx.fillStyle = '#090e19';
+        // Occasional Shooting Stars
+        for (const m of state.meteors) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, m.life);
+          const mg = ctx.createLinearGradient(m.x, m.y, m.x - m.vx * 0.16, m.y - m.vy * 0.16);
+          mg.addColorStop(0, '#fffdf5');
+          mg.addColorStop(1, 'rgba(255, 245, 215, 0)');
+          ctx.strokeStyle = mg;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(m.x, m.y); ctx.lineTo(m.x - m.vx * 0.16, m.y - m.vy * 0.16); ctx.stroke();
+          ctx.restore();
+        }
+
+        // Distant Soft Mountain Ridge
+        ctx.fillStyle = '#0e1627';
         ctx.beginPath();
         ctx.moveTo(0, counterY);
-        for (let x = 0; x <= w + 40; x += 34) {
-          const peak = 28 + Math.abs(Math.sin(x * 0.021)) * 46;
-          ctx.lineTo(x, counterY - peak);
-          ctx.lineTo(x + 17, counterY - peak * 0.35);
+        for (let x = 0; x <= w + 60; x += 60) {
+          const mh = 54 + Math.sin(x * 0.0055) * 26 + Math.cos(x * 0.013) * 16;
+          ctx.lineTo(x, counterY - mh);
         }
         ctx.lineTo(w, counterY);
         ctx.closePath();
         ctx.fill();
 
-        // Warm Camping Fairy String Lights arching gently across top
-        const bulbCount = state.isPanoramic ? 18 : 11;
-        ctx.strokeStyle = 'rgba(255, 232, 184, 0.2)';
+        // Organic Layered Pine Tree Forest Silhouette
+        ctx.fillStyle = '#090e1a';
+        ctx.beginPath();
+        ctx.moveTo(0, counterY);
+        for (let x = -10; x <= w + 30; x += 26) {
+          const ph = 24 + ((Math.sin(x * 0.09) + 1) * 16) + ((Math.cos(x * 0.031) + 1) * 12);
+          ctx.lineTo(x + 13, counterY - ph);
+          ctx.lineTo(x + 26, counterY - ph * 0.25);
+        }
+        ctx.lineTo(w, counterY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Far-left & Far-right Glamping Tent Silhouettes with Warm Lantern Glow
+        const drawBgTent = (tx, scale) => {
+          ctx.save();
+          ctx.translate(tx, counterY);
+          ctx.scale(scale, scale);
+          ctx.fillStyle = '#111827';
+          ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(38, 0); ctx.lineTo(-38, 0); ctx.closePath(); ctx.fill();
+          const tg = ctx.createRadialGradient(0, -14, 2, 0, -14, 22);
+          tg.addColorStop(0, 'rgba(255, 206, 118, 0.72)');
+          tg.addColorStop(1, 'rgba(255, 160, 68, 0)');
+          ctx.fillStyle = tg;
+          ctx.beginPath(); ctx.moveTo(0, -28); ctx.lineTo(14, 0); ctx.lineTo(-14, 0); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        };
+        drawBgTent(w * 0.06, state.isPanoramic ? 0.95 : 0.85);
+        drawBgTent(w * 0.94, state.isPanoramic ? 0.9 : 0.8);
+
+        // Drifting Golden Fireflies
+        for (const ff of state.fireflies) {
+          const fy = ff.y + Math.sin(state.time * 1.8 + ff.phase) * 7;
+          const fal = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(state.time * 3.2 + ff.phase));
+          ctx.fillStyle = `rgba(255, 224, 130, ${fal * 0.8})`;
+          ctx.beginPath(); ctx.arc(ff.x, fy, 1.9, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Camper Awning Valance + Warm Fairy String Lights cleanly BELOW #hud-top!
+        const canopyY = state.isPanoramic ? 58 : 72;
+        const sag = state.isPanoramic ? 14 : 18;
+        const bulbCount = state.isPanoramic ? 20 : 12;
+
+        ctx.strokeStyle = 'rgba(255, 230, 180, 0.22)';
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         for (let i = 0; i <= bulbCount; i++) {
           const bx = (i / bulbCount) * w;
-          const by = 54 + Math.sin((i / bulbCount) * Math.PI) * (h < 460 ? 12 : 22);
+          const by = canopyY + Math.sin((i / bulbCount) * Math.PI) * sag;
           if (i === 0) ctx.moveTo(bx, by); else ctx.lineTo(bx, by);
         }
         ctx.stroke();
+
         for (let i = 1; i < bulbCount; i++) {
           const bx = (i / bulbCount) * w;
-          const by = 54 + Math.sin((i / bulbCount) * Math.PI) * (h < 460 ? 12 : 22);
-          const gl = ctx.createRadialGradient(bx, by + 3, 1, bx, by + 3, 16);
-          gl.addColorStop(0, 'rgba(255, 224, 148, 0.85)');
+          const by = canopyY + Math.sin((i / bulbCount) * Math.PI) * sag;
+          const flicker = 0.88 + 0.12 * Math.sin(state.time * 4 + i * 1.3);
+          const gl = ctx.createRadialGradient(bx, by + 3, 1, bx, by + 3, 14);
+          gl.addColorStop(0, `rgba(255, 224, 148, ${0.78 * flicker})`);
           gl.addColorStop(1, 'rgba(255, 190, 92, 0)');
           ctx.fillStyle = gl;
-          ctx.beginPath(); ctx.arc(bx, by + 3, 16, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fff5d6';
-          ctx.beginPath(); ctx.arc(bx, by + 3, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(bx, by + 3, 14, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff6d8';
+          ctx.beginPath(); ctx.arc(bx, by + 3, 2.8, 0, Math.PI * 2); ctx.fill();
         }
+      }
 
-        // 2. Render Forest Customers & Order Speech Bubbles
-        const avatarScale = Math.max(0.68, Math.min(1.08, h / 640));
+      function render() {
+        const w = state.w, h = state.h;
+        const counterY = state.customerSlots[0] ? state.customerSlots[0].counterY : Math.floor(h * 0.45);
+
+        // 1. Starry Campsite Scene & Awning Fairy Lights
+        drawCampingSilhouetteBg(w, h, counterY);
+
+        // 2. Render 6-Species Forest Customers & Order Speech Bubbles
+        const avatarScale = Math.max(0.68, Math.min(1.06, h / 650));
         state.customers.forEach((c, idx) => {
           if (!c || !state.customerSlots[idx]) return;
           const cs = state.customerSlots[idx];
@@ -1720,160 +2563,204 @@
           const ax = cs.x;
           const ay = cs.y + (1 - ease) * 44 + bob;
 
-          drawAnimalAvatar(c.animal, ax, ay, avatarScale, c.happyTimer > 0);
+          drawAnimalAvatar(c, ax, ay, avatarScale);
 
-          // Order Bubble to right or above animal
-          const bubW = c.wants.length === 2 ? 116 : 74;
-          const bubH = Math.max(46, Math.min(62, h * 0.11));
+          const bubW = c.wants.length === 2 ? 120 : 78;
+          const bubH = Math.max(48, Math.min(64, h * 0.11));
           const bx = ax + 34 * avatarScale;
           const by = ay - 46 * avatarScale - bubH * 0.3;
 
           ctx.save();
-          ctx.fillStyle = 'rgba(22, 27, 40, 0.92)';
-          ctx.strokeStyle = c.happyTimer > 0 ? '#4ce0a8' : 'rgba(245, 198, 118, 0.45)';
-          ctx.lineWidth = 1.6;
-          ctx.beginPath();
-          ctx.roundRect(bx, by, bubW, bubH, 14);
-          ctx.fill();
-          ctx.stroke();
+          ctx.fillStyle = 'rgba(20, 26, 40, 0.94)';
+          ctx.strokeStyle = c.happyTimer > 0 ? '#4ce0a8' : (c.isVip ? '#fde047' : 'rgba(245, 198, 118, 0.5)');
+          ctx.lineWidth = c.isVip ? 2 : 1.5;
+          ctx.beginPath(); ctx.roundRect(bx, by, bubW, bubH, 14); ctx.fill(); ctx.stroke();
+
+          if (c.isVip && c.happyTimer <= 0) {
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.roundRect(bx + bubW - 44, by - 10, 40, 16, 8); ctx.fill();
+            ctx.fillStyle = '#1a1106';
+            ctx.font = '800 9.5px sans-serif';
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('VIP×2', bx + bubW - 24, by - 2);
+          }
 
           if (c.happyTimer > 0) {
             ctx.fillStyle = '#4ce0a8';
-            ctx.font = `700 ${Math.round(14 * avatarScale)}px sans-serif`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText('超美味!', bx + bubW / 2, by + bubH / 2);
+            ctx.font = `800 ${Math.round(14 * avatarScale)}px sans-serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(c.isVip ? '五星好评!' : '超美味!', bx + bubW / 2, by + bubH / 2);
           } else {
             c.wants.forEach((wItem, wi) => {
               const ix = bx + ((wi + 0.5) / c.wants.length) * bubW;
               const iy = by + bubH * 0.45;
               if (wItem.served) {
                 ctx.fillStyle = '#4ce0a8';
-                ctx.font = '700 18px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
+                ctx.font = '800 18px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.fillText('✓', ix, iy);
               } else {
                 drawDishIcon(wItem.recipeId, ix, iy, Math.min(18, bubH * 0.34), 'ready');
               }
             });
 
-            // Patience Bar along bottom edge of bubble (Challenge Mode)
             if (state.mode === 'challenge') {
               const pRatio = Math.max(0, c.patience / c.maxPatience);
-              ctx.fillStyle = 'rgba(255,255,255,0.12)';
-              ctx.fillRect(bx + 8, by + bubH - 8, bubW - 16, 4);
-              ctx.fillStyle = pRatio > 0.45 ? '#4ce0a8' : pRatio > 0.22 ? '#f5b85c' : '#ff6854';
-              ctx.fillRect(bx + 8, by + bubH - 8, (bubW - 16) * pRatio, 4);
+              ctx.fillStyle = 'rgba(255,255,255,0.14)';
+              ctx.fillRect(bx + 8, by + bubH - 8, bubW - 16, 4.5);
+              ctx.fillStyle = state.feverTime > 0 ? '#57d8f5' : (pRatio > 0.45 ? '#4ce0a8' : pRatio > 0.25 ? '#f5b85c' : '#ff6854');
+              ctx.fillRect(bx + 8, by + bubH - 8, (bubW - 16) * pRatio, 4.5);
             }
           }
           ctx.restore();
         });
 
-        // 3. Natural Warm Wood & Obsidian Camping Kitchen Counter
+        // 3. Warm Walnut-Wood & Brushed-Metal Camping Countertop
         const woodGrad = ctx.createLinearGradient(0, counterY, 0, h);
-        woodGrad.addColorStop(0, '#2a1f19');
-        woodGrad.addColorStop(0.08, '#191414');
-        woodGrad.addColorStop(1, '#0b0d14');
+        woodGrad.addColorStop(0, '#36271d');
+        woodGrad.addColorStop(0.06, '#231a15');
+        woodGrad.addColorStop(0.28, '#171314');
+        woodGrad.addColorStop(1, '#0c0e16');
         ctx.fillStyle = woodGrad;
         ctx.fillRect(0, counterY, w, h - counterY);
 
-        // Countertop warm rim light
-        ctx.fillStyle = 'rgba(245, 198, 118, 0.32)';
-        ctx.fillRect(0, counterY, w, 2);
+        // Subtle horizontal walnut wood grain lines
+        ctx.strokeStyle = 'rgba(255, 218, 168, 0.04)';
+        ctx.lineWidth = 1;
+        for (let gy = counterY + 14; gy < h; gy += 28) {
+          ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+        }
 
-        // 4. Render 4 Cooking Stations
+        // Countertop Rim Light (glows cyan-gold during 2.2kW V2L!)
+        ctx.fillStyle = state.v2lTime > 0 ? 'rgba(87, 216, 245, 0.72)' : 'rgba(245, 198, 118, 0.42)';
+        ctx.fillRect(0, counterY, w, 2.5);
+
+        // Co-op Dual-Zone Header Badges on Countertop
+        ctx.save();
+        ctx.font = `700 ${state.isPanoramic ? 11 : 12}px sans-serif`;
+        ctx.textBaseline = 'middle';
+        const zoneY = counterY + (state.isPanoramic ? 12 : 14);
+        ctx.fillStyle = 'rgba(255, 212, 148, 0.65)';
+        ctx.textAlign = 'center';
+        ctx.fillText('主驾 · 炽热烧烤区', w * 0.25, zoneY);
+        ctx.fillStyle = 'rgba(130, 232, 196, 0.65)';
+        ctx.fillText('副驾 · 甜品暖饮区', w * 0.75, zoneY);
+
+        // Subtle center divider accent
+        ctx.strokeStyle = 'rgba(245, 198, 118, 0.16)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(w * 0.5, counterY + 10); ctx.lineTo(w * 0.5, h - 14); ctx.stroke();
+        ctx.restore();
+
+        // 4. Render 4 Bespoke Cooking Appliances
         state.stations.forEach((st, idx) => {
           const r = st.rect;
           ctx.save();
-          // Station Tray Surface
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.04)';
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.roundRect(r.x, r.y, r.w, r.h, 16);
-          ctx.fill();
-          ctx.stroke();
 
-          // Station Header Label
+          // Station Card Frame
+          const cardGrad = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
+          cardGrad.addColorStop(0, idx < 2 ? 'rgba(48, 32, 24, 0.68)' : 'rgba(24, 34, 48, 0.68)');
+          cardGrad.addColorStop(1, 'rgba(14, 16, 24, 0.84)');
+          ctx.fillStyle = cardGrad;
+          ctx.strokeStyle = state.v2lTime > 0 ? 'rgba(87, 216, 245, 0.5)' : 'rgba(245, 198, 118, 0.22)';
+          ctx.lineWidth = state.v2lTime > 0 ? 1.6 : 1.1;
+          ctx.beginPath(); ctx.roundRect(r.x, r.y, r.w, r.h, 16); ctx.fill(); ctx.stroke();
+
+          // Header Labels
           ctx.fillStyle = st.recipe.accent;
-          ctx.font = `700 ${h < 460 ? 12 : 14}px sans-serif`;
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'top';
+          ctx.font = `800 ${state.isPanoramic ? 13 : 14}px sans-serif`;
+          ctx.textAlign = 'left'; ctx.textBaseline = 'top';
           ctx.fillText(st.recipe.stationName, r.x + 12, r.y + 8);
 
-          ctx.fillStyle = 'rgba(244, 234, 216, 0.48)';
-          ctx.font = `500 ${h < 460 ? 10 : 11}px sans-serif`;
+          ctx.fillStyle = 'rgba(244, 234, 216, 0.72)';
+          ctx.font = `600 ${state.isPanoramic ? 11 : 12}px sans-serif`;
           ctx.textAlign = 'right';
           ctx.fillText(st.recipe.name, r.x + r.w - 12, r.y + 9);
 
-          // 2 Cooking Slots per station
+          // 2 Cooking Slots with Bespoke Appliance Textures
           st.slots.forEach((sl, slIdx) => {
             const sr = st.slotRects[slIdx];
             const cx = sr.x + sr.w / 2;
             const cy = sr.y + sr.h / 2;
-            const dishR = Math.min(sr.w, sr.h) * 0.34;
+            const dishR = Math.min(sr.w, sr.h) * 0.35;
+            const nearBurn = sl.state === 'ready' && sl.burn > 0.62 && state.v2lTime <= 0;
 
-            // Cast-iron skillet / grill grate plate
-            ctx.fillStyle = idx < 2 ? '#161110' : '#131824';
-            ctx.strokeStyle = sl.state === 'ready'
-              ? '#4ce0a8'
-              : sl.state === 'burnt'
-                ? '#ff6854'
-                : sl.state === 'cooking'
-                  ? 'rgba(245, 184, 92, 0.55)'
-                  : 'rgba(255, 255, 255, 0.09)';
-            ctx.lineWidth = sl.state === 'ready' ? 2.2 : 1.2;
-            ctx.beginPath();
-            ctx.roundRect(sr.x, sr.y, sr.w, sr.h, 12);
-            ctx.fill();
-            ctx.stroke();
+            // Appliance Base Surface
+            ctx.fillStyle = idx === 0 ? '#1b120e' : idx === 1 ? '#181414' : idx === 2 ? '#161b26' : '#19161b';
+            ctx.strokeStyle = nearBurn
+              ? (Math.sin(state.time * 18) > 0 ? '#ff5c4d' : '#ffaa44')
+              : sl.state === 'ready'
+                ? '#4ce0a8'
+                : sl.state === 'burnt'
+                  ? '#ff6854'
+                  : sl.state === 'cooking'
+                    ? 'rgba(245, 184, 92, 0.65)'
+                    : 'rgba(245, 214, 168, 0.16)';
+            ctx.lineWidth = (sl.state === 'ready' || nearBurn) ? 2.3 : 1.2;
+            ctx.beginPath(); ctx.roundRect(sr.x, sr.y, sr.w, sr.h, 13); ctx.fill(); ctx.stroke();
 
-            // Subtle campfire ember glow under grill slots
-            if (idx < 2 && sl.state === 'cooking') {
-              const eg = ctx.createRadialGradient(cx, cy, 4, cx, cy, dishR * 1.5);
-              eg.addColorStop(0, 'rgba(255, 122, 54, 0.28)');
-              eg.addColorStop(1, 'rgba(255, 122, 54, 0)');
-              ctx.fillStyle = eg;
-              ctx.beginPath(); ctx.arc(cx, cy, dishR * 1.5, 0, Math.PI * 2); ctx.fill();
+            // Appliance-specific internal detail
+            ctx.save();
+            ctx.beginPath(); ctx.roundRect(sr.x + 2, sr.y + 2, sr.w - 4, sr.h - 4, 11); ctx.clip();
+            if (idx === 0) {
+              // Campfire grill grate bars + warm charcoal glow
+              const glowA = sl.state === 'cooking' ? 0.34 : 0.12;
+              const eg = ctx.createRadialGradient(cx, cy, 4, cx, cy, Math.max(sr.w, sr.h) * 0.55);
+              eg.addColorStop(0, `rgba(255, 118, 42, ${glowA})`);
+              eg.addColorStop(1, 'rgba(255, 90, 20, 0)');
+              ctx.fillStyle = eg; ctx.fillRect(sr.x, sr.y, sr.w, sr.h);
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)'; ctx.lineWidth = 2;
+              for (let gx = sr.x + 14; gx < sr.x + sr.w - 8; gx += 14) {
+                ctx.beginPath(); ctx.moveTo(gx, sr.y + 6); ctx.lineTo(gx, sr.y + sr.h - 6); ctx.stroke();
+              }
+            } else if (idx === 1) {
+              // Cast-iron horizontal ribbed griddle
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.065)'; ctx.lineWidth = 2;
+              for (let gy = sr.y + 12; gy < sr.y + sr.h - 8; gy += 11) {
+                ctx.beginPath(); ctx.moveTo(sr.x + 8, gy); ctx.lineTo(sr.x + sr.w - 8, gy); ctx.stroke();
+              }
+            } else if (idx === 2) {
+              // Brass drink warmer coaster ring
+              ctx.strokeStyle = 'rgba(226, 163, 114, 0.22)'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.arc(cx, cy - 2, Math.min(sr.w, sr.h) * 0.33, 0, Math.PI * 2); ctx.stroke();
+            } else {
+              // Circular cast-iron skillet pan outline
+              ctx.strokeStyle = 'rgba(255, 210, 150, 0.16)'; ctx.lineWidth = 2.4;
+              ctx.beginPath(); ctx.arc(cx, cy - 2, Math.min(sr.w, sr.h) * 0.35, 0, Math.PI * 2); ctx.stroke();
             }
+            ctx.restore();
 
             if (sl.state === 'empty') {
-              ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
-              ctx.font = '500 11px sans-serif';
-              ctx.textAlign = 'center';
-              ctx.textBaseline = 'middle';
-              ctx.fillText('空炉位', cx, cy);
+              ctx.fillStyle = 'rgba(244, 228, 204, 0.42)';
+              ctx.font = '600 12px sans-serif';
+              ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+              ctx.fillText('点此上锅', cx, cy);
             } else {
-              // Check if currently being dragged
               let isDragged = false;
               for (const d of state.drags.values()) {
                 if (d.stationIdx === idx && d.slotIdx === slIdx) isDragged = true;
               }
               if (!isDragged) {
                 const bounce = sl.state === 'ready' ? Math.sin(state.time * 7) * 2.5 : 0;
-                drawDishIcon(st.recipe.id, cx, cy - 4 + bounce, dishR, sl.state);
+                drawDishIcon(st.recipe.id, cx, cy - 6 + bounce, dishR, sl.state);
               }
 
-              // Progress Ring / Bar
               if (sl.state === 'cooking') {
-                const bw = sr.w - 16;
-                ctx.fillStyle = 'rgba(255,255,255,0.14)';
-                ctx.fillRect(sr.x + 8, sr.y + sr.h - 10, bw, 5);
-                ctx.fillStyle = '#f5b85c';
-                ctx.fillRect(sr.x + 8, sr.y + sr.h - 10, bw * sl.progress, 5);
+                const bw = sr.w - 18;
+                ctx.fillStyle = 'rgba(255,255,255,0.16)';
+                ctx.fillRect(sr.x + 9, sr.y + sr.h - 11, bw, 5.5);
+                ctx.fillStyle = state.v2lTime > 0 ? '#57d8f5' : '#f5b85c';
+                ctx.fillRect(sr.x + 9, sr.y + sr.h - 11, bw * sl.progress, 5.5);
               } else if (sl.state === 'ready') {
-                ctx.fillStyle = sl.burn > 0.65 ? '#ff7750' : '#4ce0a8';
-                ctx.font = '700 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'bottom';
-                ctx.fillText(sl.burn > 0.65 ? '快出锅!' : '轻点出餐', cx, sr.y + sr.h - 4);
+                ctx.fillStyle = nearBurn ? '#ff7750' : '#4ce0a8';
+                ctx.font = '800 11.5px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+                ctx.fillText(nearBurn ? '快出锅!' : '轻点出餐', cx, sr.y + sr.h - 5);
               } else if (sl.state === 'burnt') {
                 ctx.fillStyle = '#ff7750';
-                ctx.font = '700 11px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'bottom';
-                ctx.fillText('点此清理', cx, sr.y + sr.h - 4);
+                ctx.font = '800 11.5px sans-serif';
+                ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+                ctx.fillText('点此清理', cx, sr.y + sr.h - 5);
               }
             }
           });
@@ -1881,20 +2768,16 @@
           // Bottom Source Ingredient Button
           const sb = st.sourceBtn;
           const btnGrad = ctx.createLinearGradient(sb.x, sb.y, sb.x, sb.y + sb.h);
-          btnGrad.addColorStop(0, 'rgba(245, 198, 118, 0.22)');
-          btnGrad.addColorStop(1, 'rgba(245, 198, 118, 0.08)');
+          btnGrad.addColorStop(0, idx < 2 ? 'rgba(245, 184, 92, 0.28)' : 'rgba(76, 224, 168, 0.22)');
+          btnGrad.addColorStop(1, idx < 2 ? 'rgba(186, 114, 42, 0.14)' : 'rgba(54, 148, 166, 0.12)');
           ctx.fillStyle = btnGrad;
-          ctx.strokeStyle = 'rgba(245, 198, 118, 0.36)';
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.roundRect(sb.x, sb.y, sb.w, sb.h, 12);
-          ctx.fill();
-          ctx.stroke();
+          ctx.strokeStyle = idx < 2 ? 'rgba(245, 198, 118, 0.45)' : 'rgba(76, 224, 168, 0.42)';
+          ctx.lineWidth = 1.3;
+          ctx.beginPath(); ctx.roundRect(sb.x, sb.y, sb.w, sb.h, 13); ctx.fill(); ctx.stroke();
 
-          ctx.fillStyle = '#fff6e4';
-          ctx.font = `700 ${h < 460 ? 12 : 14}px sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#fff9ee';
+          ctx.font = `800 ${state.isPanoramic ? 13 : 14}px sans-serif`;
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
           ctx.fillText(`+ 制作${st.recipe.name}`, sb.x + sb.w / 2, sb.y + sb.h / 2);
 
           ctx.restore();
@@ -1904,27 +2787,25 @@
         for (const fd of state.flyingDishes) {
           const p = Math.min(1, fd.t / fd.duration);
           const x = fd.sx + (fd.tx - fd.sx) * p;
-          const y = fd.sy + (fd.ty - fd.sy) * p - Math.sin(p * Math.PI) * 70;
+          const y = fd.sy + (fd.ty - fd.sy) * p - Math.sin(p * Math.PI) * 72;
           drawDishIcon(fd.recipeId, x, y, 22, 'ready');
         }
 
-        // 6. Actively Dragged Dishes (Multi-Touch!)
+        // 6. Actively Dragged Dishes
         for (const d of state.drags.values()) {
           ctx.save();
-          ctx.shadowColor = 'rgba(245, 198, 118, 0.7)';
+          ctx.shadowColor = 'rgba(245, 198, 118, 0.72)';
           ctx.shadowBlur = 18;
           drawDishIcon(d.recipeId, d.x, d.y, 26, 'ready');
           ctx.restore();
         }
 
-        // 7. Particles & Floating Score Popups
+        // 7. Particles & Floating Texts
         for (const p of state.particles) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
@@ -1952,7 +2833,7 @@
         update(dt);
         render();
         hudTick += dt;
-        if (hudTick >= 0.2 && state.screen === 'playing') {
+        if (hudTick >= 0.18 && state.screen === 'playing') {
           hudTick = 0;
           syncHUD();
         }
@@ -1960,13 +2841,80 @@
       }
 
       document.querySelectorAll('.mode-card').forEach((b) => {
-        b.addEventListener('click', () => startGame(b.dataset.mode));
+        b.addEventListener('click', () => startGame(b.dataset.mode, state.stageIdx));
       });
       document.getElementById('btn-home').addEventListener('click', returnHome);
-      document.getElementById('btn-restart').addEventListener('click', () => startGame(state.mode));
-      document.getElementById('btn-rematch').addEventListener('click', () => startGame(state.mode));
-      document.getElementById('btn-back-menu').addEventListener('click', returnHome);
+      document.getElementById('btn-restart').addEventListener('click', () => startGame(state.mode, state.stageIdx));
+      document.getElementById('btn-v2l').addEventListener('click', triggerV2L);
 
+      document.getElementById('btn-pause').addEventListener('click', () => {
+        if (state.screen === 'paused') closePauseAndResume();
+        else openPause();
+      });
+      document.getElementById('btn-resume').addEventListener('click', closePauseAndResume);
+      document.getElementById('btn-pause-restart').addEventListener('click', () => startGame(state.mode, state.stageIdx));
+      document.getElementById('btn-pause-home').addEventListener('click', returnHome);
+
+      // Stages modal routing
+      let stageReturnTo = 'home';
+      let prevScreenBeforeModal = 'home';
+      function openStageModal(from) {
+        stageReturnTo = from;
+        prevScreenBeforeModal = state.screen;
+        if (state.screen === 'playing') { state.screen = 'paused'; syncPauseBtn(); }
+        renderStageGrid();
+        overlayHome.classList.add('hidden');
+        overlayPause.classList.add('hidden');
+        overlayResult.classList.add('hidden');
+        overlayStages.classList.remove('hidden');
+      }
+      function closeStageModal() {
+        overlayStages.classList.add('hidden');
+        if (stageReturnTo === 'home') overlayHome.classList.remove('hidden');
+        else if (stageReturnTo === 'result') overlayResult.classList.remove('hidden');
+        else if (prevScreenBeforeModal === 'playing') { state.screen = 'playing'; syncPauseBtn(); }
+        else if (stageReturnTo === 'pause') overlayPause.classList.remove('hidden');
+      }
+      document.getElementById('btn-home-stages').addEventListener('click', () => openStageModal('home'));
+      document.getElementById('btn-stages').addEventListener('click', () => openStageModal('game'));
+      document.getElementById('btn-pause-stages').addEventListener('click', () => openStageModal('pause'));
+      document.getElementById('btn-res-stages').addEventListener('click', () => openStageModal('result'));
+      document.getElementById('btn-close-stages').addEventListener('click', closeStageModal);
+      document.getElementById('btn-stages-back').addEventListener('click', closeStageModal);
+
+      // Work Intro Modal routing
+      let introReturnTo = 'home';
+      function openIntro(from) {
+        introReturnTo = from;
+        prevScreenBeforeModal = state.screen;
+        if (state.screen === 'playing') { state.screen = 'paused'; syncPauseBtn(); }
+        modalSettings.classList.add('hidden');
+        modalIntro.classList.remove('hidden');
+      }
+      function closeIntro() {
+        modalIntro.classList.add('hidden');
+        if (introReturnTo === 'settings') modalSettings.classList.remove('hidden');
+        else if (prevScreenBeforeModal === 'playing') { state.screen = 'playing'; syncPauseBtn(); }
+      }
+      document.getElementById('btn-home-intro').addEventListener('click', () => openIntro('home'));
+      document.getElementById('btn-intro-hud').addEventListener('click', () => openIntro('game'));
+      document.getElementById('btn-settings-intro').addEventListener('click', () => openIntro('settings'));
+      document.getElementById('btn-close-intro').addEventListener('click', closeIntro);
+      document.getElementById('btn-intro-close2').addEventListener('click', closeIntro);
+      document.getElementById('btn-intro-play').addEventListener('click', () => {
+        modalIntro.classList.add('hidden');
+        if (state.screen === 'paused' && prevScreenBeforeModal === 'playing') {
+          state.screen = 'playing'; syncPauseBtn();
+        } else {
+          startGame('challenge', state.stageIdx);
+        }
+      });
+
+      // Result buttons
+      document.getElementById('btn-next-stage').addEventListener('click', () => startGame('challenge', Math.min(STAGES.length - 1, state.stageIdx + 1)));
+      document.getElementById('btn-rematch').addEventListener('click', () => startGame(state.mode, state.stageIdx));
+
+      // Audio & Fullscreen
       document.getElementById('btn-mute').addEventListener('click', () => {
         sfx.unlock();
         const nm = !sfx.muted;
@@ -1988,19 +2936,25 @@
       document.addEventListener('fullscreenchange', syncFs);
       document.addEventListener('webkitfullscreenchange', syncFs);
 
-      let prevScreen = 'home';
+      // Settings Modal
       function openSettings() {
-        prevScreen = state.screen;
-        if (state.screen === 'playing') state.screen = 'paused';
-        modalSettings.classList.add('open');
+        prevScreenBeforeModal = state.screen;
+        if (state.screen === 'playing') { state.screen = 'paused'; syncPauseBtn(); }
+        modalSettings.classList.remove('hidden');
       }
       function closeSettings() {
-        modalSettings.classList.remove('open');
-        if (state.screen === 'paused') state.screen = prevScreen;
+        modalSettings.classList.add('hidden');
+        if (state.screen === 'paused' && prevScreenBeforeModal === 'playing' && overlayPause.classList.contains('hidden')) {
+          state.screen = 'playing';
+          syncPauseBtn();
+        }
       }
       document.getElementById('btn-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-home-settings').addEventListener('click', openSettings);
       document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+      document.getElementById('btn-settings-done').addEventListener('click', closeSettings);
       modalSettings.addEventListener('click', (e) => { if (e.target === modalSettings) closeSettings(); });
+      modalIntro.addEventListener('click', (e) => { if (e.target === modalIntro) closeIntro(); });
 
       function bindSegmented(id, cb) {
         const el = document.getElementById(id);
@@ -2021,8 +2975,9 @@
         setTimeout(computeLayout, 250);
       });
 
-      bindSegmented('seg-duration', (val) => {
-        config.duration = Number(val);
+      bindSegmented('seg-ambience', (val) => {
+        sfx.unlock();
+        sfx.setAmbience(val === 'on');
       });
 
       const sliderVol = document.getElementById('slider-volume');
@@ -2039,13 +2994,22 @@
         }
       });
 
-      window.addEventListener('keydown', (e) => { if (e.code === 'Escape' && modalSettings.classList.contains('open')) closeSettings(); });
+      // Auto-pause when tab/app moves to background
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && state.screen === 'playing') {
+          openPause();
+        }
+      });
+
       window.addEventListener('resize', computeLayout);
 
       // Boot
       computeLayout();
-      // Pre-seed friendly customers behind home blur so background feels warm & alive
-      state.customers = state.customerSlots.map((_, idx) => createCustomer(idx));
+      renderStageGrid();
+      state.customers = [];
+      for (let idx = 0; idx < state.customerSlots.length; idx++) {
+        state.customers.push(createCustomer(idx));
+      }
       requestAnimationFrame(loop);
     })();
   </script>
