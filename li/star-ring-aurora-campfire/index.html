@@ -91,7 +91,7 @@
     /* Top Minimal Header */
     #hud-top {
       position: absolute;
-      top: 22px;
+      top: 26px;
       left: 26px;
       right: 26px;
       display: flex;
@@ -2079,187 +2079,189 @@
         }
       }
 
-      // Exact arc-length sampler along a rounded-rectangle perimeter starting at top-center (u=0 -> clockwise to 1)
-      function sampleStarRingPerimeter(uNorm, x, y, w, h, r) {
-        const u = ((uNorm % 1) + 1) % 1;
-        const straightH = Math.max(1, w - 2 * r);
-        const straightV = Math.max(1, h - 2 * r);
-        const arcLen = Math.PI * 0.5 * r;
-        const halfTop = straightH * 0.5;
-        const total = 2 * straightH + 2 * straightV + 4 * arcLen;
-        let d = u * total;
-
-        // 1. Top-right half (top-center -> top-right corner start)
-        if (d <= halfTop) return { x: x + w * 0.5 + d, y };
-        d -= halfTop;
-        // 2. Top-right rounded corner
-        if (d <= arcLen) {
-          const a = -Math.PI * 0.5 + (d / arcLen) * (Math.PI * 0.5);
-          return { x: x + w - r + Math.cos(a) * r, y: y + r + Math.sin(a) * r };
-        }
-        d -= arcLen;
-        // 3. Right edge
-        if (d <= straightV) return { x: x + w, y: y + r + d };
-        d -= straightV;
-        // 4. Bottom-right rounded corner
-        if (d <= arcLen) {
-          const a = (d / arcLen) * (Math.PI * 0.5);
-          return { x: x + w - r + Math.cos(a) * r, y: y + h - r + Math.sin(a) * r };
-        }
-        d -= arcLen;
-        // 5. Bottom edge (right -> left)
-        if (d <= straightH) return { x: x + w - r - d, y: y + h };
-        d -= straightH;
-        // 6. Bottom-left rounded corner
-        if (d <= arcLen) {
-          const a = Math.PI * 0.5 + (d / arcLen) * (Math.PI * 0.5);
-          return { x: x + r + Math.cos(a) * r, y: y + h - r + Math.sin(a) * r };
-        }
-        d -= arcLen;
-        // 7. Left edge (bottom -> top)
-        if (d <= straightV) return { x, y: y + h - r - d };
-        d -= straightV;
-        // 8. Top-left rounded corner
-        if (d <= arcLen) {
-          const a = Math.PI + (d / arcLen) * (Math.PI * 0.5);
-          return { x: x + r + Math.cos(a) * r, y: y + r + Math.sin(a) * r };
-        }
-        d -= arcLen;
-        // 9. Top-left half (top-left corner end -> top-center)
-        return { x: x + r + d, y };
+      // Evaluate quadratic Bezier point at t in [0, 1]
+      function evalQuad(t, p0, p1, p2) {
+        const mt = 1 - t;
+        return {
+          x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+          y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y
+        };
       }
 
-      // Iconic Li Auto Full-Screen Halo / Star-Ring Light Perimeter (理想星环灯包围整个页面)
-      function drawLiAutoStarRingBorder() {
-        if (config.starRingMode === 'off') return;
-        const w = state.w, h = state.h, fest = FESTIVALS[config.festival];
-        const inset = state.isPanoramic ? 8 : 10;
-        const bx = inset, by = inset;
-        const bw = w - inset * 2, bh = h - inset * 2;
-        const radius = Math.min(28, bh * 0.048);
-        const beat = audio.bassEnergy + audio.beatPulse * 0.28;
-        const surge = state.starRingSurge;
-        const breathe = 0.86 + 0.14 * Math.sin(state.time * 1.45) + beat * 0.28 + surge * 0.35;
+      // Draw a smooth sub-segment [t0, t1] along a quadratic Bezier curve
+      function traceQuadSegment(t0, t1, p0, p1, p2, steps = 28) {
+        ctx.beginPath();
+        for (let i = 0; i <= steps; i++) {
+          const t = t0 + (t1 - t0) * (i / steps);
+          const pt = evalQuad(t, p0, p1, p2);
+          if (i === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
+        }
+      }
 
-        const traceRing = () => {
-          ctx.beginPath();
-          ctx.roundRect(bx, by, bw, bh, radius);
-        };
+      // Authentic 2026 Li Auto i6 Floating Curved Star-Ring Light Blade (纯白贯穿星环主灯 + 熏黑灯槽 + 两侧标志性琥珀黄示宽小灯)
+      function drawLiAutoStarRingArc(p0, p1, p2, sc, beat, surge, isFlow) {
+        const amberTipEnd = 0.036;   // Left amber tip: [0.008 .. 0.036]
+        const whiteStart  = 0.048;   // Crisp dark optical gap: [0.036 .. 0.048]
+        const whiteEnd    = 0.952;   // Main continuous pure-white LED blade: [0.048 .. 0.952]
+        const amberRStart = 0.964;   // Crisp dark optical gap: [0.952 .. 0.964]
+        const amberREnd   = 0.992;   // Right amber tip: [0.964 .. 0.992]
 
         ctx.save();
-        // Layer 1: Wide soft cockpit ambient light wash spilling softly along all 4 screen edges
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // 1. Smoked-obsidian hidden optical channel (熏黑隐藏灯槽) for studio-grade high contrast
+        ctx.globalCompositeOperation = 'source-over';
+        traceQuadSegment(0.0, 1.0, p0, p1, p2, 40);
+        ctx.strokeStyle = 'rgba(2, 4, 8, 0.72)';
+        ctx.lineWidth = 11.5 * sc;
+        ctx.stroke();
+
+        // 2. Soft cool-white optical ambient halo spilling gently off the pure-white main Star-Ring
         ctx.globalCompositeOperation = 'screen';
-        const edgeGrad = ctx.createLinearGradient(0, 0, w, h);
-        edgeGrad.addColorStop(0, fest.barColorA);
-        edgeGrad.addColorStop(0.5, fest.barColorB);
-        edgeGrad.addColorStop(1, fest.barColorA);
+        const whiteBreathe = 0.88 + 0.12 * Math.sin(state.time * 1.4) + beat * 0.22 + surge * 0.32;
 
-        traceRing();
-        ctx.strokeStyle = edgeGrad;
-        ctx.globalAlpha = Math.min(0.45, 0.16 * breathe);
-        ctx.lineWidth = 24;
+        traceQuadSegment(whiteStart, whiteEnd, p0, p1, p2, 42);
+        ctx.strokeStyle = 'rgba(218, 236, 255, 0.26)';
+        ctx.lineWidth = (15 + beat * 6 + surge * 8) * sc;
+        ctx.globalAlpha = Math.min(0.65, 0.38 * whiteBreathe);
         ctx.stroke();
 
-        // Layer 2: Signature Li Auto frosted-acrylic optical diffuser tube
-        traceRing();
-        ctx.shadowColor = fest.accent;
-        ctx.shadowBlur = 18 + beat * 14 + surge * 16;
-        ctx.strokeStyle = edgeGrad;
-        ctx.globalAlpha = Math.min(0.85, 0.42 * breathe);
-        ctx.lineWidth = 7.5;
+        // 3. Signature Li Auto razor-uniform frosted diffuser + dazzling pure-white LED blade core
+        traceQuadSegment(whiteStart, whiteEnd, p0, p1, p2, 42);
+        ctx.shadowColor = 'rgba(225, 242, 255, 0.95)';
+        ctx.shadowBlur = (14 + beat * 8 + surge * 12) * sc;
+        ctx.strokeStyle = 'rgba(242, 249, 255, 0.92)';
+        ctx.lineWidth = 4.6 * sc;
+        ctx.globalAlpha = 0.95;
         ctx.stroke();
 
-        // Layer 3: Continuous seamless crystal-white / warm-champagne LED blade core
-        traceRing();
+        traceQuadSegment(whiteStart, whiteEnd, p0, p1, p2, 42);
         ctx.shadowColor = '#ffffff';
-        ctx.shadowBlur = 8 + beat * 6;
-        ctx.strokeStyle = config.festival === 'spring' || config.festival === 'campfire' ? '#fff7e6' : '#f4fbff';
-        ctx.globalAlpha = Math.min(0.98, 0.78 + beat * 0.16 + surge * 0.18);
-        ctx.lineWidth = 2.2;
+        ctx.shadowBlur = 5 * sc;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.6 * sc;
+        ctx.globalAlpha = 1;
         ctx.stroke();
         ctx.shadowBlur = 0;
 
-        // Layer 4: Symmetrical Li Auto Welcome Choreography Comets (top-center -> corners -> bottom-center)
-        if (config.starRingMode === 'flow') {
+        // 4. Authentic Li Auto Welcome Light Choreography (迎宾流光：中心向两侧柔滑延展纯白光浪)
+        if (isFlow) {
           ctx.globalCompositeOperation = 'lighter';
-          const drawSymComet = (headProgress, tailLen, alphaBoost, thickness, color) => {
-            const steps = 16;
-            for (const dir of [1, -1]) {
-              ctx.beginPath();
-              for (let s = 0; s <= steps; s++) {
-                const frac = s / steps;
-                const u = dir * (headProgress - frac * tailLen);
-                const pt = sampleStarRingPerimeter(u, bx, by, bw, bh, radius);
-                if (s === 0) ctx.moveTo(pt.x, pt.y);
-                else ctx.lineTo(pt.x, pt.y);
+          const drawWhiteSweep = (prog, span, alpha) => {
+            for (const dir of [-1, 1]) {
+              const tHead = 0.5 + dir * (prog * 0.452);
+              const tTail = 0.5 + dir * Math.max(0, (prog - span) * 0.452);
+              const a = Math.max(whiteStart, Math.min(whiteEnd, Math.min(tHead, tTail)));
+              const b = Math.max(whiteStart, Math.min(whiteEnd, Math.max(tHead, tTail)));
+              if (b - a < 0.004) continue;
+              const ptA = evalQuad(a, p0, p1, p2);
+              const ptB = evalQuad(b, p0, p1, p2);
+              const g = ctx.createLinearGradient(ptA.x, ptA.y, ptB.x, ptB.y);
+              if (dir > 0) {
+                g.addColorStop(0, 'rgba(255,255,255,0)');
+                g.addColorStop(0.65, 'rgba(235,247,255,0.85)');
+                g.addColorStop(1, 'rgba(255,255,255,1)');
+              } else {
+                g.addColorStop(0, 'rgba(255,255,255,1)');
+                g.addColorStop(0.35, 'rgba(235,247,255,0.85)');
+                g.addColorStop(1, 'rgba(255,255,255,0)');
               }
-              const headPt = sampleStarRingPerimeter(dir * headProgress, bx, by, bw, bh, radius);
-              const tailPt = sampleStarRingPerimeter(dir * (headProgress - tailLen), bx, by, bw, bh, radius);
-              const cg = ctx.createLinearGradient(headPt.x, headPt.y, tailPt.x, tailPt.y);
-              cg.addColorStop(0, `rgba(255, 255, 255, ${(0.95 * alphaBoost).toFixed(3)})`);
-              cg.addColorStop(0.35, color);
-              cg.addColorStop(1, 'rgba(255, 255, 255, 0)');
-              ctx.strokeStyle = cg;
-              ctx.lineWidth = thickness;
-              ctx.lineCap = 'round';
-              ctx.globalAlpha = Math.min(1, alphaBoost);
+              traceQuadSegment(a, b, p0, p1, p2, 14);
+              ctx.strokeStyle = g;
+              ctx.lineWidth = 6.2 * sc;
+              ctx.globalAlpha = Math.min(0.92, alpha);
               ctx.stroke();
-
-              // Luminous comet bead at head
-              const hg = ctx.createRadialGradient(headPt.x, headPt.y, 0.5, headPt.x, headPt.y, 14 * alphaBoost);
-              hg.addColorStop(0, 'rgba(255, 255, 255, 0.95)');
-              hg.addColorStop(0.45, color);
-              hg.addColorStop(1, 'rgba(255, 255, 255, 0)');
-              ctx.fillStyle = hg;
-              ctx.beginPath();
-              ctx.arc(headPt.x, headPt.y, 14 * alphaBoost, 0, Math.PI * 2);
-              ctx.fill();
             }
           };
 
-          // Primary silky symmetrical Star-Ring welcome flow
-          const prog1 = (state.time * (0.095 + beat * 0.04)) % 0.5;
-          drawSymComet(prog1, 0.085, 0.78 + beat * 0.22, 4.2, fest.accent);
+          // Continuous slow pure-white welcome breath gliding from center to both tips
+          const cycle = (state.time * (0.20 + beat * 0.09)) % 1.0;
+          drawWhiteSweep(cycle, 0.24, 0.46 + beat * 0.34);
 
-          // Fast radiant surge wave triggered by touch / festival action
+          // Dramatic unlock-welcome surge when triggering hero actions / switching scenes
           if (surge > 0.03) {
-            const progSurge = (1 - surge) * 0.5;
-            drawSymComet(progSurge, 0.11, surge, 6.2, fest.accent2);
+            drawWhiteSweep(1 - surge, 0.30, surge * 0.95);
           }
 
-          // Layer 5: Seamless continuous Li Auto Star-Ring music-reactive light-blade pulse (zero segmented gaps!)
+          // Subtle music-reactive brightness expansion at center of pure-white Star-Ring
           if (audio.isPlaying || audio.bassEnergy > 0.02) {
-            const energy = Math.min(1, audio.bassEnergy * 1.15 + audio.midEnergy * 0.45);
-            const spanW = (bw - radius * 2) * (0.28 + energy * 0.22);
-            const midX = w * 0.5;
-            const drawSeamlessRail = (ry) => {
-              const g = ctx.createLinearGradient(midX - spanW, ry, midX + spanW, ry);
-              g.addColorStop(0, 'rgba(255, 255, 255, 0)');
-              g.addColorStop(0.24, fest.barColorB);
-              g.addColorStop(0.5, '#ffffff');
-              g.addColorStop(0.76, fest.barColorA);
-              g.addColorStop(1, 'rgba(255, 255, 255, 0)');
-              ctx.strokeStyle = g;
-              ctx.lineCap = 'round';
-              ctx.globalAlpha = Math.min(0.68, 0.20 + energy * 0.52);
-              ctx.lineWidth = 6.5 + energy * 6;
-              ctx.beginPath();
-              ctx.moveTo(midX - spanW, ry);
-              ctx.lineTo(midX + spanW, ry);
-              ctx.stroke();
-
-              ctx.globalAlpha = Math.min(0.95, 0.45 + energy * 0.50);
-              ctx.lineWidth = 2.4;
-              ctx.beginPath();
-              ctx.moveTo(midX - spanW * 0.72, ry);
-              ctx.lineTo(midX + spanW * 0.72, ry);
-              ctx.stroke();
-            };
-            drawSeamlessRail(by);
-            drawSeamlessRail(by + bh);
+            const en = Math.min(1, audio.bassEnergy * 1.15 + audio.midEnergy * 0.4);
+            const halfSpan = 0.14 + en * 0.26;
+            const tL = 0.5 - halfSpan, tR = 0.5 + halfSpan;
+            const pL = evalQuad(tL, p0, p1, p2), pR = evalQuad(tR, p0, p1, p2);
+            const mg = ctx.createLinearGradient(pL.x, pL.y, pR.x, pR.y);
+            mg.addColorStop(0, 'rgba(255,255,255,0)');
+            mg.addColorStop(0.5, 'rgba(255,255,255,0.92)');
+            mg.addColorStop(1, 'rgba(255,255,255,0)');
+            traceQuadSegment(tL, tR, p0, p1, p2, 20);
+            ctx.strokeStyle = mg;
+            ctx.lineWidth = (6 + en * 7) * sc;
+            ctx.globalAlpha = 0.22 + en * 0.44;
+            ctx.stroke();
           }
         }
+
+        // 5. Dual Iconic Amber-Orange Side Marker Tips (理想 i6 星环灯两侧标志性琥珀黄示宽小灯段)
+        const amberPulse = isFlow
+          ? (0.78 + 0.22 * Math.sin(state.time * 2.4) + beat * 0.26 + surge * 0.45)
+          : 0.96;
+        const drawAmberTip = (ta, tb) => {
+          // Outer warm amber optical glow
+          ctx.globalCompositeOperation = 'screen';
+          traceQuadSegment(ta, tb, p0, p1, p2, 8);
+          ctx.shadowColor = '#ff7b00';
+          ctx.shadowBlur = (16 + beat * 8 + surge * 14) * sc;
+          ctx.strokeStyle = '#ff8c14';
+          ctx.lineWidth = 6.2 * sc;
+          ctx.globalAlpha = Math.min(1, 0.78 * amberPulse);
+          ctx.stroke();
+
+          // Crisp hot amber-gold LED filament core
+          ctx.globalCompositeOperation = 'source-over';
+          traceQuadSegment(ta, tb, p0, p1, p2, 8);
+          ctx.shadowColor = '#ffae33';
+          ctx.shadowBlur = 6 * sc;
+          ctx.strokeStyle = '#ffd57a';
+          ctx.lineWidth = 2.9 * sc;
+          ctx.globalAlpha = Math.min(1, 0.94 * amberPulse);
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        };
+
+        drawAmberTip(0.008, amberTipEnd);
+        drawAmberTip(amberRStart, amberREnd);
+
         ctx.restore();
+      }
+
+      // Full-Screen Embracing Li Auto i6 Star-Ring Light Framing Top & Bottom of the Viewport
+      function drawLiAutoStarRingBorder() {
+        if (config.starRingMode === 'off') return;
+        const w = state.w, h = state.h;
+        const sc = Math.max(0.78, Math.min(1.55, h / 720));
+        const beat = audio.bassEnergy + audio.beatPulse * 0.28;
+        const surge = state.starRingSurge;
+        const isFlow = config.starRingMode === 'flow';
+
+        const marginX = w * (state.isPanoramic ? 0.022 : 0.032);
+        const bow = Math.min(14, h * (state.isPanoramic ? 0.020 : 0.016));
+
+        // Top Sweeping Li Auto i6 Star-Ring Arc (ends subtly upturned, graceful flat-bow center)
+        const topTipY = state.isPanoramic ? 7 : 9;
+        const topP0 = { x: marginX, y: topTipY };
+        const topP1 = { x: w * 0.5, y: topTipY + bow * 1.45 };
+        const topP2 = { x: w - marginX, y: topTipY };
+        drawLiAutoStarRingArc(topP0, topP1, topP2, sc, beat, surge, isFlow);
+
+        // Bottom Embracing Mirrored Li Auto i6 Star-Ring Arc (cradling the entire screen & dock from below)
+        const botCenterY = h - (state.isPanoramic ? 7 : 9);
+        const botTipY = botCenterY - bow * 0.72;
+        const botP0 = { x: marginX, y: botTipY };
+        const botP1 = { x: w * 0.5, y: botCenterY + bow * 0.72 };
+        const botP2 = { x: w - marginX, y: botTipY };
+        drawLiAutoStarRingArc(botP0, botP1, botP2, sc, beat, surge, isFlow);
       }
 
       function drawAudioSpectrumVisualizer() {
