@@ -4,22 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>星环岁时极光 · 节日音律座舱 | 理想大屏AI创意大赛</title>
-  <meta name="description" content="专为理想汽车全景屏与双联屏打造的节日极光音律座舱：支持元旦跨年、丁未新春、梅雪节气、露营篝火四大节日交互主景，内置四首原创成品音乐与实时FFT频谱音律跳动。原创作者：老田有理想啊。" />
+  <meta name="description" content="专为理想汽车全景屏与双联屏打造的节日极光音律座舱：支持元旦跨年、丁未新春、梅雪节气、露营篝火四大节日交互主景，内置四首64步原创空间混响音乐与实时FFT音律跳动。原创作者：老田有理想啊。" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2303060c'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23f2cb78' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%234be8b8'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg-oled: #020408;
-      --glass: rgba(10, 15, 22, 0.76);
-      --glass-strong: rgba(12, 17, 26, 0.96);
+      --glass: rgba(10, 15, 22, 0.64);
+      --glass-strong: rgba(11, 16, 25, 0.94);
       --border-hairline: rgba(242, 203, 120, 0.28);
-      --border-subtle: rgba(255, 255, 255, 0.13);
+      --border-subtle: rgba(255, 255, 255, 0.14);
       --aurora: #4be8b8;
       --gold: #f2cb78;
       --gold-bright: #ffe6aa;
       --cinnabar: #e65540;
+      --cap-accent: #ffe08a;
+      --cap-border: rgba(242, 203, 120, 0.24);
       --text-primary: #f6f8fa;
-      --text-secondary: rgba(230, 238, 245, 0.74);
-      --text-muted: rgba(202, 216, 228, 0.5);
+      --text-secondary: rgba(232, 240, 248, 0.80);
+      --text-muted: rgba(206, 220, 232, 0.58);
       --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif CN", Georgia, serif;
       --font-sans: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
     }
@@ -107,13 +109,15 @@
       font-weight: 600;
       letter-spacing: 0.14em;
       color: var(--gold-bright);
-      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 2px 16px rgba(0, 0, 0, 0.92), 0 0 20px rgba(242, 203, 120, 0.22);
     }
     .title-block p {
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin-top: 2px;
+      font-family: var(--font-serif);
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+      color: rgba(232, 240, 248, 0.72);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.95);
+      margin-top: 3px;
     }
 
     .top-actions {
@@ -146,7 +150,7 @@
       transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
     }
 
-    .glass-btn:hover { background: rgba(22, 30, 44, 0.92); border-color: var(--border-hairline); }
+    .glass-btn:hover { background: rgba(22, 30, 44, 0.88); border-color: var(--border-hairline); }
     .glass-btn:active { transform: scale(0.95); }
     .glass-btn.active { border-color: rgba(242, 203, 120, 0.65); background: rgba(242, 203, 120, 0.18); color: var(--gold-bright); }
     .glass-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
@@ -160,25 +164,26 @@
       pointer-events: none;
       transition: opacity 0.28s ease;
     }
-    #stage-frame.zen-mode #btn-exit-zen { opacity: 0.58; pointer-events: auto; }
+    #stage-frame.zen-mode #btn-exit-zen { opacity: 0.62; pointer-events: auto; }
     #stage-frame.zen-mode #btn-exit-zen:hover { opacity: 1; }
 
-    /* Floating Seasonal & Countdown Capsule */
+    /* Floating Translucent Seasonal & Countdown Capsule */
     #capsule-info {
       position: absolute;
-      top: 13%;
+      top: 12.5%;
       left: 50%;
       transform: translateX(-50%);
       text-align: center;
       pointer-events: none;
       z-index: 15;
-      padding: 11px 22px;
+      padding: 11px 24px;
       border-radius: 18px;
-      background: rgba(4, 8, 15, 0.58);
-      border: 1px solid rgba(242, 203, 120, 0.2);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      transition: all 0.3s ease;
+      background: rgba(5, 9, 16, 0.28);
+      border: 1px solid var(--cap-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.24);
+      transition: opacity 0.3s ease, border-color 0.35s ease;
       max-width: 90%;
     }
 
@@ -188,8 +193,8 @@
       right: 3.2%;
       transform: translateY(-56%);
       text-align: right;
-      max-width: 270px;
-      padding: 11px 16px;
+      max-width: 280px;
+      padding: 11px 18px;
     }
 
     #capsule-info.hidden { opacity: 0; }
@@ -198,8 +203,10 @@
       font-family: var(--font-serif);
       font-size: 12px;
       letter-spacing: 0.2em;
-      color: var(--aurora);
+      color: var(--cap-accent);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
       margin-bottom: 4px;
+      transition: color 0.35s ease;
     }
 
     .cap-countdown {
@@ -209,7 +216,7 @@
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.06em;
       color: var(--gold-bright);
-      text-shadow: 0 0 20px rgba(242, 203, 120, 0.36);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.78), 0 0 22px rgba(242, 203, 120, 0.36);
       line-height: 1.15;
     }
 
@@ -218,26 +225,8 @@
       font-family: var(--font-serif);
       font-size: 12px;
       letter-spacing: 0.14em;
-      color: var(--text-secondary);
-    }
-
-    /* Interactive Hint */
-    #touch-hint {
-      position: absolute;
-      bottom: 74px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(8, 13, 20, 0.72);
-      border: 1px solid rgba(242, 203, 120, 0.26);
-      color: var(--text-secondary);
-      font-size: 12px;
-      letter-spacing: 0.06em;
-      pointer-events: none;
-      z-index: 18;
-      white-space: nowrap;
-      transition: opacity 0.45s ease;
+      color: rgba(238, 244, 250, 0.84);
+      text-shadow: 0 1px 10px rgba(0, 0, 0, 0.88);
     }
 
     /* Bottom Floating Interactive Dock */
@@ -249,14 +238,14 @@
       z-index: 25;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       padding: 6px 8px;
       border-radius: 999px;
-      background: rgba(9, 14, 21, 0.82);
-      border: 1px solid rgba(242, 203, 120, 0.26);
+      background: rgba(8, 13, 21, 0.76);
+      border: 1px solid rgba(242, 203, 120, 0.24);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.68);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
       max-width: calc(100% - 20px);
       overflow-x: auto;
       scrollbar-width: none;
@@ -268,8 +257,8 @@
       padding: 0 13px;
       border-radius: 999px;
       border: 1px solid transparent;
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+      color: rgba(244, 248, 252, 0.92);
       font-size: 12.5px;
       font-weight: 500;
       letter-spacing: 0.03em;
@@ -282,23 +271,30 @@
       transition: all 0.18s ease;
     }
 
-    .dock-pill:hover { background: rgba(255, 255, 255, 0.12); border-color: rgba(255, 255, 255, 0.16); }
+    .dock-pill svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      opacity: 0.92;
+    }
+
+    .dock-pill:hover { background: rgba(255, 255, 255, 0.13); border-color: rgba(255, 255, 255, 0.18); color: #ffffff; }
     .dock-pill:active { transform: scale(0.95); }
     .dock-pill.warm {
       background: linear-gradient(135deg, rgba(242, 203, 120, 0.28) 0%, rgba(230, 85, 64, 0.22) 100%);
-      border-color: rgba(242, 203, 120, 0.55);
+      border-color: rgba(242, 203, 120, 0.56);
       color: var(--gold-bright);
       font-weight: 600;
     }
     .dock-pill.music-playing {
       background: linear-gradient(135deg, rgba(75, 232, 184, 0.26) 0%, rgba(87, 220, 255, 0.18) 100%);
       border-color: rgba(75, 232, 184, 0.65);
-      color: #a6ffdf;
+      color: #a8ffe0;
       font-weight: 600;
     }
     .dock-pill.active {
-      background: rgba(242, 203, 120, 0.2);
-      border-color: rgba(242, 203, 120, 0.58);
+      background: rgba(242, 203, 120, 0.22);
+      border-color: rgba(242, 203, 120, 0.62);
       color: var(--gold-bright);
       font-weight: 600;
     }
@@ -321,9 +317,9 @@
       background: currentColor;
       transition: height 0.12s ease;
     }
-    .dock-pill.music-playing .mini-eq span:nth-child(1) { animation: eqBounce 0.65s infinite alternate; }
-    .dock-pill.music-playing .mini-eq span:nth-child(2) { animation: eqBounce 0.45s 0.15s infinite alternate; }
-    .dock-pill.music-playing .mini-eq span:nth-child(3) { animation: eqBounce 0.55s 0.3s infinite alternate; }
+    .dock-pill.music-playing .mini-eq span:nth-child(1) { animation: eqBounce 0.62s infinite alternate; }
+    .dock-pill.music-playing .mini-eq span:nth-child(2) { animation: eqBounce 0.44s 0.15s infinite alternate; }
+    .dock-pill.music-playing .mini-eq span:nth-child(3) { animation: eqBounce 0.54s 0.28s infinite alternate; }
     @keyframes eqBounce {
       0% { height: 3px; }
       100% { height: 12px; }
@@ -335,7 +331,7 @@
       bottom: 70px;
       left: 50%;
       transform: translateX(-50%) translateY(12px);
-      width: min(490px, 92%);
+      width: min(510px, 92%);
       padding: 18px 20px;
       border-radius: 20px;
       background: var(--glass-strong);
@@ -378,13 +374,13 @@
     .track-card:hover { background: rgba(255, 255, 255, 0.09); border-color: var(--border-hairline); }
     .track-card.active {
       background: linear-gradient(135deg, rgba(75, 232, 184, 0.18) 0%, rgba(242, 203, 120, 0.14) 100%);
-      border-color: rgba(75, 232, 184, 0.6);
+      border-color: rgba(75, 232, 184, 0.62);
     }
     .track-name { font-size: 13px; font-weight: 700; color: var(--gold-bright); }
     .track-meta { font-size: 11px; color: var(--text-muted); }
 
     .mixer-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; }
-    .mixer-label { font-size: 13px; color: var(--text-primary); min-width: 102px; }
+    .mixer-label { font-size: 13px; color: var(--text-primary); min-width: 106px; }
     .mixer-slider { flex: 1; accent-color: var(--gold); cursor: pointer; }
     .mixer-val { font-size: 12px; color: var(--text-muted); min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -416,7 +412,7 @@
     }
     .fortune-rank { display: inline-block; padding: 4px 14px; border-radius: 999px; background: rgba(217, 82, 64, 0.22); border: 1px solid rgba(242, 203, 120, 0.45); color: var(--gold-bright); font-family: var(--font-serif); font-size: 12px; letter-spacing: 0.2em; margin-bottom: 10px; }
     .fortune-title { font-family: var(--font-serif); font-size: 28px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold-bright); margin-bottom: 10px; }
-    .fortune-verse { font-family: var(--font-serif); font-size: 14px; color: var(--text-primary); line-height: 1.7; letter-spacing: 0.1em; margin-bottom: 12px; }
+    .fortune-verse { font-family: var(--font-serif); font-size: 14px; color: var(--text-primary); line-height: 1.75; letter-spacing: 0.1em; margin-bottom: 12px; }
     .fortune-tip { padding: 10px 14px; border-radius: 12px; background: rgba(75, 232, 184, 0.09); border: 1px solid rgba(75, 232, 184, 0.24); font-size: 12px; color: var(--aurora); margin-bottom: 18px; line-height: 1.5; }
     .fortune-actions { display: flex; gap: 10px; justify-content: center; }
     .btn-gold { height: 40px; padding: 0 20px; border-radius: 999px; border: none; background: linear-gradient(135deg, #f6d48a 0%, #cf9844 100%); color: #160e04; font-size: 13px; font-weight: 700; cursor: pointer; }
@@ -446,7 +442,6 @@
     .creator-row:last-child { margin-bottom: 0; }
     .creator-label { font-size: 12px; color: var(--text-secondary); }
     .creator-value { font-size: 14px; font-weight: 700; color: var(--gold-bright); letter-spacing: 0.04em; }
-    .creator-note { font-size: 12px; color: var(--text-secondary); line-height: 1.5; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.08); }
     .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
     .setting-row:last-of-type { border-bottom: none; }
     .setting-info { display: flex; flex-direction: column; gap: 2px; }
@@ -462,7 +457,6 @@
     #stage-frame.compact-height .glass-btn { height: 34px; padding: 0 11px; font-size: 12px; }
     #stage-frame.compact-height #dock-bottom { bottom: 8px; padding: 4px 6px; gap: 5px; }
     #stage-frame.compact-height .dock-pill { height: 31px; padding: 0 10px; font-size: 11.5px; }
-    #stage-frame.compact-height #touch-hint { bottom: 52px; font-size: 11px; }
     #stage-frame.compact-height .cap-countdown { font-size: 19px; }
 
     @media (max-width: 720px) {
@@ -471,9 +465,9 @@
       .setting-row { flex-direction: column; align-items: flex-start; }
       .track-grid { grid-template-columns: 1fr; }
     }
-  
-    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
-    #hud-top, #capsule-info, #touch-hint, #dock-bottom, .drawer-panel, .modal-card {
+
+    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen & modals) */
+    #hud-top, #capsule-info, #dock-bottom, .drawer-panel, .fortune-card, .settings-sheet, #btn-exit-zen {
       zoom: var(--ui-scale, 1);
     }
   </style>
@@ -487,7 +481,7 @@
       <header id="hud-top" class="ui-chrome">
         <div class="title-block">
           <h1 id="main-heading">星环岁时极光 · 2027 元旦音律</h1>
-          <p id="sub-heading">请于驻车状态下体验 · 点击播放成品音乐观看频谱跳动 · 轻划夜空拨奏极光</p>
+          <p id="sub-heading">星河长明 · 鎏金星环沉浸座舱</p>
         </div>
         <div class="top-actions">
           <button id="btn-zen" class="glass-btn" type="button" title="纯享沉浸模式">
@@ -510,36 +504,34 @@
       <!-- Floating Seasonal & Countdown Capsule -->
       <section id="capsule-info" aria-live="polite">
         <div class="cap-kicker" id="cap-kicker">2027 元旦盛典 · 距跨年</div>
-        <div class="cap-countdown" id="cap-countdown">02天 08:40:00</div>
+        <div class="cap-countdown" id="cap-countdown">00天 00:00:00</div>
         <div class="cap-poem" id="cap-poem">星河长明迎新岁 · 音律随光舞长空</div>
       </section>
-
-      <div id="touch-hint" class="ui-chrome">🎵 点击下方「播放音乐」唤醒星环频谱跳动 · 轻触主景触发节日特效</div>
 
       <!-- Built-in Music & Ambient Mixer Drawer -->
       <div id="drawer-music" class="drawer-panel" role="dialog" aria-label="内置原创乐库与声景混音台">
         <div class="drawer-head">
-          <span class="drawer-title">内置原创乐库 &amp; 声景混音（100% 本地实时合成）</span>
-          <button class="drawer-close" type="button" id="btn-close-music">×</button>
+          <span class="drawer-title">原创乐库 &amp; 声景混音</span>
+          <button class="drawer-close" type="button" id="btn-close-music" aria-label="关闭乐库">×</button>
         </div>
         <div class="track-grid" id="track-grid"></div>
         <div class="mixer-row">
-          <span class="mixer-label">🎵 乐曲主音量</span>
+          <span class="mixer-label">乐曲主音量</span>
           <input class="mixer-slider" id="mix-music" type="range" min="0" max="100" value="78" />
           <span class="mixer-val" id="val-music">78%</span>
         </div>
         <div class="mixer-row">
-          <span class="mixer-label">🔥 暖炉 / 氛围声</span>
+          <span class="mixer-label">暖炉氛围声</span>
           <input class="mixer-slider" id="mix-fire" type="range" min="0" max="100" value="30" />
           <span class="mixer-val" id="val-fire">30%</span>
         </div>
         <div class="mixer-row">
-          <span class="mixer-label">❄️ 夜雪松风声</span>
+          <span class="mixer-label">夜雪松风声</span>
           <input class="mixer-slider" id="mix-wind" type="range" min="0" max="100" value="22" />
           <span class="mixer-val" id="val-wind">22%</span>
         </div>
         <div class="mixer-row">
-          <span class="mixer-label">✨ 指尖极光竖琴</span>
+          <span class="mixer-label">极光竖琴音</span>
           <input class="mixer-slider" id="mix-harp" type="range" min="0" max="100" value="75" />
           <span class="mixer-val" id="val-harp">75%</span>
         </div>
@@ -549,17 +541,38 @@
       <nav id="dock-bottom" class="ui-chrome" aria-label="节日场景与音乐律动控制栏">
         <button class="dock-pill" id="btn-play-music" type="button">
           <span class="mini-eq" aria-hidden="true"><span></span><span></span><span></span></span>
-          <span id="play-music-label">▶ 播放音乐</span>
+          <span id="play-music-label">播放音乐</span>
         </button>
-        <button class="dock-pill" id="btn-open-music" type="button">🎼 曲库</button>
+        <button class="dock-pill" id="btn-open-music" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <span>曲库</span>
+        </button>
         <div class="dock-sep"></div>
-        <button class="dock-pill active" type="button" data-festival="newyear">🎊 元旦跨年</button>
-        <button class="dock-pill" type="button" data-festival="spring">🧧 丁未新春</button>
-        <button class="dock-pill" type="button" data-festival="solstice">🌸 梅雪节气</button>
-        <button class="dock-pill" type="button" data-festival="campfire">🔥 露营篝火</button>
+        <button class="dock-pill active" type="button" data-festival="newyear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffe08a" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="2.2" fill="#57dcff" stroke="none"/></svg>
+          <span>元旦跨年</span>
+        </button>
+        <button class="dock-pill" type="button" data-festival="spring">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ff8a6b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="6.5" ry="7.5"/><path d="M9 4.5h6M9 19.5h6M12 2v2.5M12 19.5V22"/></svg>
+          <span>丁未新春</span>
+        </button>
+        <button class="dock-pill" type="button" data-festival="solstice">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ff9cae" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.2" r="2.8"/><circle cx="16.6" cy="10.6" r="2.8"/><circle cx="14.8" cy="16" r="2.8"/><circle cx="9.2" cy="16" r="2.8"/><circle cx="7.4" cy="10.6" r="2.8"/><circle cx="12" cy="12.2" r="1.6" fill="#ffe699" stroke="none"/></svg>
+          <span>梅雪节气</span>
+        </button>
+        <button class="dock-pill" type="button" data-festival="campfire">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#ffb85c" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.4 3 4.8 5.2 4.8 9a4.8 4.8 0 1 1-9.6 0c0-2.1 1-3.9 2.3-5.3.2 1.4 1.1 2.2 1.8 2.2-.3-2.1.2-4.2.7-5.9z"/><path d="M6 20l12-2M6 18l12 2"/></svg>
+          <span>露营篝火</span>
+        </button>
         <div class="dock-sep"></div>
-        <button class="dock-pill warm" id="btn-hero-action" type="button">🎊 迎新礼炮</button>
-        <button class="dock-pill" id="btn-fortune" type="button">🎋 吉签</button>
+        <button class="dock-pill warm" id="btn-hero-action" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 3l.8 2.2L22 6l-2.2.8L19 9l-.8-2.2L16 6l2.2-.8L19 3z"/></svg>
+          <span id="hero-action-label">迎新礼炮</span>
+        </button>
+        <button class="dock-pill" id="btn-fortune" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f2cb78" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M12 7v10M9.5 10h5"/></svg>
+          <span>吉签</span>
+        </button>
       </nav>
 
       <!-- Travel Fortune Slip Modal -->
@@ -568,7 +581,7 @@
           <div class="fortune-rank" id="fortune-rank">上上签 · 2027 新春吉运</div>
           <h2 class="fortune-title" id="fortune-title">满电出发</h2>
           <p class="fortune-verse" id="fortune-verse">山海万里皆坦途，星环相伴灯火明。<br/>冬夜听乐迎新岁，岁岁安澜满载归。</p>
-          <div class="fortune-tip" id="fortune-tip">今日宜：播放一曲迎新乐章 · 零重力小憩看极光</div>
+          <div class="fortune-tip" id="fortune-tip">今日宜：聆听《2027 星河迎新曲》 · 满电开启好心情</div>
           <div class="fortune-actions">
             <button class="btn-gold" type="button" id="btn-redraw-fortune">再抽一签</button>
             <button class="glass-btn" type="button" id="btn-close-fortune">收下祝福</button>
@@ -598,14 +611,14 @@
           <div class="setting-row">
             <div class="setting-info">
               <span class="setting-name">当前屏幕适配状态</span>
-              <span class="setting-hint">全景屏三区环抱展开，双联屏单屏黄金居中</span>
+              <span class="setting-hint">全景屏三区环抱展开，单屏双联屏黄金居中</span>
             </div>
             <span class="screen-badge" id="settings-screen-badge">自动适配</span>
           </div>
 
           <div class="setting-row">
             <div class="setting-info">
-              <span class="setting-name">屏幕比例视图（方便演示测试）</span>
+              <span class="setting-name">屏幕比例视图</span>
               <span class="setting-hint">车机上保持「自动填满」即可全屏沉浸</span>
             </div>
             <div class="seg-group" id="seg-viewport">
@@ -618,11 +631,11 @@
           <div class="setting-row">
             <div class="setting-info">
               <span class="setting-name">音律可视化样式</span>
-              <span class="setting-hint">音乐播放时实时随节拍跳动的频谱呈现形态</span>
+              <span class="setting-hint">随乐曲节拍实时律动的声画呈现形态</span>
             </div>
             <div class="seg-group" id="seg-viz">
-              <button class="seg-btn active" type="button" data-val="both">星环+天际频谱</button>
-              <button class="seg-btn" type="button" data-val="horizon">仅天际流光柱</button>
+              <button class="seg-btn active" type="button" data-val="both">星环+双翼频谱</button>
+              <button class="seg-btn" type="button" data-val="horizon">仅双翼频谱</button>
               <button class="seg-btn" type="button" data-val="ring">仅星环脉冲</button>
             </div>
           </div>
@@ -630,10 +643,11 @@
           <div class="setting-row">
             <div class="setting-info">
               <span class="setting-name">岁时倒计时胶囊</span>
-              <span class="setting-hint">切换 2027 元旦、2027 农历春节或隐藏浮层</span>
+              <span class="setting-hint">自动随节日切换，或手动指定倒计时目标</span>
             </div>
             <div class="seg-group" id="seg-countdown">
-              <button class="seg-btn active" type="button" data-val="newyear">2027元旦</button>
+              <button class="seg-btn active" type="button" data-val="auto">随场景</button>
+              <button class="seg-btn" type="button" data-val="newyear">2027元旦</button>
               <button class="seg-btn" type="button" data-val="spring">2027春节</button>
               <button class="seg-btn" type="button" data-val="off">隐藏</button>
             </div>
@@ -659,178 +673,277 @@
       'use strict';
 
       /* =========================================================
-         1. Festive Stages & Built-in Original Composed Tracks
+         1. Festive Stages & Built-in 64-Step Original Compositions
       ========================================================= */
       const FESTIVALS = {
         newyear: {
           title: '星环岁时极光 · 2027 元旦音律',
-          actionLabel: '🎊 迎新礼炮',
+          subtitle: '星河长明 · 鎏金星环沉浸座舱',
+          actionLabel: '迎新礼炮',
           kicker: '2027 元旦盛典 · 距跨年',
           poem: '星河长明迎新岁 · 音律随光舞长空',
-          skyTop: '#03050c', skyMid: '#0a1326', skyBot: '#181826',
+          countdownTarget: 'newyear',
+          skyTop: '#03050d', skyMid: '#09152b', skyBot: '#152036',
+          lakeTop: '#07101f', lakeBot: '#020408',
+          mountainFar: '#0b182e', mountainMid: '#071020', mountainNear: '#040812',
+          capAccent: '#ffe08a',
+          capBorder: 'rgba(242, 203, 120, 0.28)',
           ribbons: [
-            ['rgba(246, 206, 118, 0.34)', 'rgba(218, 134, 58, 0.11)'],
-            ['rgba(76, 224, 245, 0.28)',  'rgba(52, 138, 210, 0.08)'],
-            ['rgba(82, 232, 184, 0.22)',  'rgba(242, 203, 120, 0.06)']
+            { top: 'rgba(248, 212, 126, 0.0)', mid: 'rgba(248, 208, 118, 0.34)', low: 'rgba(218, 134, 58, 0.14)', amp: 34, freq: 0.0028, speed: 0.36, yFrac: 0.28, hFrac: 0.36 },
+            { top: 'rgba(72, 224, 248, 0.0)',  mid: 'rgba(76, 224, 248, 0.30)',  low: 'rgba(42, 138, 214, 0.12)', amp: 28, freq: 0.0036, speed: -0.28, yFrac: 0.42, hFrac: 0.34 },
+            { top: 'rgba(75, 232, 184, 0.0)',  mid: 'rgba(82, 232, 184, 0.22)',  low: 'rgba(242, 203, 120, 0.08)', amp: 22, freq: 0.0022, speed: 0.22, yFrac: 0.54, hFrac: 0.28 }
           ],
           accent: '#ffe08a',
+          accent2: '#57dcff',
           barColorA: '#f2cb78',
           barColorB: '#57dcff',
+          lakeGlow: 'rgba(255, 220, 132, 0.22)',
           defaultTrack: 0
         },
         spring: {
           title: '星环岁时极光 · 丁未新春雅乐',
-          actionLabel: '🧧 点亮春灯',
-          kicker: '2027 丁未新春 · 恭贺新禧',
+          subtitle: '朱灯映雪 · 东方丝竹沉浸座舱',
+          actionLabel: '点亮春灯',
+          kicker: '丁未新春 · 距 2027 农历春节',
           poem: '朱灯映雪千门暖 · 丝竹迎春万象新',
-          skyTop: '#060306', skyMid: '#180c10', skyBot: '#291412',
+          countdownTarget: 'spring',
+          skyTop: '#080306', skyMid: '#1c0b10', skyBot: '#2d1414',
+          lakeTop: '#16090c', lakeBot: '#040204',
+          mountainFar: '#241012', mountainMid: '#17090c', mountainNear: '#0b0406',
+          capAccent: '#ff9d7a',
+          capBorder: 'rgba(255, 136, 98, 0.34)',
           ribbons: [
-            ['rgba(240, 102, 74, 0.30)',  'rgba(190, 56, 44, 0.10)'],
-            ['rgba(246, 204, 116, 0.30)', 'rgba(214, 134, 52, 0.09)'],
-            ['rgba(255, 178, 96, 0.20)',  'rgba(180, 62, 48, 0.06)']
+            { top: 'rgba(246, 102, 74, 0.0)',  mid: 'rgba(242, 104, 72, 0.30)',  low: 'rgba(186, 48, 38, 0.14)',  amp: 32, freq: 0.0027, speed: 0.32, yFrac: 0.28, hFrac: 0.36 },
+            { top: 'rgba(248, 206, 118, 0.0)', mid: 'rgba(248, 206, 118, 0.30)', low: 'rgba(218, 132, 48, 0.12)', amp: 26, freq: 0.0034, speed: -0.24, yFrac: 0.43, hFrac: 0.32 },
+            { top: 'rgba(255, 168, 92, 0.0)',  mid: 'rgba(255, 164, 88, 0.20)',  low: 'rgba(176, 56, 42, 0.08)',  amp: 20, freq: 0.0023, speed: 0.20, yFrac: 0.55, hFrac: 0.26 }
           ],
-          accent: '#ff8a6b',
+          accent: '#ff8e6b',
+          accent2: '#f6d180',
           barColorA: '#ff6e52',
           barColorB: '#f6cf7c',
+          lakeGlow: 'rgba(255, 112, 72, 0.26)',
           defaultTrack: 1
         },
         solstice: {
           title: '星环岁时极光 · 梅雪节气诗境',
-          actionLabel: '🌸 落梅飘雪',
+          subtitle: '暗香浮雪 · 极光清韵沉浸座舱',
+          actionLabel: '落梅飘雪',
           kicker: '小寒岁暮 · 梅雪知春',
           poem: '暗香浮动月黄昏 · 极光轻拂雪枝寒',
-          skyTop: '#02060c', skyMid: '#071822', skyBot: '#102429',
+          countdownTarget: 'newyear',
+          skyTop: '#02070d', skyMid: '#071a26', skyBot: '#102730',
+          lakeTop: '#071821', lakeBot: '#020509',
+          mountainFar: '#0d222d', mountainMid: '#08161f', mountainNear: '#040b11',
+          capAccent: '#ffb2c2',
+          capBorder: 'rgba(255, 166, 184, 0.30)',
           ribbons: [
-            ['rgba(68, 232, 188, 0.34)', 'rgba(42, 165, 152, 0.10)'],
-            ['rgba(128, 224, 245, 0.24)','rgba(54, 140, 176, 0.08)'],
-            ['rgba(255, 166, 178, 0.18)','rgba(72, 198, 168, 0.06)']
+            { top: 'rgba(68, 232, 188, 0.0)',  mid: 'rgba(68, 232, 188, 0.32)',  low: 'rgba(38, 165, 152, 0.13)', amp: 34, freq: 0.0026, speed: 0.30, yFrac: 0.27, hFrac: 0.38 },
+            { top: 'rgba(130, 224, 248, 0.0)', mid: 'rgba(128, 224, 245, 0.24)', low: 'rgba(54, 140, 178, 0.10)', amp: 26, freq: 0.0035, speed: -0.22, yFrac: 0.43, hFrac: 0.32 },
+            { top: 'rgba(255, 158, 178, 0.0)', mid: 'rgba(255, 156, 176, 0.20)', low: 'rgba(72, 198, 168, 0.07)', amp: 20, freq: 0.0021, speed: 0.18, yFrac: 0.56, hFrac: 0.25 }
           ],
-          accent: '#ff9cae',
+          accent: '#ff9eb2',
+          accent2: '#4be8b8',
           barColorA: '#4be8b8',
           barColorB: '#ff9cae',
+          lakeGlow: 'rgba(255, 148, 172, 0.20)',
           defaultTrack: 2
         },
         campfire: {
           title: '星环数字篝火 · 极光露营小憩',
-          actionLabel: '🔥 添柴旺火',
+          subtitle: '雪夜围炉 · 零重力小憩座舱',
+          actionLabel: '添柴旺火',
           kicker: '冬夜露营 · 围炉小憩',
           poem: '炉火照天地 · 极光入星河',
-          skyTop: '#02050a', skyMid: '#071620', skyBot: '#141e22',
+          countdownTarget: 'newyear',
+          skyTop: '#02060c', skyMid: '#071822', skyBot: '#122228',
+          lakeTop: '#0a141c', lakeBot: '#020408',
+          mountainFar: '#0d1d27', mountainMid: '#07131a', mountainNear: '#04090e',
+          capAccent: '#ffc578',
+          capBorder: 'rgba(255, 184, 92, 0.30)',
           ribbons: [
-            ['rgba(52, 232, 178, 0.34)', 'rgba(34, 175, 165, 0.11)'],
-            ['rgba(88, 224, 245, 0.26)', 'rgba(42, 148, 175, 0.08)'],
-            ['rgba(242, 203, 120, 0.22)','rgba(65, 205, 160, 0.06)']
+            { top: 'rgba(52, 232, 178, 0.0)',  mid: 'rgba(54, 232, 178, 0.32)',  low: 'rgba(34, 175, 165, 0.13)', amp: 32, freq: 0.0027, speed: 0.30, yFrac: 0.26, hFrac: 0.36 },
+            { top: 'rgba(88, 224, 245, 0.0)',  mid: 'rgba(88, 224, 245, 0.25)',  low: 'rgba(42, 148, 175, 0.10)', amp: 24, freq: 0.0033, speed: -0.24, yFrac: 0.41, hFrac: 0.32 },
+            { top: 'rgba(242, 203, 120, 0.0)', mid: 'rgba(242, 203, 120, 0.18)', low: 'rgba(65, 205, 160, 0.06)', amp: 20, freq: 0.0022, speed: 0.18, yFrac: 0.54, hFrac: 0.25 }
           ],
           accent: '#ffb85c',
+          accent2: '#4be8b8',
           barColorA: '#ff9e4a',
           barColorB: '#4be8b8',
+          lakeGlow: 'rgba(255, 152, 64, 0.28)',
           defaultTrack: 3
         }
       };
 
-      // MIDI to Frequency helper
       const m2f = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
-      // 4 Original Full Polyphonic Looping Compositions (Zero External Audio Files!)
+      // 4 Extended 64-Step (A + B Sections) Polyphonic Compositions with Key-Matched Interactive Scales
       const TRACKS = [
         {
           id: 'newyear_overture',
           name: '《2027 星河迎新曲》',
           shortName: '星河迎新',
-          meta: '欢快元旦 · 明亮钟琴律动 · 108 BPM',
+          meta: 'C大调 · 明亮钟琴律动 · 108 BPM',
           bpm: 108,
           leadWave: 'triangle',
-          // 32-step (2 bars of 16th/8th) uplifting C-major / Am / F / G progression
+          bell: true,
+          // C major pentatonic across 2 octaves (always harmonic with this track!)
+          scale: [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84],
           chords: [
+            // Section A: C - Am - F - G
             [60, 64, 67, 71], [60, 64, 67, 71], [57, 60, 64, 67], [57, 60, 64, 67],
-            [53, 57, 60, 64], [53, 57, 60, 64], [55, 59, 62, 67], [55, 59, 62, 67]
+            [53, 57, 60, 64], [53, 57, 60, 64], [55, 59, 62, 67], [55, 59, 62, 67],
+            // Section B: Fmaj7 - G6 - Em7 - Am7 - Dm7 - G7 - Cmaj9
+            [53, 57, 60, 64], [55, 59, 62, 67], [52, 55, 59, 62], [57, 60, 64, 67],
+            [50, 53, 57, 60], [55, 59, 62, 65], [60, 64, 67, 74], [55, 59, 62, 67]
           ],
-          bass:   [48, 0, 48, 55, 45, 0, 45, 52, 41, 0, 41, 48, 43, 0, 43, 50],
+          bass: [
+            48, 0, 48, 55, 45, 0, 45, 52, 41, 0, 41, 48, 43, 0, 43, 50,
+            41, 0, 43, 0, 40, 0, 45, 0, 38, 0, 43, 0, 48, 0, 43, 50
+          ],
           melody: [
+            // Section A (steps 0..31)
             72, 0, 76, 79, 84, 0, 79, 76,
             74, 0, 76, 79, 81, 0, 76, 0,
             77, 0, 76, 72, 74, 0, 76, 79,
-            81, 79, 76, 74, 72, 0, 79, 0
+            81, 79, 76, 74, 72, 0, 79, 0,
+            // Section B uplifting chorus (steps 32..63)
+            81, 0, 84, 86, 84, 0, 79, 0,
+            76, 79, 84, 81, 79, 0, 76, 0,
+            74, 0, 77, 76, 74, 72, 74, 79,
+            84, 0, 86, 88, 84, 0, 79, 0
           ],
-          kick:   [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1],
-          hat:    [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
+          arp: [
+            67, 72, 76, 72, 64, 69, 72, 69, 65, 69, 72, 69, 67, 71, 74, 71
+          ],
+          kick: [1, 0, 0, 0, 1, 0, 1, 0, 1, 0, 0, 0, 1, 0, 0, 1],
+          hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 1, 0]
         },
         {
           id: 'spring_guzheng',
           name: '《丁未贺岁 · 东方雅韵》',
           shortName: '丁未贺岁',
-          meta: '喜庆新春 · 五声古筝拨弦 · 102 BPM',
+          meta: 'D大调 · 五声古筝拨弦 · 102 BPM',
           bpm: 102,
           leadWave: 'sawtooth',
           pluck: true,
-          // Joyous D-major Chinese Pentatonic (D E F# A B)
+          // D major Chinese pentatonic (D E F# A B)
+          scale: [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86],
           chords: [
             [62, 66, 69], [62, 66, 69], [59, 62, 66], [59, 62, 66],
-            [55, 59, 62], [57, 61, 64], [62, 66, 69], [57, 62, 69]
+            [55, 59, 62], [57, 61, 64], [62, 66, 69], [57, 62, 69],
+            [55, 59, 62], [62, 66, 69], [59, 62, 66], [57, 62, 64],
+            [55, 59, 62], [57, 61, 64], [62, 66, 69], [62, 69, 74]
           ],
-          bass:   [50, 0, 57, 0, 47, 0, 54, 0, 43, 0, 45, 0, 50, 0, 57, 50],
+          bass: [
+            50, 0, 57, 0, 47, 0, 54, 0, 43, 0, 45, 0, 50, 0, 57, 50,
+            43, 0, 50, 0, 47, 0, 45, 0, 43, 0, 45, 52, 50, 0, 57, 50
+          ],
           melody: [
+            // Section A
             74, 76, 78, 81, 86, 0, 81, 78,
             76, 74, 71, 74, 76, 0, 81, 0,
             78, 81, 83, 81, 78, 76, 74, 71,
-            74, 0, 76, 78, 74, 0, 81, 0
+            74, 0, 76, 78, 74, 0, 81, 0,
+            // Section B joyous guzheng flourish
+            83, 0, 86, 83, 81, 78, 81, 0,
+            78, 76, 74, 78, 81, 0, 76, 0,
+            74, 76, 78, 81, 83, 81, 78, 76,
+            81, 0, 86, 83, 86, 0, 81, 0
           ],
-          kick:   [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0],
-          hat:    [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]
+          arp: [
+            62, 66, 69, 74, 66, 69, 74, 78, 62, 67, 71, 74, 64, 69, 73, 76
+          ],
+          kick: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0],
+          hat:  [0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]
         },
         {
           id: 'aurora_lofi',
           name: '《极光漫步 · 暖冬小憩》',
           shortName: '极光漫步',
-          meta: '治愈弛放 · 零重力午休电钢 · 80 BPM',
+          meta: 'D大调 · 零重力治愈电钢 · 80 BPM',
           bpm: 80,
           leadWave: 'sine',
+          epiano: true,
+          // D major pentatonic
+          scale: [62, 64, 66, 69, 71, 74, 76, 78, 81, 83, 86],
           chords: [
             [62, 66, 69, 73], [62, 66, 69, 73], [59, 62, 66, 69], [59, 62, 66, 69],
-            [55, 59, 62, 66], [55, 59, 62, 66], [57, 61, 64, 67], [57, 61, 64, 69]
+            [55, 59, 62, 66], [55, 59, 62, 66], [57, 61, 64, 67], [57, 61, 64, 69],
+            [55, 59, 62, 66], [57, 61, 64, 69], [54, 57, 61, 64], [59, 62, 66, 69],
+            [52, 55, 59, 62], [57, 61, 64, 67], [62, 66, 69, 73], [62, 66, 69, 76]
           ],
-          bass:   [50, 0, 0, 50, 47, 0, 0, 47, 43, 0, 0, 43, 45, 0, 52, 0],
+          bass: [
+            50, 0, 0, 50, 47, 0, 0, 47, 43, 0, 0, 43, 45, 0, 52, 0,
+            43, 0, 45, 0, 42, 0, 47, 0, 40, 0, 45, 0, 50, 0, 0, 45
+          ],
           melody: [
+            // Section A dreamy electric piano
             78, 0, 0, 76, 74, 0, 73, 0,
             71, 0, 74, 0, 78, 0, 0, 0,
             79, 0, 78, 0, 74, 0, 71, 0,
-            73, 0, 76, 0, 74, 0, 0, 0
+            73, 0, 76, 0, 74, 0, 0, 0,
+            // Section B floating upper response
+            81, 0, 78, 0, 76, 0, 74, 0,
+            73, 0, 76, 0, 78, 0, 81, 0,
+            83, 0, 81, 78, 76, 0, 74, 0,
+            76, 0, 73, 0, 74, 0, 0, 0
           ],
-          kick:   [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
-          hat:    [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
+          arp: [
+            69, 0, 73, 0, 66, 0, 71, 0, 62, 0, 66, 0, 64, 0, 69, 0
+          ],
+          kick: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0],
+          hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
         },
         {
           id: 'campfire_waltz',
           name: '《雪夜围炉 · 星空八音盒》',
           shortName: '雪夜围炉',
-          meta: '温馨露营 · 清澈竖琴摇篮 · 88 BPM',
+          meta: 'C大调 · 清澈竖琴摇篮 · 88 BPM',
           bpm: 88,
           leadWave: 'triangle',
+          bell: true,
+          // C major pentatonic
+          scale: [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84],
           chords: [
             [60, 64, 67], [59, 62, 67], [57, 60, 64], [55, 59, 62],
-            [53, 57, 60], [52, 55, 60], [50, 53, 57], [55, 59, 62]
+            [53, 57, 60], [52, 55, 60], [50, 53, 57], [55, 59, 62],
+            [53, 57, 60], [55, 59, 62], [52, 55, 59], [57, 60, 64],
+            [50, 53, 57], [55, 59, 62], [60, 64, 67], [60, 64, 67]
           ],
-          bass:   [48, 0, 55, 0, 45, 0, 52, 0, 41, 0, 48, 0, 43, 0, 50, 0],
+          bass: [
+            48, 0, 55, 0, 45, 0, 52, 0, 41, 0, 48, 0, 43, 0, 50, 0,
+            41, 0, 43, 0, 40, 0, 45, 0, 38, 0, 43, 0, 48, 0, 55, 0
+          ],
           melody: [
+            // Section A music-box lullaby
             76, 0, 79, 84, 0, 79, 76, 74,
             72, 0, 76, 79, 0, 76, 74, 0,
             72, 0, 77, 81, 0, 79, 76, 72,
-            74, 0, 79, 76, 72, 0, 0, 0
+            74, 0, 79, 76, 72, 0, 0, 0,
+            // Section B warm starry refrain
+            81, 0, 79, 76, 79, 0, 84, 0,
+            83, 0, 79, 76, 74, 0, 76, 0,
+            77, 0, 76, 72, 74, 0, 76, 79,
+            76, 0, 74, 0, 72, 0, 0, 0
           ],
-          kick:   [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
-          hat:    [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
+          arp: [
+            64, 67, 72, 67, 62, 67, 71, 67, 60, 64, 69, 64, 62, 65, 69, 65
+          ],
+          kick: [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0],
+          hat:  [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0]
         }
       ];
 
       const FORTUNES = [
-        { rank: '上上签 · 2027 元旦吉运', title: '满电出发', verse: '山海万里皆坦途，星环相伴灯火明。\n冬夜听乐迎新岁，岁岁安澜满载归。', tip: '今日宜：播放《2027 星河迎新曲》· 满电开启好心情' },
-        { rank: '上吉签 · 丁未新春', title: '万事胜意', verse: '朱灯映雪千门暖，极光漫卷照清寒。\n一家围坐欢声笑，人间至味是团圆。', tip: '今日宜：切换新春灯笼主景 · 与家人共赏东方雅乐' },
+        { rank: '上上签 · 2027 元旦吉运', title: '满电出发', verse: '山海万里皆坦途，星环相伴灯火明。\n冬夜听乐迎新岁，岁岁安澜满载归。', tip: '今日宜：聆听《2027 星河迎新曲》 · 满电开启好心情' },
+        { rank: '上吉签 · 丁未新春', title: '万事胜意', verse: '朱灯映雪千门暖，极光漫卷照清寒。\n一家围坐欢声笑，人间至味是团圆。', tip: '今日宜：赏一幕丁未春灯 · 与家人共听东方雅乐' },
         { rank: '大吉签 · 岁时雅趣', title: '暗香浮雪', verse: '梅开岁暮报春早，清韵流光入画屏。\n舒心自在无忧虑，所行之处皆花开。', tip: '今日宜：在零重力座椅小憩十分钟 · 听一曲极光漫步' },
-        { rank: '上上签 · 露营顺遂', title: '薪火兴旺', verse: '添得新柴暖岁寒，鎏金星火映星河。\n前程似锦多欢喜，出入平安福绵延。', tip: '今日宜：给篝火添一把旺柴 · 分享温暖给身边人' }
+        { rank: '上上签 · 露营顺遂', title: '薪火兴旺', verse: '添得新柴暖岁寒，鎏金星火映星河。\n前程似锦多欢喜，出入平安福绵延。', tip: '今日宜：给篝火添一把旺柴 · 分享温暖给身边人' },
+        { rank: '大吉签 · 星途安澜', title: '顺风顺水', verse: '长风破浪星轨明，云开雪霁见晴空。\n心怀热望赴山海，岁岁常欢事事通。', tip: '今日宜：开启纯享极光模式 · 静享片刻星河静谧' }
       ];
 
       /* =========================================================
-         2. Polyphonic Music Sequencer + Real-Time FFT Analyser
+         2. Polyphonic 64-Step Engine + Spatial Reverb + Real-Time FFT
       ========================================================= */
       class MusicAndSoundscapeEngine {
         constructor() {
@@ -844,11 +957,14 @@
           this.analyser = null;
           this.freqData = new Uint8Array(64);
           this.smoothBars = new Float32Array(32);
+          this.peakCaps = new Float32Array(32);
           this.bassEnergy = 0;
           this.midEnergy = 0;
+          this.beatPulse = 0;
           this.nodes = {};
           this.crackleTimer = 0;
           this.lastHarpMs = 0;
+          this.onBeatCallback = null;
         }
 
         unlock() {
@@ -857,9 +973,24 @@
             if (!AC) return;
             this.ctx = new AC();
 
-            // Master music bus -> AnalyserNode -> Destination
+            // Master music bus + lightweight spatial feedback delay reverb
             this.musicGain = this.ctx.createGain();
-            this.musicGain.gain.value = this.levels.music * 0.75;
+            this.musicGain.gain.value = this.levels.music * 0.76;
+
+            this.reverbSend = this.ctx.createGain();
+            this.reverbSend.gain.value = 0.26;
+            const dL = this.ctx.createDelay(1.0); dL.delayTime.value = 0.24;
+            const dR = this.ctx.createDelay(1.0); dR.delayTime.value = 0.37;
+            const fbL = this.ctx.createGain(); fbL.gain.value = 0.28;
+            const fbR = this.ctx.createGain(); fbR.gain.value = 0.26;
+            const damp = this.ctx.createBiquadFilter(); damp.type = 'lowpass'; damp.frequency.value = 1850;
+
+            this.reverbSend.connect(dL);
+            this.reverbSend.connect(dR);
+            dL.connect(damp);
+            dR.connect(damp);
+            damp.connect(fbL); fbL.connect(dR);
+            damp.connect(fbR); fbR.connect(dL);
 
             this.analyser = this.ctx.createAnalyser();
             this.analyser.fftSize = 128;
@@ -867,6 +998,7 @@
             this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
 
             this.musicGain.connect(this.analyser);
+            damp.connect(this.analyser);
             this.analyser.connect(this.ctx.destination);
 
             this._initAmbientBeds();
@@ -902,7 +1034,7 @@
           this.levels[k] = Math.max(0, Math.min(1, v));
           if (!this.ctx) return;
           const n = this.ctx.currentTime;
-          if (k === 'music' && this.musicGain) this.musicGain.gain.setTargetAtTime(this.levels.music * 0.75, n, 0.05);
+          if (k === 'music' && this.musicGain) this.musicGain.gain.setTargetAtTime(this.levels.music * 0.76, n, 0.05);
           if (k === 'fire' && this.nodes.fGain) this.nodes.fGain.gain.setTargetAtTime(this.levels.fire * 0.16, n, 0.08);
           if (k === 'wind' && this.nodes.wGain) this.nodes.wGain.gain.setTargetAtTime(this.levels.wind * 0.13, n, 0.08);
         }
@@ -928,28 +1060,48 @@
 
         _scheduleStep(time, step) {
           const tr = TRACKS[this.trackIdx];
-          const stepDur = (60 / tr.bpm) / 2; // 8th-note steps
+          const stepDur = (60 / tr.bpm) / 2;
 
           // 1. Warm Chord Pad on every 4 steps
           if (step % 4 === 0) {
             const chord = tr.chords[Math.floor(step / 4) % tr.chords.length];
-            chord.forEach((midi) => {
+            chord.forEach((midi, idx) => {
               const osc = this.ctx.createOscillator();
               const filt = this.ctx.createBiquadFilter();
               const g = this.ctx.createGain();
-              osc.type = 'triangle';
+              osc.type = tr.epiano ? 'sine' : 'triangle';
               osc.frequency.setValueAtTime(m2f(midi), time);
+              osc.detune.setValueAtTime((idx - 1.5) * 3.5, time);
               filt.type = 'lowpass';
-              filt.frequency.setValueAtTime(1100, time);
+              filt.frequency.setValueAtTime(tr.epiano ? 1400 : 1050, time);
               g.gain.setValueAtTime(0.0001, time);
-              g.gain.linearRampToValueAtTime(0.065, time + 0.06);
-              g.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 4.2);
-              osc.connect(filt); filt.connect(g); g.connect(this.musicGain);
-              osc.start(time); osc.stop(time + stepDur * 4.3);
+              g.gain.linearRampToValueAtTime(0.055, time + 0.07);
+              g.gain.exponentialRampToValueAtTime(0.0008, time + stepDur * 4.3);
+              osc.connect(filt); filt.connect(g);
+              g.connect(this.musicGain);
+              if (this.reverbSend) g.connect(this.reverbSend);
+              osc.start(time); osc.stop(time + stepDur * 4.4);
             });
           }
 
-          // 2. Warm Sub Bass
+          // 2. Delicate Background Arpeggio Shimmer
+          if (tr.arp) {
+            const aMidi = tr.arp[step % tr.arp.length];
+            if (aMidi > 0) {
+              const ao = this.ctx.createOscillator();
+              const ag = this.ctx.createGain();
+              ao.type = 'sine';
+              ao.frequency.setValueAtTime(m2f(aMidi), time);
+              ag.gain.setValueAtTime(0.0004, time);
+              ag.gain.linearRampToValueAtTime(0.036, time + 0.015);
+              ag.gain.exponentialRampToValueAtTime(0.0004, time + stepDur * 1.6);
+              ao.connect(ag); ag.connect(this.musicGain);
+              if (this.reverbSend) ag.connect(this.reverbSend);
+              ao.start(time); ao.stop(time + stepDur * 1.7);
+            }
+          }
+
+          // 3. Warm Sub Bass
           const bMidi = tr.bass[step % tr.bass.length];
           if (bMidi > 0) {
             const osc = this.ctx.createOscillator();
@@ -957,13 +1109,13 @@
             osc.type = 'sine';
             osc.frequency.setValueAtTime(m2f(bMidi), time);
             g.gain.setValueAtTime(0.001, time);
-            g.gain.linearRampToValueAtTime(0.24, time + 0.018);
+            g.gain.linearRampToValueAtTime(0.22, time + 0.018);
             g.gain.exponentialRampToValueAtTime(0.001, time + stepDur * 1.9);
             osc.connect(g); g.connect(this.musicGain);
             osc.start(time); osc.stop(time + stepDur * 2.0);
           }
 
-          // 3. Expressive Lead Melody (Bell / Guzheng Pluck / Electric Piano)
+          // 4. Expressive Lead Melody (Bell / Guzheng Pluck / Electric Piano)
           const mMidi = tr.melody[step % tr.melody.length];
           if (mMidi > 0) {
             const freq = m2f(mMidi);
@@ -974,91 +1126,97 @@
             osc.type = tr.leadWave || 'triangle';
             ov.type = 'sine';
             osc.frequency.setValueAtTime(freq, time);
-            ov.frequency.setValueAtTime(freq * 2, time);
+            ov.frequency.setValueAtTime(freq * (tr.bell ? 3 : 2), time);
 
             filt.type = 'lowpass';
-            filt.frequency.setValueAtTime(tr.pluck ? 3400 : 2200, time);
-            filt.frequency.exponentialRampToValueAtTime(tr.pluck ? 720 : 1200, time + stepDur * 1.8);
+            filt.frequency.setValueAtTime(tr.pluck ? 3600 : (tr.bell ? 2800 : 2100), time);
+            filt.frequency.exponentialRampToValueAtTime(tr.pluck ? 680 : 1100, time + stepDur * 1.9);
 
             g.gain.setValueAtTime(0.0005, time);
-            g.gain.linearRampToValueAtTime(tr.pluck ? 0.16 : 0.14, time + 0.012);
-            g.gain.exponentialRampToValueAtTime(0.0008, time + stepDur * 2.3);
+            g.gain.linearRampToValueAtTime(tr.pluck ? 0.145 : 0.13, time + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0007, time + stepDur * 2.5);
 
             const ovG = this.ctx.createGain();
-            ovG.gain.value = 0.25;
+            ovG.gain.value = tr.bell ? 0.18 : 0.24;
 
             osc.connect(filt); ov.connect(ovG); ovG.connect(filt);
-            filt.connect(g); g.connect(this.musicGain);
+            filt.connect(g);
+            g.connect(this.musicGain);
+            if (this.reverbSend) g.connect(this.reverbSend);
             osc.start(time); ov.start(time);
-            osc.stop(time + stepDur * 2.4); ov.stop(time + stepDur * 2.4);
+            osc.stop(time + stepDur * 2.6); ov.stop(time + stepDur * 2.6);
           }
 
-          // 4. Soft Kick Drum Pulse (Drives Bass Visualizer Bounce!)
+          // 5. Soft Kick Drum Pulse + Visual Beat Sync
           if (tr.kick[step % tr.kick.length]) {
             const k = this.ctx.createOscillator();
             const kg = this.ctx.createGain();
             k.type = 'sine';
-            k.frequency.setValueAtTime(125, time);
+            k.frequency.setValueAtTime(122, time);
             k.frequency.exponentialRampToValueAtTime(42, time + 0.14);
-            kg.gain.setValueAtTime(0.32, time);
+            kg.gain.setValueAtTime(0.28, time);
             kg.gain.exponentialRampToValueAtTime(0.001, time + 0.22);
             k.connect(kg); kg.connect(this.musicGain);
             k.start(time); k.stop(time + 0.24);
+            this.beatPulse = Math.min(1.0, this.beatPulse + 0.72);
+            if (this.onBeatCallback) this.onBeatCallback(step);
           }
 
-          // 5. Crisp Hi-Hat Shimmer
+          // 6. Crisp Hi-Hat Shimmer
           if (tr.hat[step % tr.hat.length]) {
-            const sr = this.ctx.sampleRate, len = Math.floor(sr * 0.045), buf = this.ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
+            const sr = this.ctx.sampleRate, len = Math.floor(sr * 0.042), buf = this.ctx.createBuffer(1, len, sr), d = buf.getChannelData(0);
             for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
             const src = this.ctx.createBufferSource(); src.buffer = buf;
-            const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6500;
-            const hg = this.ctx.createGain(); hg.gain.value = 0.085;
+            const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 6800;
+            const hg = this.ctx.createGain(); hg.gain.value = 0.068;
             src.connect(hp); hp.connect(hg); hg.connect(this.musicGain);
             src.start(time);
           }
         }
 
         tick(dt, festival, energy) {
+          this.beatPulse = Math.max(0, this.beatPulse - dt * 2.8);
+
           if (this.ctx && this.ctx.state === 'running') {
-            // Schedule upcoming music steps with lookahead
             if (this.isPlaying) {
               const tr = TRACKS[this.trackIdx];
               const stepDur = (60 / tr.bpm) / 2;
               while (this.nextStepTime < this.ctx.currentTime + 0.12) {
                 this._scheduleStep(this.nextStepTime, this.step);
                 this.nextStepTime += stepDur;
-                this.step = (this.step + 1) % 32;
+                this.step = (this.step + 1) % 64;
               }
             }
 
-            // Ambient wind & subtle hearth crackle (stronger in campfire mode)
             if (this.nodes.wFilt) {
               this.nodes.wFilt.frequency.setTargetAtTime(290 + Math.sin(performance.now() * 0.0004) * 105, this.ctx.currentTime, 0.3);
             }
             if (this.levels.fire > 0.03 && (festival === 'campfire' || festival === 'solstice')) {
               this.crackleTimer -= dt;
               if (this.crackleTimer <= 0) {
-                this.playCrackle(festival === 'campfire' ? 0.9 + energy * 0.5 : 0.4);
-                this.crackleTimer = 0.11 + Math.random() * 0.55;
+                this.playCrackle(festival === 'campfire' ? 0.9 + energy * 0.5 : 0.35);
+                this.crackleTimer = 0.12 + Math.random() * 0.55;
               }
             }
           }
 
-          // Sample real FFT frequency spectrum into 32 smooth bars
           let bassSum = 0, midSum = 0;
           if (this.analyser && this.ctx && this.ctx.state === 'running') {
             this.analyser.getByteFrequencyData(this.freqData);
             for (let i = 0; i < 32; i++) {
-              // Map 0..31 across active musical bins 1..42
               const bin = Math.min(this.freqData.length - 1, Math.floor(1 + i * 1.25));
               const target = this.freqData[bin] / 255;
-              // Fast attack, graceful decay
-              this.smoothBars[i] += (target - this.smoothBars[i]) * (target > this.smoothBars[i] ? 0.45 : 0.14);
+              this.smoothBars[i] += (target - this.smoothBars[i]) * (target > this.smoothBars[i] ? 0.44 : 0.14);
+              if (this.smoothBars[i] > this.peakCaps[i]) this.peakCaps[i] = this.smoothBars[i];
+              else this.peakCaps[i] = Math.max(this.smoothBars[i], this.peakCaps[i] - dt * 0.48);
               if (i < 7) bassSum += this.smoothBars[i];
               else if (i < 20) midSum += this.smoothBars[i];
             }
           } else {
-            for (let i = 0; i < 32; i++) this.smoothBars[i] *= 0.9;
+            for (let i = 0; i < 32; i++) {
+              this.smoothBars[i] *= 0.9;
+              this.peakCaps[i] *= 0.92;
+            }
           }
           this.bassEnergy = bassSum / 7;
           this.midEnergy = midSum / 13;
@@ -1075,36 +1233,44 @@
         playAuroraNote(nx, ny = 0.5) {
           if (!this.ctx || this.levels.harp <= 0.02) return;
           const ms = performance.now();
-          if (ms - this.lastHarpMs < 75) return;
+          if (ms - this.lastHarpMs < 72) return;
           this.lastHarpMs = ms;
-          const sc = [293.66, 329.63, 369.99, 440.0, 493.88, 587.33, 659.25, 739.99, 880.0, 987.77, 1174.66];
-          const f = sc[Math.max(0, Math.min(sc.length - 1, Math.floor(nx * sc.length)))];
+          // Auto-match scale to the currently active track so strumming NEVER clashes!
+          const scale = TRACKS[this.trackIdx].scale;
+          const midi = scale[Math.max(0, Math.min(scale.length - 1, Math.floor(nx * scale.length)))];
+          const f = m2f(midi);
           const n = this.ctx.currentTime;
           const o = this.ctx.createOscillator(), sh = this.ctx.createOscillator(), g = this.ctx.createGain(), sg = this.ctx.createGain();
           o.type = 'sine'; sh.type = 'triangle'; o.frequency.setValueAtTime(f, n); sh.frequency.setValueAtTime(f * 2, n);
-          g.gain.setValueAtTime(0.0001, n); g.gain.linearRampToValueAtTime(this.levels.harp * (0.12 + (1 - ny) * 0.05), n + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, n + 2.2);
-          sg.gain.value = 0.16; o.connect(g); sh.connect(sg); sg.connect(g);
-          // Route interactive harp notes through analyser too so strumming makes the visualizer dance!
+          g.gain.setValueAtTime(0.0001, n);
+          g.gain.linearRampToValueAtTime(this.levels.harp * (0.11 + (1 - ny) * 0.05), n + 0.018);
+          g.gain.exponentialRampToValueAtTime(0.0001, n + 2.1);
+          sg.gain.value = 0.15;
+          o.connect(g); sh.connect(sg); sg.connect(g);
           g.connect(this.analyser || this.ctx.destination);
-          o.start(n); sh.start(n); o.stop(n + 2.3); sh.stop(n + 2.3);
+          if (this.reverbSend) g.connect(this.reverbSend);
+          o.start(n); sh.start(n); o.stop(n + 2.2); sh.stop(n + 2.2);
         }
 
         playFestiveBurst(festival) {
           if (!this.ctx) return;
           const n = this.ctx.currentTime;
+          const scale = TRACKS[this.trackIdx].scale;
           if (festival === 'newyear' || festival === 'spring') {
-            // Celebratory chime arpeggio + soft boom
-            const notes = festival === 'newyear' ? [523.25, 659.25, 783.99, 1046.5] : [587.33, 659.25, 739.99, 880, 1174.66];
-            notes.forEach((f, i) => {
-              const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = n + i * 0.055;
+            const idxs = festival === 'newyear' ? [0, 2, 3, 5, 7] : [0, 1, 2, 3, 5];
+            idxs.forEach((si, i) => {
+              const f = m2f(scale[si]);
+              const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = n + i * 0.052;
               o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
-              g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.14, t + 0.015); g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
-              o.connect(g); g.connect(this.analyser || this.ctx.destination); o.start(t); o.stop(t + 0.58);
+              g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(0.13, t + 0.015); g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+              o.connect(g); g.connect(this.analyser || this.ctx.destination);
+              if (this.reverbSend) g.connect(this.reverbSend);
+              o.start(t); o.stop(t + 0.68);
             });
           } else {
             const o = this.ctx.createOscillator(), g = this.ctx.createGain();
             o.type = 'sine'; o.frequency.setValueAtTime(145, n); o.frequency.exponentialRampToValueAtTime(48, n + 0.22);
-            g.gain.setValueAtTime(0.22, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.25);
+            g.gain.setValueAtTime(0.20, n); g.gain.exponentialRampToValueAtTime(0.001, n + 0.25);
             o.connect(g); g.connect(this.analyser || this.ctx.destination); o.start(n); o.stop(n + 0.26);
           }
         }
@@ -1131,9 +1297,9 @@
       const ctx = canvas.getContext('2d', { alpha: false });
 
       const config = {
-        festival: 'newyear', // 'newyear' | 'spring' | 'solstice' | 'campfire'
-        vizMode: 'both',     // 'both' | 'horizon' | 'ring'
-        countdownMode: 'newyear',
+        festival: 'newyear',
+        vizMode: 'both',
+        countdownMode: 'auto', // 'auto' | 'newyear' | 'spring' | 'off'
         quality: 'high',
         viewportMode: 'auto'
       };
@@ -1147,8 +1313,8 @@
         time: 0,
         heroEnergy: 0.65,
         windX: 0,
-        hasInteracted: false,
         fortuneIdx: 0,
+        celebrated2027: false,
 
         stars: [],
         pines: [],
@@ -1158,45 +1324,65 @@
         petals: [],
         auroraWaves: [],
         stardust: [],
+        skyBursts: [],
+        festiveMotifs: [],
         pointers: new Map()
       };
 
       function getHeroPos() {
-        const sc = Math.max(0.62, Math.min(2.9, state.h / 560));
-        // Panoramic 32:9 positions festive centerpiece on left-third for dramatic 3-zone balance
-        const x = state.isPanoramic ? state.w * 0.25 : state.w * 0.5;
-        const y = Math.min(state.h - 92 * sc, state.horizonY + Math.max(16, (state.h - state.horizonY) * 0.34));
+        const sc = Math.max(0.64, Math.min(2.8, state.h / 560));
+        const x = state.isPanoramic ? state.w * 0.24 : state.w * 0.5;
+        const y = Math.min(state.h - 94 * sc, state.horizonY + Math.max(18, (state.h - state.horizonY) * 0.36));
         return { x, y, scale: sc };
       }
 
       function rebuildEnvironment() {
         const w = state.w, h = state.h;
-        state.horizonY = Math.floor(h * (state.isPanoramic ? 0.68 : 0.71));
+        state.horizonY = Math.floor(h * (state.isPanoramic ? 0.66 : 0.69));
 
-        const sc = config.quality === 'high' ? (state.isPanoramic ? 165 : 110) : 60;
+        const sc = config.quality === 'high' ? (state.isPanoramic ? 190 : 135) : 72;
         state.stars = [];
         for (let i = 0; i < sc; i++) {
           state.stars.push({
             x: Math.random() * w,
-            y: Math.random() * (state.horizonY * 0.88),
-            r: 0.5 + Math.random() * 1.4,
+            y: Math.random() * (state.horizonY * 0.90),
+            r: 0.45 + Math.random() * 1.45,
+            flare: Math.random() < 0.14,
             phase: Math.random() * Math.PI * 2,
-            speed: 0.8 + Math.random() * 2.0
+            speed: 0.7 + Math.random() * 2.1
           });
         }
 
+        // Layered multi-tier conifer treeline with natural clearing around hero centerpiece
         state.pines = [];
-        const pc = state.isPanoramic ? 28 : 16, hx = getHeroPos().x;
+        const pc = state.isPanoramic ? 46 : 28, hx = getHeroPos().x;
         for (let i = 0; i < pc; i++) {
-          const px = (i / (pc - 1)) * w + (Math.random() - 0.5) * 26;
-          const hs = Math.abs(px - hx) / w < 0.14 ? 0.32 : 0.62 + Math.random() * 0.68;
-          state.pines.push({ x: px, h: (38 + Math.random() * 64) * Math.min(1, h / 580) * hs, w: (16 + Math.random() * 18) * Math.min(1, h / 580) });
+          const px = (i / (pc - 1)) * w + (Math.random() - 0.5) * 22;
+          const distFrac = Math.abs(px - hx) / w;
+          const clearing = distFrac < 0.12 ? 0.28 : (distFrac < 0.19 ? 0.62 : 1.0);
+          const scaleH = Math.min(1.15, h / 580);
+          state.pines.push({
+            x: px,
+            h: (32 + Math.random() * 58) * scaleH * clearing,
+            w: (13 + Math.random() * 14) * scaleH * (0.7 + 0.3 * clearing),
+            tiers: 3 + (i % 2),
+            depth: Math.random() < 0.45 ? 0 : 1
+          });
         }
 
-        const snowN = config.quality === 'high' ? (state.isPanoramic ? 140 : 90) : 48;
+        const snowN = config.quality === 'high' ? (state.isPanoramic ? 120 : 80) : 42;
         state.snow = [];
         for (let i = 0; i < snowN; i++) {
-          state.snow.push({ x: Math.random() * w, y: Math.random() * h, r: 1 + Math.random() * 2.2, vy: 15 + Math.random() * 32, vx: -8 + Math.random() * 16, sway: Math.random() * Math.PI * 2, alpha: 0.24 + Math.random() * 0.52 });
+          state.snow.push({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: 0.9 + Math.random() * 2.1,
+            crystal: Math.random() < 0.18,
+            vy: 14 + Math.random() * 28,
+            vx: -7 + Math.random() * 14,
+            sway: Math.random() * Math.PI * 2,
+            alpha: 0.22 + Math.random() * 0.48
+          });
         }
       }
 
@@ -1216,42 +1402,82 @@
 
         document.getElementById('settings-screen-badge').textContent = state.isPanoramic
           ? `全景屏三区环抱 (${asp.toFixed(1)}:1)`
-          : `双联屏单屏聚焦 (${asp.toFixed(1)}:1)`;
+          : `单屏双联聚焦 (${asp.toFixed(1)}:1)`;
         rebuildEnvironment();
       }
       if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resize()).observe(stageFrame);
 
       /* =========================================================
-         4. Festive Centerpiece Interactive Effects
+         4. Festive Interactive Effects & Beat Synchronization
       ========================================================= */
-      function dismissHint() {
-        if (!state.hasInteracted) {
-          state.hasInteracted = true;
-          const el = document.getElementById('touch-hint');
-          if (el) el.style.opacity = '0';
+      function spawnSkyFirework(x, y, colors) {
+        const count = config.quality === 'high' ? 28 : 16;
+        for (let i = 0; i < count; i++) {
+          const ang = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.2;
+          const spd = 48 + Math.random() * 125;
+          state.skyBursts.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            color: colors[i % colors.length],
+            size: 1.4 + Math.random() * 1.8,
+            life: 0.9 + Math.random() * 0.8,
+            maxLife: 1.7
+          });
         }
       }
 
+      // Subtle beat-driven atmospheric pulse
+      audio.onBeatCallback = (step) => {
+        const hp = getHeroPos();
+        if (config.festival === 'newyear' && step % 8 === 0) {
+          const fx = state.w * (0.16 + Math.random() * 0.68);
+          const fy = state.horizonY * (0.20 + Math.random() * 0.34);
+          spawnSkyFirework(fx, fy, ['#ffe699', '#57dcff', '#4be8b8', '#fff5d6']);
+        } else if (config.festival === 'spring' && step % 4 === 0) {
+          state.sparks.push({
+            x: hp.x + (Math.random() - 0.5) * 110 * hp.scale,
+            y: hp.y - (50 + Math.random() * 55) * hp.scale,
+            vx: (Math.random() - 0.5) * 28,
+            vy: -(24 + Math.random() * 48),
+            size: 1.5 + Math.random() * 1.8,
+            color: Math.random() < 0.5 ? '#ffe699' : '#ff7b54',
+            life: 1.2 + Math.random() * 0.9,
+            maxLife: 2.1
+          });
+        } else if (config.festival === 'solstice' && step % 4 === 0) {
+          state.petals.push({
+            x: hp.x + (Math.random() - 0.5) * 120 * hp.scale,
+            y: hp.y - (55 + Math.random() * 55) * hp.scale,
+            vx: 14 + Math.random() * 26,
+            vy: 8 + Math.random() * 18,
+            size: 3.0 + Math.random() * 2.4,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 3.2,
+            life: 2.2 + Math.random() * 1.2,
+            maxLife: 3.4
+          });
+        }
+      };
+
       function triggerHeroAction() {
         audio.unlock();
-        dismissHint();
         const hp = getHeroPos();
-        state.heroEnergy = Math.min(1.7, state.heroEnergy + 0.72);
+        state.heroEnergy = Math.min(1.65, state.heroEnergy + 0.72);
         audio.playFestiveBurst(config.festival);
 
         if (config.festival === 'newyear') {
-          // Burst golden 2027 confetti ribbons & firework sparks!
-          const cols = ['#ffe699', '#57dcff', '#4be8b8', '#ff9666', '#ffffff'];
+          const cols = ['#ffe699', '#57dcff', '#4be8b8', '#ff9e70', '#ffffff'];
           for (let i = 0; i < 42; i++) {
             const ang = -Math.PI * (0.12 + Math.random() * 0.76);
-            const spd = 120 + Math.random() * 240;
+            const spd = 120 + Math.random() * 230;
             state.confetti.push({
               x: hp.x + (Math.random() - 0.5) * 40,
               y: hp.y - 36 * hp.scale,
               vx: Math.cos(ang) * spd,
               vy: Math.sin(ang) * spd,
               w: 4 + Math.random() * 5,
-              h: 2.5 + Math.random() * 3,
+              h: 2.4 + Math.random() * 2.8,
               rot: Math.random() * Math.PI * 2,
               vrot: (Math.random() - 0.5) * 10,
               color: cols[i % cols.length],
@@ -1259,50 +1485,49 @@
               maxLife: 3.2
             });
           }
-          triggerAuroraRipple(hp.x, hp.y - 90 * hp.scale, false);
+          spawnSkyFirework(state.w * (0.22 + Math.random() * 0.56), state.horizonY * (0.22 + Math.random() * 0.25), cols);
+          triggerAuroraRipple(hp.x, hp.y - 95 * hp.scale, false);
         } else if (config.festival === 'spring') {
-          // Golden festival sparks & auspicious red-gold glow burst
-          for (let i = 0; i < 36; i++) {
+          for (let i = 0; i < 38; i++) {
             const ang = Math.random() * Math.PI * 2;
-            const spd = 50 + Math.random() * 165;
+            const spd = 45 + Math.random() * 155;
             state.sparks.push({
-              x: hp.x + (Math.random() - 0.5) * 80 * hp.scale,
-              y: hp.y - 45 * hp.scale + (Math.random() - 0.5) * 35,
+              x: hp.x + (Math.random() - 0.5) * 85 * hp.scale,
+              y: hp.y - 48 * hp.scale + (Math.random() - 0.5) * 35,
               vx: Math.cos(ang) * spd,
-              vy: Math.sin(ang) * spd - 55,
-              size: 1.8 + Math.random() * 2.8,
+              vy: Math.sin(ang) * spd - 50,
+              size: 1.8 + Math.random() * 2.6,
               color: i % 2 === 0 ? '#ffe294' : '#ff6a4d',
               life: 1.3 + Math.random() * 1.3,
               maxLife: 2.6
             });
           }
+          spawnSkyFirework(state.w * (0.25 + Math.random() * 0.5), state.horizonY * 0.28, ['#ffe699', '#ff6e52', '#ffb86b']);
         } else if (config.festival === 'solstice') {
-          // Swirling crimson plum blossom petals
-          for (let i = 0; i < 30; i++) {
+          for (let i = 0; i < 34; i++) {
             state.petals.push({
-              x: hp.x + (Math.random() - 0.5) * 110 * hp.scale,
-              y: hp.y - (30 + Math.random() * 85) * hp.scale,
-              vx: (Math.random() - 0.5) * 75,
-              vy: -(25 + Math.random() * 75),
-              size: 3 + Math.random() * 3.5,
+              x: hp.x + (Math.random() - 0.5) * 115 * hp.scale,
+              y: hp.y - (32 + Math.random() * 88) * hp.scale,
+              vx: (Math.random() - 0.5) * 80,
+              vy: -(22 + Math.random() * 72),
+              size: 3.2 + Math.random() * 3.2,
               rot: Math.random() * Math.PI * 2,
-              vrot: (Math.random() - 0.5) * 6,
-              life: 2.0 + Math.random() * 1.6,
-              maxLife: 3.6
+              vrot: (Math.random() - 0.5) * 5.5,
+              life: 2.2 + Math.random() * 1.6,
+              maxLife: 3.8
             });
           }
         } else {
-          // Campfire stoke embers
-          for (let i = 0; i < 34; i++) {
+          for (let i = 0; i < 36; i++) {
             state.sparks.push({
-              x: hp.x + (Math.random() - 0.5) * 80 * hp.scale,
+              x: hp.x + (Math.random() - 0.5) * 76 * hp.scale,
               y: hp.y - 12 * hp.scale,
-              vx: (Math.random() - 0.5) * 90,
-              vy: -(75 + Math.random() * 195),
-              size: 1.5 + Math.random() * 2.8,
-              color: i % 2 === 0 ? '#ffdc8a' : '#ff7338',
-              life: 1.3 + Math.random() * 1.5,
-              maxLife: 2.8
+              vx: (Math.random() - 0.5) * 85,
+              vy: -(75 + Math.random() * 185),
+              size: 1.4 + Math.random() * 2.6,
+              color: i % 2 === 0 ? '#ffe294' : '#ff7b3a',
+              life: 1.3 + Math.random() * 1.4,
+              maxLife: 2.7
             });
           }
         }
@@ -1310,29 +1535,49 @@
 
       function triggerAuroraRipple(x, y, playAudio = true) {
         const fest = FESTIVALS[config.festival];
+        const ry = Math.min(state.horizonY - 22, y);
         state.auroraWaves.push({
-          x,
-          y: Math.min(state.horizonY - 22, y),
-          r: 14,
-          maxR: 130 + Math.random() * 70,
-          alpha: 0.72,
+          x, y: ry,
+          r: 12,
+          maxR: 125 + Math.random() * 68,
+          alpha: 0.70,
           color: fest.accent
         });
-        if (state.auroraWaves.length > 7) state.auroraWaves.shift();
+        if (state.auroraWaves.length > 8) state.auroraWaves.shift();
+
+        // Emit theme-matched festive sky motifs & luminous stardust on touch/swipe
+        const motifKind = config.festival === 'newyear' ? 'star'
+          : (config.festival === 'spring' ? 'blessing'
+          : (config.festival === 'solstice' ? 'blossom' : 'ember'));
+        state.festiveMotifs.push({
+          x, y: ry,
+          vx: (Math.random() - 0.5) * 26,
+          vy: -(24 + Math.random() * 24),
+          size: 7 + Math.random() * 5,
+          rot: (Math.random() - 0.5) * 0.6,
+          vrot: (Math.random() - 0.5) * 1.8,
+          kind: motifKind,
+          char: ['福', '春', '吉', '安'][Math.floor(Math.random() * 4)],
+          color: Math.random() < 0.5 ? fest.accent : fest.accent2,
+          life: 1.35 + Math.random() * 0.65,
+          maxLife: 2.0
+        });
+        if (state.festiveMotifs.length > 36) state.festiveMotifs.shift();
+
         for (let i = 0; i < 6; i++) {
           state.stardust.push({
             x: x + (Math.random() - 0.5) * 14,
-            y: y + (Math.random() - 0.5) * 14,
-            vx: (Math.random() - 0.5) * 40,
-            vy: -(12 + Math.random() * 30),
-            size: 1.3 + Math.random() * 2.2,
+            y: ry + (Math.random() - 0.5) * 14,
+            vx: (Math.random() - 0.5) * 44,
+            vy: -(12 + Math.random() * 32),
+            size: 1.3 + Math.random() * 2.1,
             color: i % 2 === 0 ? '#ffe6aa' : fest.accent,
             life: 0.7 + Math.random() * 0.65,
             maxLife: 1.35
           });
         }
         if (state.stardust.length > 220) state.stardust.splice(0, state.stardust.length - 220);
-        if (playAudio) audio.playAuroraNote(x / state.w, y / Math.max(1, state.horizonY));
+        if (playAudio) audio.playAuroraNote(x / state.w, ry / Math.max(1, state.horizonY));
       }
 
       /* =========================================================
@@ -1345,14 +1590,13 @@
 
       canvas.addEventListener('pointerdown', (e) => {
         audio.unlock();
-        dismissHint();
         closeMusicDrawer();
         const pt = getPt(e);
         state.pointers.set(e.pointerId, { x: pt.x, y: pt.y, acc: 0 });
         canvas.setPointerCapture(e.pointerId);
 
         const hp = getHeroPos();
-        if (Math.hypot(pt.x - hp.x, pt.y - (hp.y - 24 * hp.scale)) < 115 * hp.scale) {
+        if (Math.hypot(pt.x - hp.x, pt.y - (hp.y - 26 * hp.scale)) < 112 * hp.scale) {
           triggerHeroAction();
         } else {
           triggerAuroraRipple(pt.x, pt.y, true);
@@ -1365,7 +1609,7 @@
         const pt = getPt(e);
         const dx = pt.x - prev.x, dy = pt.y - prev.y, sd = Math.hypot(dx, dy);
         if (sd > 2) {
-          state.windX = Math.max(-180, Math.min(180, state.windX + dx * 1.9));
+          state.windX = Math.max(-180, Math.min(180, state.windX + dx * 1.8));
           prev.acc += sd;
           if (pt.y < state.horizonY + 20 && prev.acc >= 38) {
             prev.acc = 0;
@@ -1378,25 +1622,42 @@
       canvas.addEventListener('pointercancel', (e) => state.pointers.delete(e.pointerId));
 
       /* =========================================================
-         6. Simulation & Countdown Update
+         6. Simulation & Dynamic Theme-Synced Countdown
       ========================================================= */
+      function applyFestivalThemeVars() {
+        const fest = FESTIVALS[config.festival];
+        document.documentElement.style.setProperty('--cap-accent', fest.capAccent);
+        document.documentElement.style.setProperty('--cap-border', fest.capBorder);
+      }
+
       function updateCountdown() {
         const cap = document.getElementById('capsule-info');
         if (config.countdownMode === 'off') { cap.classList.add('hidden'); return; }
         cap.classList.remove('hidden');
 
         const fest = FESTIVALS[config.festival];
+        const effectiveTarget = config.countdownMode === 'auto' ? fest.countdownTarget : config.countdownMode;
         const now = new Date();
-        const target = config.countdownMode === 'spring' ? new Date(2027, 1, 6, 0, 0, 0) : new Date(2027, 0, 1, 0, 0, 0);
+        const target = effectiveTarget === 'spring'
+          ? new Date(2027, 1, 6, 0, 0, 0)
+          : new Date(2027, 0, 1, 0, 0, 0);
         const diff = Math.max(0, target.getTime() - now.getTime());
 
-        document.getElementById('cap-kicker').textContent = config.countdownMode === 'spring'
-          ? '丁未新春 · 距 2027 农历春节'
-          : fest.kicker;
+        let kickerText = fest.kicker;
+        if (config.countdownMode === 'spring') kickerText = '丁未新春 · 距 2027 农历春节';
+        else if (config.countdownMode === 'newyear') kickerText = '2027 元旦盛典 · 距跨年';
+
+        document.getElementById('cap-kicker').textContent = kickerText;
         document.getElementById('cap-poem').textContent = fest.poem;
 
         if (diff === 0) {
-          document.getElementById('cap-countdown').textContent = config.countdownMode === 'spring' ? '丁未新春快乐' : '2027 新年快乐';
+          document.getElementById('cap-countdown').textContent = effectiveTarget === 'spring' ? '丁未新春快乐' : '2027 新年快乐';
+          if (effectiveTarget === 'newyear' && !state.celebrated2027) {
+            state.celebrated2027 = true;
+            for (let k = 0; k < 3; k++) {
+              setTimeout(() => spawnSkyFirework(state.w * (0.2 + k * 0.3), state.horizonY * 0.28, ['#ffe699', '#57dcff', '#4be8b8', '#ff9e70']), k * 350);
+            }
+          }
           return;
         }
         const s = Math.floor(diff / 1000);
@@ -1408,16 +1669,15 @@
         state.time += dt;
         audio.tick(dt, config.festival, state.heroEnergy);
         state.windX *= Math.pow(0.95, dt * 60);
-        state.heroEnergy += (0.62 - state.heroEnergy) * Math.min(1, dt * 0.55);
+        state.heroEnergy += (0.64 - state.heroEnergy) * Math.min(1, dt * 0.55);
 
         const hp = getHeroPos();
-        // Ambient sparks/petals per festive stage
-        if (config.festival === 'campfire' && Math.random() < (config.quality === 'high' ? 0.5 : 0.25) * state.heroEnergy) {
-          state.sparks.push({ x: hp.x + (Math.random() - 0.5) * 60 * hp.scale, y: hp.y - 16 * hp.scale, vx: (Math.random() - 0.5) * 26, vy: -(45 + Math.random() * 86 * state.heroEnergy), size: 1.2 + Math.random() * 2.2, color: '#ffdc8a', life: 1.4 + Math.random() * 1.2, maxLife: 2.6 });
-        } else if (config.festival === 'newyear' && Math.random() < 0.22 + audio.bassEnergy * 0.45) {
-          state.sparks.push({ x: hp.x + (Math.random() - 0.5) * 95 * hp.scale, y: hp.y - 35 * hp.scale, vx: (Math.random() - 0.5) * 32, vy: -(36 + Math.random() * 75), size: 1.2 + Math.random() * 2.0, color: Math.random() < 0.5 ? '#ffe699' : '#57dcff', life: 1.2 + Math.random() * 1.1, maxLife: 2.3 });
-        } else if (config.festival === 'solstice' && Math.random() < 0.14 + audio.midEnergy * 0.25) {
-          state.petals.push({ x: hp.x + (Math.random() - 0.5) * 110 * hp.scale, y: hp.y - (55 + Math.random() * 55) * hp.scale, vx: 12 + Math.random() * 24, vy: 10 + Math.random() * 22, size: 2.8 + Math.random() * 2.6, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 3, life: 2.4 + Math.random() * 1.4, maxLife: 3.8 });
+        if (config.festival === 'campfire' && Math.random() < (config.quality === 'high' ? 0.48 : 0.24) * state.heroEnergy) {
+          state.sparks.push({ x: hp.x + (Math.random() - 0.5) * 56 * hp.scale, y: hp.y - 16 * hp.scale, vx: (Math.random() - 0.5) * 26, vy: -(45 + Math.random() * 88 * state.heroEnergy), size: 1.1 + Math.random() * 2.1, color: Math.random() < 0.55 ? '#ffdf8e' : '#ff8a42', life: 1.4 + Math.random() * 1.2, maxLife: 2.6 });
+        } else if (config.festival === 'newyear' && Math.random() < 0.18 + audio.bassEnergy * 0.40) {
+          state.sparks.push({ x: hp.x + (Math.random() - 0.5) * 95 * hp.scale, y: hp.y - 36 * hp.scale, vx: (Math.random() - 0.5) * 30, vy: -(34 + Math.random() * 72), size: 1.1 + Math.random() * 1.9, color: Math.random() < 0.5 ? '#ffe699' : '#57dcff', life: 1.2 + Math.random() * 1.1, maxLife: 2.3 });
+        } else if (config.festival === 'solstice' && Math.random() < 0.12 + audio.midEnergy * 0.22) {
+          state.petals.push({ x: hp.x + (Math.random() - 0.5) * 115 * hp.scale, y: hp.y - (55 + Math.random() * 55) * hp.scale, vx: 12 + Math.random() * 22, vy: 10 + Math.random() * 20, size: 2.8 + Math.random() * 2.4, rot: Math.random() * Math.PI * 2, vrot: (Math.random() - 0.5) * 3, life: 2.4 + Math.random() * 1.4, maxLife: 3.8 });
         }
 
         for (let i = state.sparks.length - 1; i >= 0; i--) {
@@ -1428,10 +1688,20 @@
           if (e.life <= 0) state.sparks.splice(i, 1);
         }
 
+        for (let i = state.skyBursts.length - 1; i >= 0; i--) {
+          const b = state.skyBursts[i];
+          b.vx *= 0.965;
+          b.vy = b.vy * 0.965 + 26 * dt;
+          b.x += b.vx * dt;
+          b.y += b.vy * dt;
+          b.life -= dt;
+          if (b.life <= 0) state.skyBursts.splice(i, 1);
+        }
+
         for (let i = state.confetti.length - 1; i >= 0; i--) {
           const c = state.confetti[i];
           c.vx *= 0.985;
-          c.vy += 120 * dt;
+          c.vy += 118 * dt;
           c.x += (c.vx + state.windX * 0.55) * dt;
           c.y += c.vy * dt;
           c.rot += c.vrot * dt;
@@ -1448,9 +1718,18 @@
           if (p.life <= 0) state.petals.splice(i, 1);
         }
 
+        for (let i = state.festiveMotifs.length - 1; i >= 0; i--) {
+          const m = state.festiveMotifs[i];
+          m.x += (m.vx + state.windX * 0.35 + Math.sin(state.time * 2.6 + i) * 12) * dt;
+          m.y += m.vy * dt;
+          m.rot += m.vrot * dt;
+          m.life -= dt;
+          if (m.life <= 0) state.festiveMotifs.splice(i, 1);
+        }
+
         for (const f of state.snow) {
-          f.sway += dt * 1.3;
-          f.x += (f.vx + Math.sin(f.sway) * 12 + state.windX * 0.9) * dt;
+          f.sway += dt * 1.25;
+          f.x += (f.vx + Math.sin(f.sway) * 12 + state.windX * 0.85) * dt;
           f.y += f.vy * dt;
           if (f.y > state.h + 6) { f.y = -6; f.x = Math.random() * state.w; }
           if (f.x > state.w + 8) f.x = -8;
@@ -1460,7 +1739,7 @@
         for (let i = state.auroraWaves.length - 1; i >= 0; i--) {
           const aw = state.auroraWaves[i];
           aw.r += (aw.maxR - aw.r) * Math.min(1, dt * 2.8);
-          aw.alpha -= dt * 0.72;
+          aw.alpha -= dt * 0.70;
           if (aw.alpha <= 0) state.auroraWaves.splice(i, 1);
         }
         for (let i = state.stardust.length - 1; i >= 0; i--) {
@@ -1473,142 +1752,342 @@
       }
 
       /* =========================================================
-         7. Renderer: Aurora + Real-Time Audio Visualizer + 4 Festive Centerpieces
+         7. Upgraded Renderer: Silky Continuous Aurora, 3-Layer Mountains,
+            Reflective Lake, Center-Avoiding Spectrum & Museum-Grade Centerpieces
       ========================================================= */
       function drawAuroraSky() {
         const w = state.w, hy = state.horizonY, fest = FESTIVALS[config.festival];
-        const beatLift = audio.bassEnergy * 28;
-        const sg = ctx.createLinearGradient(0, 0, 0, hy);
-        sg.addColorStop(0, fest.skyTop); sg.addColorStop(0.6, fest.skyMid); sg.addColorStop(1, fest.skyBot);
-        ctx.fillStyle = sg; ctx.fillRect(0, 0, w, hy + 2);
+        const beatLift = audio.bassEnergy * 26 + audio.beatPulse * 10;
 
+        // Deep OLED nocturnal sky gradient
+        const sg = ctx.createLinearGradient(0, 0, 0, hy + 4);
+        sg.addColorStop(0, fest.skyTop);
+        sg.addColorStop(0.58, fest.skyMid);
+        sg.addColorStop(1, fest.skyBot);
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, w, hy + 4);
+
+        // Twinkling stars with delicate 4-point diamond flares
         for (const st of state.stars) {
-          const tw = 0.3 + 0.7 * (0.5 + 0.5 * Math.sin(state.time * st.speed + st.phase));
-          ctx.fillStyle = `rgba(238, 246, 255, ${tw * (0.72 + audio.midEnergy * 0.25)})`;
-          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+          const tw = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(state.time * st.speed + st.phase));
+          const al = tw * (0.72 + audio.midEnergy * 0.24);
+          ctx.fillStyle = `rgba(240, 247, 255, ${al.toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+          if (st.flare && al > 0.6) {
+            ctx.strokeStyle = `rgba(235, 248, 255, ${(al * 0.42).toFixed(3)})`;
+            ctx.lineWidth = 0.7;
+            const fl = st.r * 3.4;
+            ctx.beginPath();
+            ctx.moveTo(st.x - fl, st.y); ctx.lineTo(st.x + fl, st.y);
+            ctx.moveTo(st.x, st.y - fl); ctx.lineTo(st.x, st.y + fl);
+            ctx.stroke();
+          }
         }
 
-        // Audio-reactive Aurora Borealis Curtains
+        // Silky Continuous Flowing Aurora Curtains (zero barcode vertical lines!)
         ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        const step = config.quality === 'high' ? 22 : 34;
-        fest.ribbons.forEach((cols, rIdx) => {
-          const baseY = hy * (0.28 + rIdx * 0.14);
-          const curtainH = hy * (0.34 + rIdx * 0.08) + beatLift * 1.4;
-          for (let x = -step; x <= w + step; x += step) {
-            const binIdx = Math.min(31, Math.floor((Math.max(0, x) / w) * 32));
-            const specBoost = audio.smoothBars[binIdx] * 38;
-            const wave = Math.sin(x * 0.0042 + state.time * (0.55 + rIdx * 0.18) + rIdx * 2.1) * 30
-              + Math.cos(x * 0.0085 - state.time * 0.4 + state.windX * 0.01) * 16;
-            const yTop = baseY + wave - curtainH * 0.55 - specBoost;
-            const yBot = baseY + wave + curtainH * 0.45;
-            const g = ctx.createLinearGradient(x, yTop, x + 12, yBot);
-            g.addColorStop(0, 'rgba(0,0,0,0)');
-            g.addColorStop(0.55, cols[0]);
-            g.addColorStop(0.85, cols[1]);
-            g.addColorStop(1, 'rgba(0,0,0,0)');
-            ctx.fillStyle = g;
-            ctx.fillRect(x, yTop, step + 6, yBot - yTop);
+        ctx.globalCompositeOperation = 'screen';
+        const segs = config.quality === 'high' ? 42 : 26;
+        const dx = w / segs;
+
+        fest.ribbons.forEach((rb, rIdx) => {
+          const baseY = hy * rb.yFrac;
+          const curtainH = hy * rb.hFrac + beatLift * (1.1 + rIdx * 0.2);
+
+          // Draw 2 softly offset overlapping silky passes per ribbon for lush atmospheric volume
+          for (let pass = 0; pass < 2; pass++) {
+            const passShift = pass === 0 ? 0 : 18;
+            const topPts = [];
+            const botPts = [];
+            for (let i = 0; i <= segs; i++) {
+              const x = i * dx;
+              const binIdx = Math.min(31, Math.floor((i / segs) * 32));
+              const specLift = audio.smoothBars[binIdx] * (28 + rIdx * 6);
+              const w1 = Math.sin(x * rb.freq + state.time * rb.speed + rIdx * 1.9 + pass * 0.8) * rb.amp;
+              const w2 = Math.cos(x * rb.freq * 1.85 - state.time * (rb.speed * 0.72) + state.windX * 0.008) * (rb.amp * 0.48);
+              const w3 = Math.sin(x * rb.freq * 0.55 + state.time * 0.18 + rIdx) * 16;
+              const yCenter = baseY + w1 + w2 + w3 + passShift;
+              const localH = curtainH * (0.72 + 0.34 * (0.5 + 0.5 * Math.sin(x * 0.005 + state.time * 0.5 + rIdx)));
+              topPts.push({ x, y: yCenter - localH * 0.58 - specLift });
+              botPts.push({ x, y: yCenter + localH * 0.46 });
+            }
+
+            ctx.beginPath();
+            ctx.moveTo(topPts[0].x, topPts[0].y);
+            for (let i = 0; i < segs; i++) {
+              const mx = (topPts[i].x + topPts[i + 1].x) * 0.5;
+              const my = (topPts[i].y + topPts[i + 1].y) * 0.5;
+              ctx.quadraticCurveTo(topPts[i].x, topPts[i].y, mx, my);
+            }
+            ctx.lineTo(topPts[segs].x, topPts[segs].y);
+            ctx.lineTo(botPts[segs].x, botPts[segs].y);
+            for (let i = segs; i > 0; i--) {
+              const mx = (botPts[i].x + botPts[i - 1].x) * 0.5;
+              const my = (botPts[i].y + botPts[i - 1].y) * 0.5;
+              ctx.quadraticCurveTo(botPts[i].x, botPts[i].y, mx, my);
+            }
+            ctx.lineTo(botPts[0].x, botPts[0].y);
+            ctx.closePath();
+
+            const minY = Math.max(0, baseY - curtainH * 0.9);
+            const maxY = Math.min(hy + 12, baseY + curtainH * 0.85);
+            const grad = ctx.createLinearGradient(0, minY, 0, maxY);
+            grad.addColorStop(0, rb.top);
+            grad.addColorStop(0.36, rb.mid);
+            grad.addColorStop(0.74, rb.low);
+            grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.globalAlpha = (pass === 0 ? 0.92 : 0.48) * (0.88 + audio.bassEnergy * 0.28);
+            ctx.fillStyle = grad;
+            ctx.fill();
           }
+
+          // Luminous ethereal curtain crest line (gives real northern-lights silk fold highlight)
+          ctx.beginPath();
+          for (let i = 0; i <= segs; i++) {
+            const x = i * dx;
+            const binIdx = Math.min(31, Math.floor((i / segs) * 32));
+            const specLift = audio.smoothBars[binIdx] * 22;
+            const y = baseY
+              + Math.sin(x * rb.freq + state.time * rb.speed + rIdx * 1.9) * rb.amp
+              + Math.cos(x * rb.freq * 1.85 - state.time * (rb.speed * 0.72) + state.windX * 0.008) * (rb.amp * 0.48)
+              + Math.sin(x * rb.freq * 0.55 + state.time * 0.18 + rIdx) * 16
+              + curtainH * 0.08 - specLift * 0.35;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = rb.mid;
+          ctx.globalAlpha = 0.26 + audio.midEnergy * 0.24;
+          ctx.lineWidth = 3.5;
+          ctx.stroke();
         });
 
+        // Interactive expanding aurora ripples
+        ctx.globalCompositeOperation = 'lighter';
         for (const aw of state.auroraWaves) {
           const rg = ctx.createRadialGradient(aw.x, aw.y, 4, aw.x, aw.y, aw.r);
           rg.addColorStop(0, aw.color); rg.addColorStop(0.45, aw.color); rg.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.globalAlpha = Math.max(0, aw.alpha * 0.22);
           ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(aw.x, aw.y, aw.r, 0, Math.PI * 2); ctx.fill();
           ctx.strokeStyle = aw.color; ctx.globalAlpha = Math.max(0, aw.alpha * 0.48);
-          ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(aw.x, aw.y, aw.r * 0.72, 0, Math.PI * 2); ctx.stroke();
+          ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(aw.x, aw.y, aw.r * 0.74, 0, Math.PI * 2); ctx.stroke();
           ctx.globalAlpha = 1;
         }
         ctx.restore();
       }
 
-      function drawTerrain() {
-        const w = state.w, h = state.h, hy = state.horizonY;
-        ctx.fillStyle = '#070b13';
-        ctx.beginPath(); ctx.moveTo(0, hy + 2);
-        for (let x = 0; x <= w + 40; x += 40) ctx.lineTo(x, hy - (Math.sin(x * 0.004 + 1.2) * 26 + Math.cos(x * 0.009) * 14 + 24));
-        ctx.lineTo(w, hy + 2); ctx.closePath(); ctx.fill();
+      function drawPineTree(px, hy, h, w, tiers) {
+        ctx.beginPath();
+        for (let t = 0; t < tiers; t++) {
+          const fracTop = t / tiers;
+          const fracBot = (t + 1.22) / tiers;
+          const topY = hy - h * (1 - fracTop * 0.72);
+          const botY = hy - h * Math.max(0, 1 - fracBot * 0.88) + 4;
+          const halfW = w * (0.44 + (t / tiers) * 0.62);
+          ctx.moveTo(px, topY);
+          ctx.lineTo(px - halfW, botY);
+          ctx.lineTo(px + halfW, botY);
+          ctx.closePath();
+        }
+        ctx.fill();
+      }
 
-        ctx.fillStyle = '#04070d';
+      function drawTerrainAndLake() {
+        const w = state.w, h = state.h, hy = state.horizonY, fest = FESTIVALS[config.festival];
+
+        // Layer 1: Distant Misty Snow-Capped Alpine Peaks
+        ctx.fillStyle = fest.mountainFar;
+        ctx.beginPath();
+        ctx.moveTo(0, hy + 2);
+        for (let x = 0; x <= w + 30; x += 30) {
+          const peak = Math.sin(x * 0.0026 + 0.7) * 44
+            + Math.cos(x * 0.0062 + 1.8) * 22
+            + Math.sin(x * 0.013) * 8 + 52;
+          ctx.lineTo(x, hy - peak * Math.min(1.15, h / 640));
+        }
+        ctx.lineTo(w, hy + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle atmospheric valley mist haze between far & mid mountains
+        const haze = ctx.createLinearGradient(0, hy - 70, 0, hy + 6);
+        haze.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        haze.addColorStop(0.65, fest.ribbons[0].low);
+        haze.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        ctx.fillStyle = haze;
+        ctx.fillRect(0, hy - 70, w, 76);
+        ctx.restore();
+
+        // Layer 2: Mid-ground Mountain Ridge
+        ctx.fillStyle = fest.mountainMid;
+        ctx.beginPath();
+        ctx.moveTo(0, hy + 2);
+        for (let x = 0; x <= w + 28; x += 28) {
+          const ridge = Math.sin(x * 0.0044 + 2.4) * 24
+            + Math.cos(x * 0.0095) * 12 + 28;
+          ctx.lineTo(x, hy - ridge * Math.min(1.1, h / 640));
+        }
+        ctx.lineTo(w, hy + 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Layer 3: Layered Conifer Treeline along the Shore
+        ctx.fillStyle = fest.mountainMid;
         for (const p of state.pines) {
-          ctx.beginPath(); ctx.moveTo(p.x, hy - p.h); ctx.lineTo(p.x - p.w, hy + 6); ctx.lineTo(p.x + p.w, hy + 6); ctx.closePath(); ctx.fill();
+          if (p.depth === 0) drawPineTree(p.x, hy, p.h * 0.85, p.w * 0.9, p.tiers);
+        }
+        ctx.fillStyle = fest.mountainNear;
+        for (const p of state.pines) {
+          if (p.depth === 1) drawPineTree(p.x, hy, p.h, p.w, p.tiers);
         }
 
-        const gg = ctx.createLinearGradient(0, hy, 0, h);
-        gg.addColorStop(0, '#090f19'); gg.addColorStop(0.5, '#05080f'); gg.addColorStop(1, '#020408');
-        ctx.fillStyle = gg; ctx.fillRect(0, hy, w, h - hy);
+        // Tranquil Mirror Ice-Lake Surface below horizonY
+        const lakeGrad = ctx.createLinearGradient(0, hy, 0, h);
+        lakeGrad.addColorStop(0, fest.lakeTop);
+        lakeGrad.addColorStop(0.55, '#040810');
+        lakeGrad.addColorStop(1, fest.lakeBot);
+        ctx.fillStyle = lakeGrad;
+        ctx.fillRect(0, hy, w, h - hy);
+
+        // Soft Aurora Color Reflection Shimmering on the Lake
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const refH = Math.min(h - hy, hy * 0.44);
+        const refGrad = ctx.createLinearGradient(0, hy, 0, hy + refH);
+        refGrad.addColorStop(0, fest.ribbons[0].low);
+        refGrad.addColorStop(0.45, fest.ribbons[1].low);
+        refGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.globalAlpha = 0.42 + audio.bassEnergy * 0.22;
+        ctx.fillStyle = refGrad;
+        ctx.fillRect(0, hy, w, refH);
+
+        // Subtle horizontal liquid ripple glints on lake water
+        const hp = getHeroPos();
+        const rippleRows = config.quality === 'high' ? 14 : 8;
+        for (let r = 0; r < rippleRows; r++) {
+          const frac = (r + 0.5) / rippleRows;
+          const ry = hy + 6 + frac * (h - hy - 22);
+          const rw = (95 + (1 - frac) * 185) * (0.85 + 0.15 * Math.sin(state.time * 1.8 + r * 1.3));
+          const shift = Math.sin(state.time * 1.6 + r * 1.9) * 14;
+          const rg = ctx.createLinearGradient(hp.x - rw + shift, ry, hp.x + rw + shift, ry);
+          rg.addColorStop(0, 'rgba(0,0,0,0)');
+          rg.addColorStop(0.5, fest.lakeGlow);
+          rg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = (1 - frac * 0.65) * (0.45 + audio.bassEnergy * 0.35);
+          ctx.fillStyle = rg;
+          ctx.fillRect(hp.x - rw + shift, ry, rw * 2, 1.8);
+        }
+
+        // Crisp subtle horizon shoreline sheen
+        const shoreG = ctx.createLinearGradient(0, hy, w, hy);
+        shoreG.addColorStop(0, 'rgba(255,255,255,0)');
+        shoreG.addColorStop(0.5, fest.accent);
+        shoreG.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.globalAlpha = 0.16;
+        ctx.fillStyle = shoreG;
+        ctx.fillRect(0, hy - 0.5, w, 1.2);
+        ctx.restore();
       }
 
       function drawAudioSpectrumVisualizer() {
         const w = state.w, hy = state.horizonY, fest = FESTIVALS[config.festival];
-        const hasSignal = audio.isPlaying || audio.bassEnergy > 0.02 || audio.midEnergy > 0.02;
+        const hasSignal = audio.isPlaying || audio.bassEnergy > 0.015 || audio.midEnergy > 0.015;
         if (!hasSignal) return;
 
-        // 1. Horizon Symmetrical Luminous Spectrum Bars + Reflection
+        const hp = getHeroPos();
+
+        // 1. Winged Horizon Luminous Spectrum Bars + Peak Caps (Cleanly clears centerpiece in 16:9!)
         if (config.vizMode === 'both' || config.vizMode === 'horizon') {
           const halfBars = 28;
-          const totalW = w * (state.isPanoramic ? 0.86 : 0.84);
-          const centerX = w * 0.5;
+          const totalW = w * (state.isPanoramic ? 0.86 : 0.88);
+          const centerX = state.isPanoramic ? w * 0.54 : w * 0.5;
           const barStep = (totalW / 2) / halfBars;
-          const barW = Math.max(2.5, barStep * 0.52);
-          const maxBarH = Math.min(115, hy * 0.25);
+          const barW = Math.max(2.6, barStep * 0.50);
+          const maxBarH = Math.min(108, hy * 0.24);
+          const clearRadius = state.isPanoramic ? 0 : 128 * hp.scale;
 
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
-          for (let i = 0; i < halfBars; i++) {
-            const val = audio.smoothBars[Math.min(31, i)];
-            const bh = 3 + Math.pow(val, 1.18) * maxBarH;
-            const ratio = i / halfBars;
 
+          const drawBarAt = (bx, barIdx) => {
+            // Smooth Gaussian clearance envelope around centerpiece on single-screen so bars NEVER clutter the hero!
+            let clearMult = 1;
+            if (clearRadius > 0) {
+              const dist = Math.abs(bx + barW * 0.5 - hp.x);
+              if (dist < clearRadius) {
+                const t = dist / clearRadius;
+                clearMult = 0.08 + 0.92 * Math.pow(t, 2.4);
+              }
+            }
+            const val = audio.smoothBars[Math.min(31, barIdx)];
+            const peak = audio.peakCaps[Math.min(31, barIdx)];
+            const ratio = barIdx / halfBars;
+            const bh = (2.5 + Math.pow(val, 1.12) * maxBarH) * clearMult;
+            const capY = hy - (4 + Math.pow(peak, 1.12) * maxBarH) * clearMult;
+            const alpha = (0.24 + val * 0.66) * (1 - ratio * 0.28) * Math.min(1, clearMult * 1.25);
+
+            if (alpha < 0.04) return;
             const grad = ctx.createLinearGradient(0, hy - bh, 0, hy);
             grad.addColorStop(0, fest.barColorB);
             grad.addColorStop(1, fest.barColorA);
 
-            const xR = centerX + i * barStep + barStep * 0.24;
-            const xL = centerX - (i + 1) * barStep + barStep * 0.24;
-            const alpha = (0.28 + val * 0.65) * (1 - ratio * 0.35);
-
             ctx.globalAlpha = alpha;
             ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.roundRect(xR, hy - bh, barW, bh, 3);
-            ctx.roundRect(xL, hy - bh, barW, bh, 3);
+            ctx.roundRect(bx, hy - bh, barW, bh, 3);
             ctx.fill();
 
-            // Soft mirrored reflection below horizon
-            ctx.globalAlpha = alpha * 0.28;
-            ctx.fillRect(xR, hy + 2, barW, bh * 0.42);
-            ctx.fillRect(xL, hy + 2, barW, bh * 0.42);
+            // Luminous Peak-Hold Cap Dot
+            if (peak > 0.08 && clearMult > 0.35) {
+              ctx.globalAlpha = Math.min(0.95, alpha * 1.25);
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(bx, capY - 2.5, barW, 2.2);
+            }
+
+            // Soft mirrored reflection in the ice lake
+            ctx.globalAlpha = alpha * 0.24;
+            ctx.fillStyle = grad;
+            ctx.fillRect(bx, hy + 2, barW, bh * 0.40);
+          };
+
+          for (let i = 0; i < halfBars; i++) {
+            const xR = centerX + i * barStep + barStep * 0.24;
+            const xL = centerX - (i + 1) * barStep + barStep * 0.24;
+            // Place rich musical mids/bass on the visible wings outside the center gap in 16:9
+            const specIdx = state.isPanoramic
+              ? i
+              : Math.min(31, Math.abs(i - 7) * 1.15 | 0);
+            drawBarAt(xR, specIdx);
+            drawBarAt(xL, specIdx);
           }
           ctx.restore();
         }
 
-        // 2. Pulsing Star-Ring Audio Halo Around Festive Centerpiece
+        // 2. Refined Outer Star-Ring Halo Around Festive Centerpiece (Strictly outside hero clearance!)
         if (config.vizMode === 'both' || config.vizMode === 'ring') {
-          const hp = getHeroPos();
-          const cx = hp.x, cy = hp.y - 34 * hp.scale, sc = hp.scale;
-          const baseR = (68 + audio.bassEnergy * 24) * sc;
+          const cx = hp.x, cy = hp.y - 42 * hp.scale, sc = hp.scale;
+          const baseR = (84 + audio.bassEnergy * 18 + audio.beatPulse * 6) * sc;
 
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           ctx.strokeStyle = fest.barColorA;
-          ctx.globalAlpha = 0.25 + audio.bassEnergy * 0.5;
-          ctx.lineWidth = 2;
+          ctx.globalAlpha = 0.20 + audio.bassEnergy * 0.42;
+          ctx.lineWidth = 1.6 * sc;
           ctx.beginPath();
           ctx.arc(cx, cy, baseR, 0, Math.PI * 2);
           ctx.stroke();
 
-          // Radial EQ ticks around the festive star ring
-          const ticks = 32;
+          const ticks = 40;
           for (let i = 0; i < ticks; i++) {
             const ang = (i / ticks) * Math.PI * 2 - Math.PI / 2;
             const v = audio.smoothBars[i % 32];
-            const len = (5 + v * 34) * sc;
+            const len = (3.5 + v * 26) * sc;
             ctx.strokeStyle = i % 2 === 0 ? fest.barColorA : fest.barColorB;
-            ctx.globalAlpha = 0.22 + v * 0.72;
-            ctx.lineWidth = 2.2 * sc;
+            ctx.globalAlpha = 0.16 + v * 0.65;
+            ctx.lineWidth = 2.0 * sc;
             ctx.lineCap = 'round';
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(ang) * (baseR + 4 * sc), cy + Math.sin(ang) * (baseR + 4 * sc));
@@ -1619,199 +2098,406 @@
         }
       }
 
+      function drawPlumBlossom(x, y, r, rot, tintBright) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.shadowColor = '#ff7b98';
+        ctx.shadowBlur = 12;
+        for (let p = 0; p < 5; p++) {
+          const a = (p / 5) * Math.PI * 2;
+          const px = Math.cos(a) * r * 0.54;
+          const py = Math.sin(a) * r * 0.54;
+          const pg = ctx.createRadialGradient(px, py, r * 0.08, px, py, r * 0.62);
+          pg.addColorStop(0, tintBright ? '#fff2f5' : '#ffd0db');
+          pg.addColorStop(0.55, tintBright ? '#ff9eb4' : '#ff6c8a');
+          pg.addColorStop(1, 'rgba(220, 62, 102, 0.85)');
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.arc(px, py, r * 0.48, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // Golden stamen core + tiny filaments
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#fff0b2';
+        ctx.beginPath();
+        ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+        ctx.fill();
+        for (let s = 0; s < 5; s++) {
+          const a = (s / 5) * Math.PI * 2 + 0.3;
+          ctx.fillStyle = '#ffe284';
+          ctx.beginPath();
+          ctx.arc(Math.cos(a) * r * 0.36, Math.sin(a) * r * 0.36, r * 0.08, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
       function drawFestiveCenterpiece() {
         const hp = getHeroPos(), cx = hp.x, cy = hp.y, sc = hp.scale;
-        const beat = audio.bassEnergy;
-        const en = state.heroEnergy + beat * 0.55;
+        const beat = audio.bassEnergy + audio.beatPulse * 0.25;
+        const en = state.heroEnergy + beat * 0.45;
+        const serifFont = getComputedStyle(document.documentElement).getPropertyValue('--font-serif');
 
         if (config.festival === 'newyear') {
-          // 🎊 2027 Luminous Gilded New Year Star-Ring Emblem & Confetti Pedestal
-          const glowR = (175 + en * 65) * sc;
-          const aura = ctx.createRadialGradient(cx, cy - 36 * sc, 10 * sc, cx, cy - 36 * sc, glowR);
-          aura.addColorStop(0, `rgba(255, 224, 138, ${0.34 + beat * 0.22})`);
-          aura.addColorStop(0.5, 'rgba(87, 220, 255, 0.09)');
+          // 1. 2027 Luminous Gilded Star-Ring Emblem
+          const centerY = cy - 42 * sc;
+          const glowR = (170 + en * 52) * sc;
+          const aura = ctx.createRadialGradient(cx, centerY, 8 * sc, cx, centerY, glowR);
+          aura.addColorStop(0, `rgba(255, 224, 138, ${Math.min(0.45, 0.26 + beat * 0.16)})`);
+          aura.addColorStop(0.42, 'rgba(87, 220, 255, 0.10)');
           aura.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = aura;
-          ctx.beginPath(); ctx.arc(cx, cy - 36 * sc, glowR, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, centerY, glowR, 0, Math.PI * 2); ctx.fill();
 
-          // Pedestal Star-Ring Light Base
+          // Grounded luminous pedestal reflection ring
           ctx.save();
-          ctx.strokeStyle = 'rgba(242, 203, 120, 0.55)';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.ellipse(cx, cy + 12 * sc, 76 * sc, 18 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(242, 203, 120, 0.46)';
+          ctx.lineWidth = 1.8 * sc;
+          ctx.beginPath(); ctx.ellipse(cx, cy + 16 * sc, 78 * sc, 16 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = 'rgba(87, 220, 255, 0.24)';
+          ctx.lineWidth = 1.1 * sc;
+          ctx.beginPath(); ctx.ellipse(cx, cy + 16 * sc, 102 * sc, 21 * sc, 0, 0, Math.PI * 2); ctx.stroke();
 
-          // Double rotating gilded celebration rings
-          const rMain = (54 + beat * 8) * sc;
+          // Soft dark backing disc behind text for ultra-crisp legibility
+          const rMain = (58 + beat * 6) * sc;
+          const discG = ctx.createRadialGradient(cx, centerY, 4, cx, centerY, rMain * 0.96);
+          discG.addColorStop(0, 'rgba(8, 15, 28, 0.72)');
+          discG.addColorStop(0.85, 'rgba(8, 15, 28, 0.45)');
+          discG.addColorStop(1, 'rgba(8, 15, 28, 0)');
+          ctx.fillStyle = discG;
+          ctx.beginPath(); ctx.arc(cx, centerY, rMain * 0.96, 0, Math.PI * 2); ctx.fill();
+
+          // Sculpted Star-Ring Outer Halo + Orbiting Light Comet
           ctx.shadowColor = '#f2cb78';
           ctx.shadowBlur = 22;
-          ctx.strokeStyle = '#ffe59e';
-          ctx.lineWidth = 3 * sc;
-          ctx.beginPath(); ctx.arc(cx, cy - 34 * sc, rMain, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = '#ffe8a8';
+          ctx.lineWidth = 3.2 * sc;
+          ctx.beginPath(); ctx.arc(cx, centerY, rMain, 0, Math.PI * 2); ctx.stroke();
 
-          ctx.strokeStyle = 'rgba(87, 220, 255, 0.72)';
-          ctx.lineWidth = 1.6 * sc;
+          const orbAng = state.time * 0.85;
+          ctx.shadowColor = '#57dcff';
+          ctx.shadowBlur = 14;
+          ctx.strokeStyle = 'rgba(87, 220, 255, 0.80)';
+          ctx.lineWidth = 1.8 * sc;
           ctx.beginPath();
-          ctx.arc(cx, cy - 34 * sc, rMain * 0.82, state.time * 0.8, state.time * 0.8 + Math.PI * 1.35);
+          ctx.arc(cx, centerY, rMain * 0.84, orbAng, orbAng + Math.PI * 1.15);
           ctx.stroke();
 
-          // Sculpted "2027" + "元旦快乐" Typography cleanly centered inside the Star Ring
-          ctx.fillStyle = '#fff6d8';
-          ctx.font = `700 ${Math.round(28 * sc)}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-serif')}`;
+          // Orbiting comet head
+          const cometX = cx + Math.cos(orbAng + Math.PI * 1.15) * rMain * 0.84;
+          const cometY = centerY + Math.sin(orbAng + Math.PI * 1.15) * rMain * 0.84;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(cometX, cometY, 2.8 * sc, 0, Math.PI * 2); ctx.fill();
+
+          // Counter-rotating gilded inner arc
+          ctx.strokeStyle = 'rgba(255, 224, 138, 0.42)';
+          ctx.lineWidth = 1.2 * sc;
+          ctx.beginPath();
+          ctx.arc(cx, centerY, rMain * 1.12, -orbAng * 0.7, -orbAng * 0.7 + Math.PI * 0.65);
+          ctx.stroke();
+
+          // Crisp "2027" + "元 旦 快 乐" Typography
+          ctx.shadowColor = 'rgba(242, 203, 120, 0.65)';
+          ctx.shadowBlur = 16;
+          ctx.fillStyle = '#fff9e4';
+          ctx.font = `700 ${Math.round(30 * sc)}px ${serifFont}`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText('2027', cx, cy - 41 * sc);
+          ctx.fillText('2027', cx, centerY - 8 * sc);
 
+          ctx.shadowColor = 'rgba(87, 220, 255, 0.55)';
           ctx.shadowBlur = 10;
-          ctx.fillStyle = '#57dcff';
-          ctx.font = `600 ${Math.round(11 * sc)}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-serif')}`;
-          ctx.fillText('元 旦 快 乐', cx, cy - 16 * sc);
+          ctx.fillStyle = '#8ce8ff';
+          ctx.font = `600 ${Math.round(11.5 * sc)}px ${serifFont}`;
+          ctx.fillText('元 旦 快 乐', cx, centerY + 18 * sc);
           ctx.restore();
+
         } else if (config.festival === 'spring') {
-          // 🧧 2027 丁未新春 · 朱红鎏金宫灯树 (Swaying Warm Red Palace Lanterns)
-          const glowR = (185 + en * 65) * sc;
-          const aura = ctx.createRadialGradient(cx, cy - 42 * sc, 10 * sc, cx, cy - 42 * sc, glowR);
-          aura.addColorStop(0, `rgba(255, 110, 72, ${0.34 + beat * 0.22})`);
-          aura.addColorStop(0.5, 'rgba(246, 204, 116, 0.12)');
+          // 2. 2027 丁未新春 · 飞檐朱红鎏金宫灯廊
+          const centerY = cy - 44 * sc;
+          const glowR = (190 + en * 58) * sc;
+          const aura = ctx.createRadialGradient(cx, centerY, 10 * sc, cx, centerY, glowR);
+          aura.addColorStop(0, `rgba(255, 112, 68, ${Math.min(0.42, 0.26 + beat * 0.16)})`);
+          aura.addColorStop(0.48, 'rgba(246, 204, 116, 0.11)');
           aura.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = aura;
-          ctx.beginPath(); ctx.arc(cx, cy - 42 * sc, glowR, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, centerY, glowR, 0, Math.PI * 2); ctx.fill();
 
-          // Golden Pavilion Arch Frame
           ctx.save();
-          ctx.strokeStyle = 'rgba(246, 204, 116, 0.72)';
+          // Ornate Upturned-Eave Golden Pavilion Arch (飞檐牌楼)
+          ctx.strokeStyle = 'rgba(246, 208, 126, 0.82)';
           ctx.lineWidth = 2.6 * sc;
+          ctx.lineCap = 'round';
+          // Pillars
           ctx.beginPath();
-          ctx.moveTo(cx - 72 * sc, cy + 12 * sc);
-          ctx.lineTo(cx - 64 * sc, cy - 86 * sc);
-          ctx.quadraticCurveTo(cx, cy - 108 * sc, cx + 64 * sc, cy - 86 * sc);
-          ctx.lineTo(cx + 72 * sc, cy + 12 * sc);
+          ctx.moveTo(cx - 72 * sc, cy + 16 * sc); ctx.lineTo(cx - 66 * sc, cy - 86 * sc);
+          ctx.moveTo(cx + 72 * sc, cy + 16 * sc); ctx.lineTo(cx + 66 * sc, cy - 86 * sc);
           ctx.stroke();
 
-          // 3 Swaying Glowing Palace Lanterns (Center Hero + Two Side Lanterns)
+          // Double curved eaves with upturned tips
+          ctx.lineWidth = 3.2 * sc;
+          ctx.beginPath();
+          ctx.moveTo(cx - 88 * sc, cy - 92 * sc);
+          ctx.quadraticCurveTo(cx - 48 * sc, cy - 90 * sc, cx, cy - 110 * sc);
+          ctx.quadraticCurveTo(cx + 48 * sc, cy - 90 * sc, cx + 88 * sc, cy - 92 * sc);
+          ctx.stroke();
+
+          ctx.lineWidth = 1.8 * sc;
+          ctx.strokeStyle = 'rgba(246, 208, 126, 0.52)';
+          ctx.beginPath();
+          ctx.moveTo(cx - 74 * sc, cy - 81 * sc);
+          ctx.quadraticCurveTo(cx, cy - 94 * sc, cx + 74 * sc, cy - 81 * sc);
+          ctx.stroke();
+
+          // 3 Rich Silk Palace Lanterns with Ribs & Swaying Tassels
           const lanterns = [
-            { ox: 0, oy: -48, s: 1.0 + beat * 0.08, char: '福' },
-            { ox: -44, oy: -42, s: 0.72, char: '春' },
-            { ox: 44, oy: -42, s: 0.72, char: '吉' }
+            { ox: 0, oy: -97, s: 1.04 + beat * 0.06, char: '福' },
+            { ox: -45, oy: -86, s: 0.74, char: '春' },
+            { ox: 45, oy: -86, s: 0.74, char: '吉' }
           ];
           lanterns.forEach((lt, idx) => {
-            const sway = Math.sin(state.time * 2.2 + idx * 1.4) * 0.08 + state.windX * 0.0012;
+            const sway = Math.sin(state.time * 2.1 + idx * 1.4) * 0.075 + state.windX * 0.0011;
             ctx.save();
-            ctx.translate(cx + lt.ox * sc, cy + (lt.oy - 40) * sc);
+            ctx.translate(cx + lt.ox * sc, cy + lt.oy * sc);
             ctx.rotate(sway);
             const ls = lt.s * sc;
-            // Hanging cord
-            ctx.strokeStyle = '#f6cf7c'; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 18 * ls); ctx.stroke();
 
-            // Red-Gold Lantern Body
-            const ly = 40 * ls;
-            const lg = ctx.createRadialGradient(0, ly, 4 * ls, 0, ly, 26 * ls);
-            lg.addColorStop(0, '#ffd480'); lg.addColorStop(0.5, '#e64532'); lg.addColorStop(1, '#961912');
+            // Cord
+            ctx.strokeStyle = '#f6cf7c'; ctx.lineWidth = 1.6 * sc;
+            ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 17 * ls); ctx.stroke();
+
+            // Silk Lantern Body
+            const ly = 42 * ls;
+            const lg = ctx.createRadialGradient(0, ly - 3 * ls, 3 * ls, 0, ly, 27 * ls);
+            lg.addColorStop(0, '#ffe49e');
+            lg.addColorStop(0.35, '#f05238');
+            lg.addColorStop(0.82, '#b81d18');
+            lg.addColorStop(1, '#750f0d');
             ctx.shadowColor = '#ff5e40'; ctx.shadowBlur = 20;
             ctx.fillStyle = lg;
-            ctx.beginPath(); ctx.ellipse(0, ly, 22 * ls, 26 * ls, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.beginPath(); ctx.ellipse(0, ly, 23 * ls, 26 * ls, 0, 0, Math.PI * 2); ctx.fill();
 
-            // Gold Caps & Tassel
+            // Curved Gold Lantern Ribs (灯骨)
             ctx.shadowBlur = 0;
-            ctx.fillStyle = '#f2cb78';
-            ctx.fillRect(-10 * ls, ly - 28 * ls, 20 * ls, 4 * ls);
-            ctx.fillRect(-9 * ls, ly + 24 * ls, 18 * ls, 4 * ls);
-            ctx.strokeStyle = '#f2cb78'; ctx.lineWidth = 2 * ls;
-            ctx.beginPath(); ctx.moveTo(0, ly + 28 * ls); ctx.lineTo(0, ly + 44 * ls); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255, 224, 148, 0.42)';
+            ctx.lineWidth = 1.1 * ls;
+            for (const rx of [9, 17]) {
+              ctx.beginPath(); ctx.ellipse(0, ly, rx * ls, 25.5 * ls, 0, 0, Math.PI * 2); ctx.stroke();
+            }
 
-            // Calligraphic Gold Character
-            ctx.fillStyle = '#fff5d1';
-            ctx.font = `700 ${Math.round(18 * ls)}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-serif')}`;
+            // Gold Caps & Multi-strand Flowing Tassel
+            ctx.fillStyle = '#f5ce7c';
+            ctx.beginPath(); ctx.roundRect(-11 * ls, ly - 28 * ls, 22 * ls, 4.5 * ls, 2); ctx.fill();
+            ctx.beginPath(); ctx.roundRect(-10 * ls, ly + 23.5 * ls, 20 * ls, 4.5 * ls, 2); ctx.fill();
+            ctx.strokeStyle = '#f5ce7c'; ctx.lineWidth = 1.5 * ls;
+            const tSway = Math.sin(state.time * 3.0 + idx) * 3.5 * ls;
+            ctx.beginPath();
+            ctx.moveTo(-2.5 * ls, ly + 28 * ls); ctx.quadraticCurveTo(-2 * ls + tSway * 0.5, ly + 37 * ls, -3.5 * ls + tSway, ly + 46 * ls);
+            ctx.moveTo(0, ly + 28 * ls); ctx.quadraticCurveTo(tSway * 0.5, ly + 38 * ls, tSway, ly + 49 * ls);
+            ctx.moveTo(2.5 * ls, ly + 28 * ls); ctx.quadraticCurveTo(2 * ls + tSway * 0.5, ly + 37 * ls, 3.5 * ls + tSway, ly + 46 * ls);
+            ctx.stroke();
+
+            // High-Contrast Calligraphic Gold Character
+            ctx.fillStyle = 'rgba(92, 12, 10, 0.55)';
+            ctx.beginPath(); ctx.arc(0, ly, 12.5 * ls, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff7d6';
+            ctx.font = `700 ${Math.round(18 * ls)}px ${serifFont}`;
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.fillText(lt.char, 0, ly + 1);
             ctx.restore();
           });
           ctx.restore();
+
         } else if (config.festival === 'solstice') {
-          // 🌸 小寒/冬至 · 雪夜红梅晶枝 (Luminous Ink Plum Blossom Tree)
-          const glowR = (175 + en * 55) * sc;
-          const aura = ctx.createRadialGradient(cx, cy - 48 * sc, 10 * sc, cx, cy - 48 * sc, glowR);
-          aura.addColorStop(0, `rgba(255, 156, 174, ${0.26 + beat * 0.2})`);
-          aura.addColorStop(0.55, 'rgba(75, 232, 184, 0.10)');
+          // 3. 小寒岁暮 · 苍劲墨枝五瓣红梅 + 枝头覆雪
+          const centerY = cy - 48 * sc;
+          const glowR = (175 + en * 48) * sc;
+          const aura = ctx.createRadialGradient(cx, centerY, 8 * sc, cx, centerY, glowR);
+          aura.addColorStop(0, `rgba(255, 154, 178, ${Math.min(0.32, 0.18 + beat * 0.14)})`);
+          aura.addColorStop(0.55, 'rgba(75, 232, 184, 0.09)');
           aura.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = aura;
-          ctx.beginPath(); ctx.arc(cx, cy - 48 * sc, glowR, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, centerY, glowR, 0, Math.PI * 2); ctx.fill();
 
           ctx.save();
-          // Sculpted Ink Trunk & Sweeping Branches
-          ctx.strokeStyle = '#2d2324';
           ctx.lineCap = 'round';
-          ctx.lineWidth = 8 * sc;
-          ctx.beginPath(); ctx.moveTo(cx, cy + 16 * sc); ctx.quadraticCurveTo(cx - 12 * sc, cy - 32 * sc, cx + 6 * sc, cy - 78 * sc); ctx.stroke();
+          // Gnarled Ink Trunk & Expressive Branches
+          const drawBranch = (x0, y0, cx1, cy1, x1, y1, lw, snowCap = true) => {
+            ctx.strokeStyle = '#2a1f22';
+            ctx.lineWidth = lw * sc;
+            ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(cx1, cy1, x1, y1); ctx.stroke();
+            if (snowCap) {
+              ctx.strokeStyle = 'rgba(232, 245, 255, 0.42)';
+              ctx.lineWidth = Math.max(1.2, lw * 0.32) * sc;
+              ctx.beginPath(); ctx.moveTo(x0, y0 - lw * 0.32 * sc); ctx.quadraticCurveTo(cx1, cy1 - lw * 0.32 * sc, x1, y1 - lw * 0.25 * sc); ctx.stroke();
+            }
+          };
 
-          ctx.lineWidth = 4.5 * sc;
-          ctx.beginPath();
-          ctx.moveTo(cx - 4 * sc, cy - 28 * sc); ctx.quadraticCurveTo(cx - 44 * sc, cy - 48 * sc, cx - 72 * sc, cy - 72 * sc);
-          ctx.moveTo(cx + 2 * sc, cy - 48 * sc); ctx.quadraticCurveTo(cx + 46 * sc, cy - 62 * sc, cx + 76 * sc, cy - 82 * sc);
-          ctx.moveTo(cx + 4 * sc, cy - 72 * sc); ctx.quadraticCurveTo(cx - 18 * sc, cy - 96 * sc, cx - 34 * sc, cy - 108 * sc);
-          ctx.stroke();
+          drawBranch(cx - 4 * sc, cy + 16 * sc, cx - 16 * sc, cy - 34 * sc, cx + 6 * sc, cy - 82 * sc, 8.5, false);
+          drawBranch(cx - 8 * sc, cy - 26 * sc, cx - 48 * sc, cy - 46 * sc, cx - 80 * sc, cy - 70 * sc, 5.2, true);
+          drawBranch(cx - 42 * sc, cy - 45 * sc, cx - 52 * sc, cy - 72 * sc, cx - 64 * sc, cy - 92 * sc, 2.8, true);
+          drawBranch(cx + 1 * sc, cy - 48 * sc, cx + 48 * sc, cy - 58 * sc, cx + 82 * sc, cy - 82 * sc, 4.8, true);
+          drawBranch(cx + 38 * sc, cy - 58 * sc, cx + 52 * sc, cy - 82 * sc, cx + 66 * sc, cy - 98 * sc, 2.6, true);
+          drawBranch(cx + 4 * sc, cy - 74 * sc, cx - 16 * sc, cy - 98 * sc, cx - 34 * sc, cy - 112 * sc, 3.2, true);
+          drawBranch(cx + 6 * sc, cy - 80 * sc, cx + 24 * sc, cy - 100 * sc, cx + 38 * sc, cy - 110 * sc, 2.4, true);
 
-          // Glowing Vermilion & Soft Pink Plum Blossoms pulsing with music
-          const buds = [
-            [-68, -70], [-46, -54], [-26, -42], [-30, -104], [-14, -88],
-            [6, -80], [28, -66], [52, -72], [72, -80], [38, -56], [-54, -64], [18, -94]
+          // Authentic 5-Petal Luminous Plum Blossoms
+          const blossoms = [
+            [-76, -68, 9.5, 0.2, true], [-58, -86, 8.0, 0.8, false], [-44, -52, 8.8, 1.4, false],
+            [-24, -40, 7.2, 2.0, true], [-31, -108, 8.6, 0.5, false], [-12, -90, 9.2, 1.1, true],
+            [8, -82, 10.2, 0.3, false], [32, -104, 7.8, 1.9, true], [28, -62, 8.4, 2.4, false],
+            [56, -72, 9.6, 0.7, true], [78, -80, 8.8, 1.5, false], [62, -95, 7.4, 2.8, true]
           ];
-          buds.forEach(([bx, by], i) => {
-            const pulse = 1 + beat * 0.35 + Math.sin(state.time * 2.5 + i) * 0.08;
-            const br = (5.5 + (i % 3) * 1.4) * sc * pulse;
-            ctx.shadowColor = '#ff7b93'; ctx.shadowBlur = 14;
-            ctx.fillStyle = i % 3 === 0 ? '#ffd6de' : '#ff6b86';
-            ctx.beginPath(); ctx.arc(cx + bx * sc, cy + by * sc, br, 0, Math.PI * 2); ctx.fill();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = '#ffe9a8';
-            ctx.beginPath(); ctx.arc(cx + bx * sc, cy + by * sc, br * 0.34, 0, Math.PI * 2); ctx.fill();
+          blossoms.forEach(([bx, by, br, rot, bright], i) => {
+            const pulse = 1 + beat * 0.22 + Math.sin(state.time * 2.2 + i) * 0.06;
+            drawPlumBlossom(cx + bx * sc, cy + by * sc, br * sc * pulse, rot + Math.sin(state.time * 0.9 + i) * 0.08, bright);
           });
           ctx.restore();
+
         } else {
-          // 🔥 露营篝火 · 经典星环数字篝火
-          const ar = (210 + en * 95 + Math.sin(state.time * 8.5) * 12) * sc;
-          const aura = ctx.createRadialGradient(cx, cy - 12 * sc, 10 * sc, cx, cy - 12 * sc, ar);
-          aura.addColorStop(0, `rgba(255,168,72,${0.42 * Math.min(1.3, en)})`);
-          aura.addColorStop(0.42, `rgba(224,90,42,${0.16 * Math.min(1.3, en)})`);
-          aura.addColorStop(1, 'rgba(224,90,42,0)');
-          ctx.fillStyle = aura; ctx.beginPath(); ctx.ellipse(cx, cy, ar, ar * 0.56, 0, 0, Math.PI * 2); ctx.fill();
+          // 4. 露营篝火 · 柔羽暖光 + 炭火余烬 + 层次感有机火焰（彻底修复半圆硬边与过曝白三角！）
+          const glowR = (240 + en * 70 + Math.sin(state.time * 6.5) * 10) * sc;
+          const aura = ctx.createRadialGradient(cx, cy - 22 * sc, 6 * sc, cx, cy - 22 * sc, glowR);
+          aura.addColorStop(0, `rgba(255, 168, 72, ${Math.min(0.42, 0.30 * Math.min(1.3, en))})`);
+          aura.addColorStop(0.32, `rgba(228, 96, 40, ${Math.min(0.20, 0.14 * Math.min(1.3, en))})`);
+          aura.addColorStop(0.68, 'rgba(180, 62, 24, 0.04)');
+          aura.addColorStop(1, 'rgba(180, 62, 24, 0)');
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 22 * sc, glowR, 0, Math.PI * 2);
+          ctx.fill();
 
+          // Grounded Stone Ring & Warm Ember Bed
           ctx.save();
-          ctx.strokeStyle = `rgba(242,203,120,${0.34 + beat * 0.35})`; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.ellipse(cx, cy + 12 * sc, 78 * sc, 20 * sc, 0, 0, Math.PI * 2); ctx.stroke();
-          const drawLog = (rot, yo) => {
-            ctx.save(); ctx.translate(cx, cy + yo * sc); ctx.rotate(rot);
-            const lg = ctx.createLinearGradient(0, -8 * sc, 0, 8 * sc);
-            lg.addColorStop(0, '#5a321e'); lg.addColorStop(0.55, '#2b160e'); lg.addColorStop(1, '#180c09');
-            ctx.fillStyle = lg; ctx.beginPath(); ctx.roundRect(-52 * sc, -7 * sc, 104 * sc, 14 * sc, 7 * sc); ctx.fill();
-            ctx.strokeStyle = 'rgba(255,138,56,0.55)'; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore();
+          ctx.strokeStyle = `rgba(242, 203, 120, ${0.28 + beat * 0.30})`;
+          ctx.lineWidth = 1.6 * sc;
+          ctx.beginPath(); ctx.ellipse(cx, cy + 16 * sc, 80 * sc, 18 * sc, 0, 0, Math.PI * 2); ctx.stroke();
+
+          // Glowing charcoal ember bed
+          const emberG = ctx.createRadialGradient(cx, cy + 10 * sc, 4, cx, cy + 10 * sc, 56 * sc);
+          emberG.addColorStop(0, 'rgba(255, 142, 46, 0.85)');
+          emberG.addColorStop(0.55, 'rgba(196, 48, 22, 0.48)');
+          emberG.addColorStop(1, 'rgba(120, 20, 10, 0)');
+          ctx.fillStyle = emberG;
+          ctx.beginPath(); ctx.ellipse(cx, cy + 11 * sc, 56 * sc, 15 * sc, 0, 0, Math.PI * 2); ctx.fill();
+
+          // Stacked Split Firewood Logs with Glowing Bark Edges
+          const drawLog = (rot, ox, yo, len) => {
+            ctx.save(); ctx.translate(cx + ox * sc, cy + yo * sc); ctx.rotate(rot);
+            const lg = ctx.createLinearGradient(0, -7 * sc, 0, 7 * sc);
+            lg.addColorStop(0, '#6a3b22'); lg.addColorStop(0.55, '#311910'); lg.addColorStop(1, '#190c08');
+            ctx.fillStyle = lg;
+            ctx.beginPath(); ctx.roundRect(-len * sc, -6.5 * sc, len * 2 * sc, 13 * sc, 6.5 * sc); ctx.fill();
+            ctx.strokeStyle = 'rgba(255, 142, 56, 0.58)'; ctx.lineWidth = 1.3 * sc; ctx.stroke();
+            ctx.restore();
           };
-          drawLog(0.24, 8); drawLog(-0.24, 8); drawLog(0.03, 14);
+          drawLog(0.28, -4, 9, 48);
+          drawLog(-0.26, 4, 9, 48);
+          drawLog(0.04, 0, 15, 54);
           ctx.restore();
 
-          ctx.save(); ctx.globalCompositeOperation = 'lighter';
-          for (let i = 0; i < 9; i++) {
-            const ox = (i - 4) * 11 * sc, dc = Math.abs(i - 4), ph = state.time * (5.2 + (i % 3) * 1.5) + i * 1.4, sw = (Math.sin(ph) * 10 + state.windX * 0.16) * sc;
-            const fh = ((38 + (4 - dc) * 16) * (0.72 + en * 0.52) + Math.cos(ph * 1.3) * 8) * sc, fw = (14 + (4 - dc) * 3.5) * sc;
-            const fg = ctx.createLinearGradient(cx + ox, cy + 2 * sc, cx + ox + sw, cy + 2 * sc - fh);
-            fg.addColorStop(0, '#fff8dc'); fg.addColorStop(0.32, '#ffb84d'); fg.addColorStop(0.72, 'rgba(232,78,38,0.78)'); fg.addColorStop(1, 'rgba(232,78,38,0)');
-            ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(cx + ox - fw, cy + 4 * sc); ctx.quadraticCurveTo(cx + ox - fw * 0.48, cy - fh * 0.52, cx + ox + sw, cy - fh); ctx.quadraticCurveTo(cx + ox + fw * 0.48, cy - fh * 0.52, cx + ox + fw, cy + 4 * sc); ctx.closePath(); ctx.fill();
-          }
-          ctx.restore();
+          // Organic Volumetric Multi-Stage Flames (source-over outer red-amber + screen golden mid + small cream core)
+          const drawFlameLayer = (count, heightMult, widthMult, colors, blendMode) => {
+            ctx.save();
+            ctx.globalCompositeOperation = blendMode;
+            for (let i = 0; i < count; i++) {
+              const norm = count === 1 ? 0 : (i / (count - 1)) * 2 - 1; // -1..1
+              const distCenter = Math.abs(norm);
+              const ox = norm * 32 * widthMult * sc;
+              const ph = state.time * (4.6 + (i % 3) * 1.35) + i * 1.7;
+              const sway = (Math.sin(ph) * 12 + Math.cos(ph * 0.65) * 5 + state.windX * 0.16) * sc;
+              const fh = ((52 + (1 - distCenter) * 46) * heightMult * (0.74 + en * 0.42) + Math.cos(ph * 1.25) * 9) * sc;
+              const fw = (14 + (1 - distCenter) * 12) * widthMult * sc;
+              const baseY = cy + 6 * sc;
+
+              const fg = ctx.createLinearGradient(cx + ox, baseY, cx + ox + sway * 0.7, baseY - fh);
+              fg.addColorStop(0, colors[0]);
+              fg.addColorStop(0.45, colors[1]);
+              fg.addColorStop(0.82, colors[2]);
+              fg.addColorStop(1, 'rgba(232, 72, 30, 0)');
+
+              ctx.fillStyle = fg;
+              ctx.beginPath();
+              ctx.moveTo(cx + ox - fw, baseY);
+              ctx.bezierCurveTo(
+                cx + ox - fw * 1.12, baseY - fh * 0.36,
+                cx + ox - fw * 0.28 + sway * 0.45, baseY - fh * 0.72,
+                cx + ox + sway, baseY - fh
+              );
+              ctx.bezierCurveTo(
+                cx + ox + fw * 0.38 + sway * 0.45, baseY - fh * 0.68,
+                cx + ox + fw * 1.08, baseY - fh * 0.34,
+                cx + ox + fw, baseY
+              );
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          };
+
+          // Outer warm vermilion-orange tongues
+          drawFlameLayer(7, 1.05, 1.05, ['rgba(255, 128, 36, 0.88)', 'rgba(235, 76, 28, 0.78)', 'rgba(195, 42, 18, 0.35)'], 'source-over');
+          // Middle golden dancing tongues
+          drawFlameLayer(5, 0.78, 0.76, ['rgba(255, 224, 118, 0.90)', 'rgba(255, 162, 52, 0.72)', 'rgba(242, 92, 34, 0.24)'], 'screen');
+          // Small delicate cream-white core (never blown-out white triangle!)
+          drawFlameLayer(3, 0.44, 0.44, ['rgba(255, 250, 226, 0.88)', 'rgba(255, 222, 132, 0.56)', 'rgba(255, 164, 68, 0.12)'], 'screen');
         }
       }
 
       function drawParticles() {
-        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        const serifFont = getComputedStyle(document.documentElement).getPropertyValue('--font-serif');
+
+        // Luminous Sparks, Sky Firework Bursts & Stardust
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
         for (const e of state.sparks) {
           const al = Math.max(0, e.life / e.maxLife);
           ctx.globalAlpha = al; ctx.fillStyle = e.color;
           ctx.beginPath(); ctx.arc(e.x, e.y, e.size, 0, Math.PI * 2); ctx.fill();
         }
+        for (const b of state.skyBursts) {
+          const al = Math.max(0, b.life / b.maxLife);
+          ctx.globalAlpha = al * 0.92; ctx.fillStyle = b.color;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.size * (0.5 + 0.5 * al), 0, Math.PI * 2); ctx.fill();
+        }
         for (const sd of state.stardust) {
           const al = Math.max(0, sd.life / sd.maxLife);
-          ctx.globalAlpha = al * 0.9; ctx.fillStyle = sd.color;
+          ctx.globalAlpha = al * 0.88; ctx.fillStyle = sd.color;
           ctx.beginPath(); ctx.arc(sd.x, sd.y, sd.size * al, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Theme-Matched Interactive Sky Motifs (spawned when tapping/swiping the sky)
+        for (const m of state.festiveMotifs) {
+          const al = Math.max(0, Math.min(1, (m.life / m.maxLife) * 1.4));
+          ctx.save();
+          ctx.globalAlpha = al * 0.88;
+          ctx.translate(m.x, m.y);
+          ctx.rotate(m.rot);
+          if (m.kind === 'star') {
+            ctx.fillStyle = m.color;
+            ctx.beginPath();
+            for (let k = 0; k < 8; k++) {
+              const r = k % 2 === 0 ? m.size : m.size * 0.28;
+              const a = (k / 8) * Math.PI * 2;
+              if (k === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+              else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+            }
+            ctx.closePath(); ctx.fill();
+          } else if (m.kind === 'blessing') {
+            ctx.fillStyle = '#ffe59e';
+            ctx.font = `700 ${Math.round(m.size * 1.7)}px ${serifFont}`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(m.char, 0, 0);
+          } else if (m.kind === 'blossom') {
+            drawPlumBlossom(0, 0, m.size * 0.72, 0, true);
+          } else {
+            const eg = ctx.createRadialGradient(0, 0, 1, 0, 0, m.size);
+            eg.addColorStop(0, '#fff4cc'); eg.addColorStop(0.5, '#ff9f45'); eg.addColorStop(1, 'rgba(255,100,30,0)');
+            ctx.fillStyle = eg;
+            ctx.beginPath(); ctx.arc(0, 0, m.size, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
         }
         ctx.restore();
 
@@ -1830,21 +2516,33 @@
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.translate(p.x, p.y); ctx.rotate(p.rot);
-          ctx.fillStyle = '#ff8ca0';
-          ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.58, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ff92a8';
+          ctx.beginPath(); ctx.ellipse(0, 0, p.size, p.size * 0.62, 0, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
-        // Gentle Snowflakes
+        // Gentle Snowflakes & Subtle 6-Point Crystals
         for (const f of state.snow) {
-          ctx.fillStyle = `rgba(236, 246, 255, ${f.alpha})`;
+          ctx.fillStyle = `rgba(238, 247, 255, ${f.alpha.toFixed(2)})`;
           ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2); ctx.fill();
+          if (f.crystal && f.r > 1.7) {
+            ctx.strokeStyle = `rgba(220, 244, 255, ${(f.alpha * 0.55).toFixed(2)})`;
+            ctx.lineWidth = 0.7;
+            const cr = f.r * 2.1;
+            ctx.beginPath();
+            for (let k = 0; k < 3; k++) {
+              const a = (k / 3) * Math.PI + f.sway * 0.25;
+              ctx.moveTo(f.x - Math.cos(a) * cr, f.y - Math.sin(a) * cr);
+              ctx.lineTo(f.x + Math.cos(a) * cr, f.y + Math.sin(a) * cr);
+            }
+            ctx.stroke();
+          }
         }
       }
 
       function render() {
         drawAuroraSky();
-        drawTerrain();
+        drawTerrainAndLake();
         drawAudioSpectrumVisualizer();
         drawFestiveCenterpiece();
         drawParticles();
@@ -1872,7 +2570,7 @@
       function syncPlayButton() {
         const tr = TRACKS[audio.trackIdx];
         btnPlayMusic.classList.toggle('music-playing', audio.isPlaying);
-        playMusicLabel.textContent = audio.isPlaying ? `暂停 · ${tr.shortName}` : '▶ 播放音乐';
+        playMusicLabel.textContent = audio.isPlaying ? `暂停 · ${tr.shortName}` : '播放音乐';
         document.querySelectorAll('.track-card').forEach((el, idx) => {
           el.classList.toggle('active', idx === audio.trackIdx);
         });
@@ -1883,7 +2581,6 @@
         btnOpenMusic.classList.remove('active');
       }
 
-      // Build Track Library Cards
       const trackGrid = document.getElementById('track-grid');
       TRACKS.forEach((tr, idx) => {
         const card = document.createElement('button');
@@ -1891,7 +2588,6 @@
         card.className = 'track-card' + (idx === 0 ? ' active' : '');
         card.innerHTML = `<span class="track-name">${tr.name}</span><span class="track-meta">${tr.meta}</span>`;
         card.addEventListener('click', () => {
-          dismissHint();
           audio.playTrack(idx);
           syncPlayButton();
         });
@@ -1899,14 +2595,12 @@
       });
 
       btnPlayMusic.addEventListener('click', () => {
-        dismissHint();
         audio.togglePlay();
         syncPlayButton();
       });
 
       btnOpenMusic.addEventListener('click', () => {
         audio.unlock();
-        dismissHint();
         const willOpen = !drawerMusic.classList.contains('open');
         if (willOpen) { drawerMusic.classList.add('open'); btnOpenMusic.classList.add('active'); }
         else closeMusicDrawer();
@@ -1914,39 +2608,36 @@
       document.getElementById('btn-close-music').addEventListener('click', closeMusicDrawer);
 
       // Festival Stage Switcher
-      const btnHeroAction = document.getElementById('btn-hero-action');
+      const heroActionLabel = document.getElementById('hero-action-label');
       document.querySelectorAll('[data-festival]').forEach((btn) => {
         btn.addEventListener('click', () => {
           audio.unlock();
-          dismissHint();
           closeMusicDrawer();
           document.querySelectorAll('[data-festival]').forEach((b) => b.classList.remove('active'));
           btn.classList.add('active');
           config.festival = btn.dataset.festival;
           const f = FESTIVALS[config.festival];
           document.getElementById('main-heading').textContent = f.title;
-          btnHeroAction.textContent = f.actionLabel;
-          // Auto-align countdown target when switching between New Year & Spring Festival
-          if (config.festival === 'spring' && config.countdownMode === 'newyear') config.countdownMode = 'spring';
-          if (config.festival === 'newyear' && config.countdownMode === 'spring') config.countdownMode = 'newyear';
-          // If music is already playing, smoothly switch to the festival's matching theme song!
+          document.getElementById('sub-heading').textContent = f.subtitle;
+          heroActionLabel.textContent = f.actionLabel;
+          applyFestivalThemeVars();
+
           if (audio.isPlaying) {
             audio.playTrack(f.defaultTrack);
-            syncPlayButton();
           } else {
             audio.trackIdx = f.defaultTrack;
-            syncPlayButton();
           }
+          syncPlayButton();
           updateCountdown();
           triggerHeroAction();
         });
       });
 
-      btnHeroAction.addEventListener('click', triggerHeroAction);
+      document.getElementById('btn-hero-action').addEventListener('click', triggerHeroAction);
 
       // Fortune Slip Modal
       function openFortune() {
-        audio.unlock(); dismissHint(); closeMusicDrawer(); audio.playBambooShake();
+        audio.unlock(); closeMusicDrawer(); audio.playBambooShake();
         state.fortuneIdx = (state.fortuneIdx + 1 + Math.floor(Math.random() * (FORTUNES.length - 1))) % FORTUNES.length;
         const f = FORTUNES[state.fortuneIdx];
         document.getElementById('fortune-rank').textContent = f.rank;
@@ -2027,6 +2718,7 @@
       window.addEventListener('resize', resize);
 
       // Boot
+      applyFestivalThemeVars();
       resize();
       updateCountdown();
       syncPlayButton();
@@ -2034,20 +2726,20 @@
     })();
   </script>
   <script>
-      // Adaptive car-screen UI scale (scales cleanly on 2.5K/3K/6K Li Auto screens without affecting canvas pointer math)
-      (function initCarScreenScale() {
-        function applyCarScale() {
-          const vw = window.innerWidth || document.documentElement.clientWidth;
-          const vh = window.innerHeight || document.documentElement.clientHeight;
-          const aspect = vw / Math.max(1, vh);
-          const refW = aspect > 2.2 ? 1920 : 1280;
-          const refH = aspect > 2.2 ? 560 : 720;
-          const s = Math.max(1, Math.min(2.8, Math.min(vw / refW, vh / refH)));
-          document.documentElement.style.setProperty('--ui-scale', s.toFixed(3));
-        }
-        applyCarScale();
-        window.addEventListener('resize', applyCarScale);
-      })();
+    // Adaptive car-screen UI scale (scales cleanly on 2.5K/3K/6K Li Auto screens without affecting canvas pointer math)
+    (function initCarScreenScale() {
+      function applyCarScale() {
+        const vw = window.innerWidth || document.documentElement.clientWidth;
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const aspect = vw / Math.max(1, vh);
+        const refW = aspect > 2.2 ? 1920 : 1280;
+        const refH = aspect > 2.2 ? 560 : 720;
+        const s = Math.max(1, Math.min(2.8, Math.min(vw / refW, vh / refH)));
+        document.documentElement.style.setProperty('--ui-scale', s.toFixed(3));
+      }
+      applyCarScale();
+      window.addEventListener('resize', applyCarScale);
+    })();
   </script>
 </body>
 </html>
