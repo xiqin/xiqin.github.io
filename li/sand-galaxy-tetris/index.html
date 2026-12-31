@@ -1022,7 +1022,7 @@
         </div>
 
         <div class="hud-actions">
-          <button class="icon-btn" id="btn-pause-top" type="button" title="暂停 / 继续 (P / Esc)">
+          <button class="icon-btn" id="btn-pause-top" type="button" title="暂停 / 继续">
             <svg id="pause-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
             <span id="pause-top-label">暂停</span>
           </button>
@@ -1052,7 +1052,7 @@
           <div class="card">
             <div class="card-label"><span>暂存 &amp; 下一方块</span><span id="speed-tag">标准流速</span></div>
             <div class="piece-pair">
-              <div class="piece-slot hold-slot" id="btn-hold-slot" title="暂存 / 交换当前流沙块 (C)">
+              <div class="piece-slot hold-slot" id="btn-hold-slot" title="暂存 / 交换当前流沙块">
                 <div class="slot-cap">暂存 · 换色</div>
                 <canvas id="hold-canvas" width="64" height="52"></canvas>
               </div>
@@ -1369,10 +1369,10 @@
               </div>
             </div>
             <div class="setting-item">
-              <label>快捷键参考</label>
-              <div style="font-size:11px;color:var(--muted);line-height:1.55;">
-                主驾 WASD + 空格 · 暂存 C · 暂停 P/Esc<br/>
-                副驾 方向键 + 回车
+              <label>落点引导投影</label>
+              <div class="seg-group" id="seg-ghost">
+                <button class="seg-btn active" data-ghost="full">光束 + 投影</button>
+                <button class="seg-btn" data-ghost="minimal">简约轮廓</button>
               </div>
             </div>
           </div>
@@ -2277,8 +2277,8 @@
             let gy = y;
             while (!this.collides(shape, x, gy + 1)) gy++;
 
-            // Subtle vertical landing guide corridor
-            if (gy > y + 2) {
+            // Subtle vertical landing guide corridor (full mode)
+            if (ghostPref === 'full' && gy > y + 2) {
               const leftX = x * sx;
               const rightX = (x + shape[0].length * cs) * sx;
               const topY = (y + shape.length * cs) * sy;
@@ -2293,7 +2293,7 @@
               ctx.restore();
             }
 
-            // High-visibility translucent Ghost Projection
+            // High-visibility Ghost Projection
             ctx.save();
             for (let r = 0; r < shape.length; r++) {
               for (let c = 0; c < shape[0].length; c++) {
@@ -2302,11 +2302,13 @@
                 const ggy = (gy + r * cs) * sy;
                 const bw = cs * sx;
                 const bh = cs * sy;
-                ctx.fillStyle = hex;
-                ctx.globalAlpha = 0.16;
-                ctx.fillRect(gx + 1, ggy + 1, bw - 2, bh - 2);
+                if (ghostPref === 'full') {
+                  ctx.fillStyle = hex;
+                  ctx.globalAlpha = 0.16;
+                  ctx.fillRect(gx + 1, ggy + 1, bw - 2, bh - 2);
+                }
                 ctx.strokeStyle = hex;
-                ctx.globalAlpha = 0.68;
+                ctx.globalAlpha = ghostPref === 'full' ? 0.68 : 0.42;
                 ctx.lineWidth = 1.6 * dpr;
                 ctx.setLineDash([4 * dpr, 3 * dpr]);
                 ctx.strokeRect(gx + 1, ggy + 1, bw - 2, bh - 2);
@@ -2370,6 +2372,7 @@
       let selectedHomeMode = 'solo';
       let aspectPref = 'auto';
       let speedPref = 'normal';
+      let ghostPref = 'full';
       let paused = true;
       let userPaused = false;
       let zenColor = 1; // 1..4 jewel colors, 5 = rainbow
@@ -2937,11 +2940,20 @@
           syncSettingsUI();
         });
       });
+      document.querySelectorAll('#seg-ghost .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          ghostPref = btn.dataset.ghost;
+          board1.renderFX();
+          if (currentMode === 'versus') board2.renderFX();
+          syncSettingsUI();
+        });
+      });
 
       function syncSettingsUI() {
         document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.aspect === aspectPref));
         document.querySelectorAll('#seg-speed .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.speed === speedPref));
         document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.audio === 'on') === sound.enabled));
+        document.querySelectorAll('#seg-ghost .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.ghost === ghostPref));
       }
 
       // Auto-pause safeguard if tab/screen goes to background
