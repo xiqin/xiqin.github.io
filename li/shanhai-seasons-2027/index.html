@@ -768,7 +768,7 @@
           <div class="seal-stamp" aria-hidden="true"><span>山</span><span>海</span><span>岁</span><span>时</span></div>
           <div class="brand-titles">
             <h1>山海岁时 · 2027</h1>
-            <p id="top-subtitle">请于驻车状态下体验 · 点击夜空燃放烟花 · 滑动指尖生风</p>
+            <p id="top-subtitle">鎏金岁时 · 山海全景沉浸长卷</p>
           </div>
         </div>
 
@@ -790,7 +790,7 @@
             <span class="btn-text" id="fullscreen-text">全屏</span>
           </button>
           <button id="btn-settings" class="glass-btn" type="button" title="设置与创作者信息">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l-.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             <span class="btn-text">设置</span>
           </button>
         </div>
@@ -810,9 +810,6 @@
         </div>
         <div class="plaque-poem" id="plaque-poem">星河长明 · 岁岁常欢愉，万事皆胜意</div>
       </section>
-
-      <!-- Dynamic Touch Prompt -->
-      <div id="touch-hint" class="ui-chrome">多指轻触夜空绽放鎏金烟花 · 滑动屏幕牵引星尘风雪 · 轻点水面激起金涟</div>
 
       <!-- Wish Lantern Popover Drawer -->
       <div id="drawer-lantern" class="drawer-panel" role="dialog" aria-label="放飞祈福孔明灯">
@@ -2206,9 +2203,9 @@
         document.getElementById('cd-mins').textContent = String(mn).padStart(2, '0');
         document.getElementById('cd-secs').textContent = String(sc).padStart(2, '0');
         poem.textContent = config.scene === 'hearth'
-          ? '日照金山映瑞雪 · 轻触火炉添柴旺火，指尖滑动生风雪'
+          ? '日照金山映瑞雪 · 围炉煮茶待春归'
           : config.scene === 'lanterns'
-            ? '万家灯火映山河 · 轻触夜空放飞专属祈福孔明灯'
+            ? '万家灯火映山河 · 千灯祈愿寄星河'
             : `${term.name}岁时 · 星河长明，岁岁常欢愉`;
       }
 
