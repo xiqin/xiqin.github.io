@@ -7,20 +7,21 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1020'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%2326e0c8' stroke-width='4'/%3E%3Cpath d='M16 42 Q32 28 48 42 L48 48 L16 48 Z' fill='%23f5b041'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-0: #070b14;
-      --bg-1: #0e1628;
-      --panel: rgba(16, 25, 44, 0.78);
-      --panel-strong: rgba(14, 22, 40, 0.94);
-      --border: rgba(120, 180, 255, 0.18);
-      --border-bright: rgba(38, 224, 200, 0.45);
-      --text: #eef4ff;
-      --muted: #8ea2c6;
+      --bg-0: #060a13;
+      --bg-1: #0c1426;
+      --panel: rgba(14, 22, 40, 0.78);
+      --panel-strong: rgba(12, 19, 36, 0.96);
+      --border: rgba(132, 186, 255, 0.18);
+      --border-bright: rgba(38, 224, 200, 0.52);
+      --text: #f2f6ff;
+      --muted: #98accf;
       --gold: #f5b041;
+      --gold-bright: #ffe199;
       --cyan: #26e0c8;
       --coral: #ff5e7e;
       --violet: #9b6dff;
       --radius: 18px;
-      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --shadow: 0 14px 38px rgba(0, 0, 0, 0.50);
     }
 
     * {
@@ -37,9 +38,9 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 0%, #14223d 0%, #090f1d 55%, #050810 100%);
+      background: radial-gradient(ellipse at 50% 0%, #13213c 0%, #080e1c 56%, #04070e 100%);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", sans-serif;
       touch-action: none;
     }
 
@@ -59,9 +60,10 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: radial-gradient(circle at 18% 15%, rgba(38, 224, 200, 0.08), transparent 45%),
-                  radial-gradient(circle at 82% 80%, rgba(245, 176, 65, 0.08), transparent 45%),
-                  linear-gradient(180deg, rgba(11, 18, 34, 0.92), rgba(6, 10, 20, 0.98));
+      background:
+        radial-gradient(circle at 20% 14%, rgba(38, 224, 200, 0.09), transparent 46%),
+        radial-gradient(circle at 80% 82%, rgba(245, 176, 65, 0.09), transparent 46%),
+        linear-gradient(180deg, rgba(10, 17, 32, 0.94), rgba(5, 9, 18, 0.98));
     }
 
     #app.force-16-9 {
@@ -69,7 +71,7 @@
       height: min(100vh, calc(100vw * 9 / 16));
       border: 1px solid rgba(255, 255, 255, 0.14);
       border-radius: 16px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
     }
 
     #app.force-32-9 {
@@ -77,7 +79,7 @@
       height: min(100vh, calc(100vw * 9 / 32));
       border: 1px solid rgba(38, 224, 200, 0.25);
       border-radius: 16px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
     }
 
     /* Ambient starfield canvas */
@@ -90,25 +92,57 @@
       z-index: 0;
     }
 
+    /* Subtle Li Auto Star-Ring micro-accent across top edge */
+    .starring-rail {
+      position: relative;
+      z-index: 42;
+      height: 4px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 22px;
+      background: rgba(3, 6, 12, 0.95);
+    }
+    .starring-rail .sr-amber {
+      width: 24px;
+      height: 2.2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff8c14, #ffd278);
+      box-shadow: 0 0 8px rgba(255, 140, 20, 0.85);
+      flex-shrink: 0;
+    }
+    .starring-rail .sr-white {
+      flex: 1;
+      max-width: 1240px;
+      height: 2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(220, 240, 255, 0.65), #ffffff 50%, rgba(220, 240, 255, 0.65));
+      box-shadow: 0 0 10px rgba(220, 242, 255, 0.72);
+    }
+
     /* Top HUD */
     #hud-top {
       position: relative;
       z-index: 40;
-      height: 58px;
+      height: 56px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 0 18px;
-      background: linear-gradient(180deg, rgba(9, 14, 26, 0.92), rgba(9, 14, 26, 0.55));
+      background: linear-gradient(180deg, rgba(8, 13, 25, 0.90), rgba(8, 13, 25, 0.56));
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      gap: 12px;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
       min-width: 0;
     }
 
@@ -116,22 +150,23 @@
       width: 34px;
       height: 34px;
       border-radius: 11px;
-      background: linear-gradient(135deg, rgba(38, 224, 200, 0.25), rgba(245, 176, 65, 0.22));
+      background: linear-gradient(135deg, rgba(38, 224, 200, 0.22), rgba(245, 176, 65, 0.20));
       border: 1px solid rgba(38, 224, 200, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
       flex-shrink: 0;
-      box-shadow: 0 0 18px rgba(38, 224, 200, 0.22);
+      box-shadow: 0 0 16px rgba(38, 224, 200, 0.20);
+      color: var(--gold-bright);
     }
+    .star-badge svg { width: 18px; height: 18px; }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16.5px;
       font-weight: 700;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       white-space: nowrap;
-      background: linear-gradient(90deg, #fff 0%, #8bf5e7 55%, #f5c97a 100%);
+      background: linear-gradient(90deg, #ffffff 0%, #8bf5e7 58%, #f5c97a 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -140,13 +175,14 @@
       font-size: 11px;
       color: var(--muted);
       white-space: nowrap;
+      letter-spacing: 0.04em;
     }
 
     .mode-pills {
       display: flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(8, 13, 24, 0.72);
+      gap: 5px;
+      background: rgba(7, 12, 23, 0.78);
       border: 1px solid var(--border);
       padding: 4px;
       border-radius: 999px;
@@ -162,68 +198,80 @@
       font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
     }
-
-    .mode-pill:hover {
-      color: var(--text);
-    }
-
+    .mode-pill svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .mode-pill:hover { color: var(--text); }
     .mode-pill.active {
       background: linear-gradient(135deg, rgba(38, 224, 200, 0.24), rgba(155, 109, 255, 0.24));
-      color: #fff;
-      box-shadow: inset 0 0 0 1px rgba(38, 224, 200, 0.5);
+      color: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(38, 224, 200, 0.55);
     }
 
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
 
     .icon-btn {
       height: 38px;
-      padding: 0 13px;
+      padding: 0 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      background: rgba(18, 28, 48, 0.75);
+      background: rgba(18, 29, 50, 0.78);
       color: var(--text);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
       white-space: nowrap;
-      transition: all 0.16s ease;
+      transition: all 0.15s ease;
+    }
+    .icon-btn svg { width: 15px; height: 15px; flex-shrink: 0; }
+    .icon-btn:hover { border-color: var(--border-bright); background: rgba(28, 44, 74, 0.90); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.paused-active {
+      border-color: rgba(245, 176, 65, 0.78);
+      background: linear-gradient(135deg, rgba(245, 176, 65, 0.26), rgba(255, 130, 65, 0.20));
+      color: var(--gold-bright);
+      box-shadow: 0 0 16px rgba(245, 176, 65, 0.28);
+    }
+    .icon-btn.tool-active {
+      border-color: var(--cyan);
+      background: rgba(38, 224, 200, 0.22);
+      color: #ffffff;
     }
 
-    .icon-btn:hover {
-      border-color: var(--border-bright);
-      background: rgba(28, 44, 74, 0.88);
-    }
-
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* Main Stage */
+    /* Main Stage - Centered Ergonomic Cockpit Cluster (eliminates 32:9 empty black voids!) */
     #main-stage {
       position: relative;
       z-index: 10;
       flex: 1;
       min-height: 0;
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
       display: flex;
       align-items: stretch;
       justify-content: center;
       padding: 12px 18px 14px;
-      gap: 14px;
+      gap: 18px;
       overflow: hidden;
     }
 
+    #app.mode-versus #main-stage { max-width: 1440px; }
+    #app.mode-zen #main-stage { max-width: 1360px; }
+
     /* Side Info Cards */
     .side-panel {
-      width: 245px;
+      width: 268px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -236,17 +284,17 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px 14px;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       box-shadow: var(--shadow);
     }
 
     .card-label {
       font-size: 11px;
       font-weight: 700;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      letter-spacing: 0.9px;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 7px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -256,8 +304,8 @@
       font-size: 30px;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-      background: linear-gradient(90deg, #ffffff, #f5cf7b);
+      line-height: 1.08;
+      background: linear-gradient(90deg, #ffffff, #f6cf7c);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -270,41 +318,57 @@
     }
 
     .mini-stat {
-      background: rgba(8, 14, 28, 0.65);
-      border: 1px solid rgba(130, 175, 255, 0.12);
+      background: rgba(7, 13, 26, 0.72);
+      border: 1px solid rgba(130, 175, 255, 0.13);
       border-radius: 12px;
       padding: 7px 10px;
     }
+    .mini-stat .k { font-size: 10.5px; color: var(--muted); }
+    .mini-stat .v { font-size: 16px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    .mini-stat .k {
+    /* Next + Hold Piece Preview Row */
+    .piece-pair {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr;
+      gap: 8px;
+    }
+
+    .piece-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 11, 22, 0.78);
+      border-radius: 13px;
+      border: 1px solid rgba(120, 180, 255, 0.16);
+      padding: 6px 6px 8px;
+      min-height: 82px;
+    }
+
+    .hold-slot {
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease, transform 0.12s ease;
+    }
+    .hold-slot:hover { border-color: var(--cyan); background: rgba(18, 34, 58, 0.85); }
+    .hold-slot:active { transform: scale(0.96); }
+    .hold-slot.used { opacity: 0.56; }
+
+    .slot-cap {
       font-size: 10px;
-      color: var(--muted);
-    }
-
-    .mini-stat .v {
-      font-size: 16px;
       font-weight: 700;
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
     }
 
-    /* Next piece preview */
-    .next-wrap {
+    .next-pair-inner {
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      height: 82px;
-      background: rgba(6, 11, 22, 0.72);
-      border-radius: 12px;
-      border: 1px solid rgba(120, 180, 255, 0.14);
+      gap: 6px;
     }
 
-    .next-wrap canvas {
-      display: block;
-    }
-
-    /* Sand Art Gallery Card */
+    /* Sand Art Gallery Card (Unlockable & Clickable as Board Background!) */
     .gallery-card {
       flex: 1;
       min-height: 0;
@@ -316,22 +380,24 @@
     .gallery-list {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 7px;
+      gap: 8px;
       flex: 1;
       min-height: 0;
     }
 
     .art-tile {
       position: relative;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      padding: 6px 8px;
-      background: rgba(7, 12, 24, 0.7);
-      min-height: 54px;
+      padding: 7px 8px;
+      background: rgba(7, 12, 24, 0.78);
+      min-height: 62px;
+      cursor: default;
+      transition: all 0.25s ease;
     }
 
     .art-tile canvas {
@@ -339,46 +405,97 @@
       inset: 0;
       width: 100%;
       height: 100%;
-      opacity: 0.3;
-      filter: grayscale(0.8);
-      transition: all 0.4s ease;
+      opacity: 0.36;
+      filter: grayscale(0.75) brightness(0.8);
+      transition: all 0.35s ease;
+    }
+
+    .art-tile::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(4, 8, 16, 0.12) 0%, rgba(4, 8, 16, 0.78) 100%);
+      pointer-events: none;
     }
 
     .art-tile.unlocked {
-      border-color: rgba(245, 176, 65, 0.65);
-      box-shadow: 0 0 14px rgba(245, 176, 65, 0.2);
+      cursor: pointer;
+      border-color: rgba(245, 176, 65, 0.62);
+      box-shadow: 0 0 14px rgba(245, 176, 65, 0.16);
+    }
+    .art-tile.unlocked canvas {
+      opacity: 0.96;
+      filter: none;
+    }
+    .art-tile.bg-active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1.5px var(--cyan), 0 0 18px rgba(38, 224, 200, 0.34);
     }
 
-    .art-tile.unlocked canvas {
-      opacity: 0.95;
-      filter: none;
+    .art-lock {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      z-index: 3;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: rgba(6, 11, 22, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+    .art-lock svg { width: 10px; height: 10px; }
+    .art-tile.unlocked .art-lock {
+      background: rgba(38, 224, 200, 0.24);
+      border-color: rgba(38, 224, 200, 0.65);
+      color: #9bfef0;
     }
 
     .art-name {
       position: relative;
       z-index: 2;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
-      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.95);
     }
 
     .art-req {
       position: relative;
       z-index: 2;
-      font-size: 9px;
-      color: #d6e4ff;
-      opacity: 0.85;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      font-size: 9.5px;
+      color: #d6e6ff;
+      margin-top: 1px;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
+    .art-prog-track {
+      position: relative;
+      z-index: 2;
+      height: 3px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .art-prog-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.3s ease;
     }
 
     /* Breeze Skill */
     .breeze-bar-track {
-      height: 10px;
+      height: 9px;
       border-radius: 999px;
-      background: rgba(8, 13, 25, 0.9);
-      border: 1px solid rgba(38, 224, 200, 0.25);
+      background: rgba(7, 12, 24, 0.92);
+      border: 1px solid rgba(38, 224, 200, 0.28);
       overflow: hidden;
-      margin: 6px 0 10px;
+      margin: 5px 0 9px;
     }
 
     .breeze-bar-fill {
@@ -393,10 +510,10 @@
       width: 100%;
       height: 44px;
       border-radius: 13px;
-      border: 1px solid rgba(38, 224, 200, 0.35);
-      background: linear-gradient(135deg, rgba(38, 224, 200, 0.16), rgba(155, 109, 255, 0.16));
-      color: #fff;
-      font-size: 14px;
+      border: 1px solid rgba(38, 224, 200, 0.38);
+      background: linear-gradient(135deg, rgba(38, 224, 200, 0.18), rgba(155, 109, 255, 0.16));
+      color: #e8f4ff;
+      font-size: 13.5px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -405,26 +522,30 @@
       gap: 7px;
       transition: all 0.2s ease;
     }
-
+    .skill-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
     .skill-btn.ready {
       background: linear-gradient(135deg, #1fc5b2, #3898ff);
-      border-color: #9bfef0;
-      box-shadow: 0 0 22px rgba(38, 224, 200, 0.45);
+      border-color: #a6fff2;
+      color: #03121e;
+      box-shadow: 0 0 22px rgba(38, 224, 200, 0.48);
       animation: pulseGlow 1.8s infinite;
     }
-
     .skill-btn:disabled {
-      opacity: 0.5;
+      opacity: 0.62;
       cursor: not-allowed;
       animation: none;
     }
 
     @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 14px rgba(38, 224, 200, 0.35); }
-      50% { box-shadow: 0 0 28px rgba(38, 224, 200, 0.72); }
+      0%, 100% { box-shadow: 0 0 14px rgba(38, 224, 200, 0.36); }
+      50% { box-shadow: 0 0 28px rgba(38, 224, 200, 0.74); }
     }
 
     /* Touch control pad */
+    .touch-card {
+      margin-top: auto;
+    }
+
     .touch-pad {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -434,28 +555,37 @@
     .t-btn {
       height: 50px;
       border-radius: 14px;
-      border: 1px solid rgba(130, 185, 255, 0.24);
-      background: rgba(20, 32, 56, 0.86);
-      color: #fff;
-      font-size: 18px;
+      border: 1px solid rgba(138, 190, 255, 0.26);
+      background: rgba(20, 33, 58, 0.88);
+      color: #f4f8ff;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.08s ease, background 0.12s ease;
+      gap: 5px;
+      transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
     }
-
+    .t-btn svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .t-btn:hover { border-color: rgba(38, 224, 200, 0.50); background: rgba(28, 46, 78, 0.94); }
     .t-btn:active {
       transform: scale(0.93);
-      background: rgba(38, 224, 200, 0.35);
+      background: rgba(38, 224, 200, 0.34);
       border-color: var(--cyan);
     }
-
     .t-btn.wide {
       grid-column: span 2;
       font-size: 13px;
-      gap: 5px;
+    }
+    .t-btn.drop-accent {
+      background: linear-gradient(135deg, rgba(38, 224, 200, 0.20), rgba(56, 152, 255, 0.20));
+      border-color: rgba(38, 224, 200, 0.42);
+    }
+    .t-btn.paused-active {
+      border-color: rgba(245, 176, 65, 0.78);
+      background: rgba(245, 176, 65, 0.22);
+      color: var(--gold-bright);
     }
 
     /* Board Container */
@@ -466,7 +596,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 32px;
+      gap: 28px;
       overflow: hidden;
     }
 
@@ -483,28 +613,29 @@
 
     .board-frame {
       position: relative;
-      border-radius: 20px;
-      padding: 6px;
-      background: linear-gradient(160deg, rgba(38, 224, 200, 0.34), rgba(155, 109, 255, 0.24), rgba(245, 176, 65, 0.3));
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      border-radius: 22px;
+      padding: 5px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.34), rgba(38, 224, 200, 0.34) 32%, rgba(155, 109, 255, 0.24) 68%, rgba(245, 176, 65, 0.40));
+      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.65), 0 0 26px rgba(38, 224, 200, 0.10), inset 0 0 0 1px rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: center;
       flex: 0 0 auto;
+      transition: transform 0.08s ease;
     }
 
     .board-inner {
       position: relative;
-      border-radius: 15px;
+      border-radius: 17px;
       overflow: hidden;
       background: #060a14;
-      width: 320px;
-      height: 480px;
+      width: 340px;
+      height: 510px;
     }
 
     .board-inner.zen-wide {
-      width: 640px;
-      height: 400px;
+      width: 720px;
+      height: 450px;
     }
 
     .sand-canvas {
@@ -523,56 +654,58 @@
       pointer-events: none;
     }
 
-    .board-banner {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      background: rgba(8, 14, 28, 0.8);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 6;
-    }
-
     .combo-toast {
       position: absolute;
-      top: 38%;
+      top: 34%;
       left: 50%;
       transform: translate(-50%, -50%) scale(0.8);
-      font-size: 26px;
+      font-size: 25px;
       font-weight: 900;
-      color: #fff;
-      text-shadow: 0 0 18px rgba(38, 224, 200, 0.9), 0 4px 12px rgba(0, 0, 0, 0.8);
+      color: #ffffff;
+      text-shadow: 0 0 20px rgba(38, 224, 200, 0.92), 0 4px 14px rgba(0, 0, 0, 0.85);
       pointer-events: none;
       opacity: 0;
       transition: all 0.25s ease;
       z-index: 8;
       white-space: nowrap;
     }
-
     .combo-toast.show {
       opacity: 1;
-      transform: translate(-50%, -65%) scale(1.06);
+      transform: translate(-50%, -66%) scale(1.06);
     }
 
-    /* 2P Inline mini HUD & buttons */
+    /* 2P Inline mini HUD & buttons (includes Next piece preview!) */
     .p2-strip {
       width: 100%;
       display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 6px 10px;
       flex-shrink: 0;
     }
+
+    .p2-id {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .p2-name { font-weight: 800; font-size: 13px; }
+    .p2-score { font-weight: 800; font-size: 18px; font-variant-numeric: tabular-nums; color: #fff; line-height: 1.05; }
+
+    .p2-next-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(6, 11, 22, 0.72);
+      border: 1px solid rgba(130, 185, 255, 0.16);
+      border-radius: 10px;
+      padding: 3px 7px;
+    }
+    .p2-next-wrap span { font-size: 10px; color: var(--muted); font-weight: 700; }
 
     .p2-controls {
       width: 100%;
@@ -581,14 +714,12 @@
       gap: 6px;
       flex-shrink: 0;
     }
-
     .p2-controls .t-btn {
-      height: 40px;
-      font-size: 15px;
-      border-radius: 11px;
+      height: 44px;
+      border-radius: 12px;
     }
 
-    /* Zen color palette */
+    /* Zen color palette & tools */
     .zen-toolbar {
       display: none;
       align-items: center;
@@ -600,6 +731,7 @@
       border-radius: 16px;
       flex-shrink: 0;
       flex-wrap: wrap;
+      backdrop-filter: blur(14px);
     }
 
     .swatch {
@@ -608,196 +740,185 @@
       border-radius: 50%;
       border: 2px solid rgba(255, 255, 255, 0.25);
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-
+    .swatch.rainbow {
+      background: conic-gradient(#f5b041, #26e0c8, #9b6dff, #ff5e7e, #f5b041);
+      color: #26e0c8;
+    }
     .swatch.active {
       transform: scale(1.16);
-      border-color: #fff;
+      border-color: #ffffff;
       box-shadow: 0 0 14px currentColor;
     }
 
-    /* Compact height / 32:9 ultra-wide optimizations */
-    #app.compact-height #hud-top {
-      height: 48px;
-      padding: 0 12px;
+    .zen-sep {
+      width: 1px;
+      height: 22px;
+      background: rgba(255, 255, 255, 0.14);
     }
 
-    #app.compact-height .brand-sub {
-      display: none;
-    }
+    /* Compact height / 32:9 ultra-wide optimizations (ergonomic >=44px touch targets!) */
+    #app.compact-height #hud-top { height: 48px; padding: 0 14px; }
+    #app.compact-height .brand-sub { display: none; }
+    #app.compact-height #main-stage { padding: 8px 14px 10px; gap: 16px; max-width: 1240px; }
+    #app.compact-height .side-panel { width: 276px; gap: 7px; }
+    #app.compact-height .card { padding: 8px 11px; border-radius: 14px; }
+    #app.compact-height .card-label { margin-bottom: 5px; }
+    #app.compact-height .score-val { font-size: 22px; }
+    #app.compact-height .mini-stat { padding: 5px 8px; }
+    #app.compact-height .mini-stat .v { font-size: 14px; }
+    #app.compact-height .piece-slot { min-height: 62px; padding: 4px; }
+    #app.compact-height .art-tile { min-height: 46px; padding: 5px 7px; }
+    #app.compact-height .t-btn { height: 44px; font-size: 13px; border-radius: 12px; }
+    #app.compact-height .skill-btn { height: 38px; font-size: 12.5px; }
 
-    #app.compact-height #main-stage {
-      padding: 8px 12px 10px;
-      gap: 10px;
-    }
+    #app.mode-versus .side-panel { display: none; }
+    #app.mode-versus .p2-strip { display: flex; }
+    #app.mode-versus .p2-controls { display: grid; }
 
-    #app.compact-height .side-panel {
-      width: 225px;
-      gap: 7px;
-    }
+    #app.mode-zen .side-panel { display: none; }
+    #app.mode-zen .zen-toolbar { display: flex; }
 
-    #app.compact-height .card {
-      padding: 8px 11px;
-      border-radius: 14px;
-    }
-
-    #app.compact-height .score-val {
-      font-size: 22px;
-    }
-
-    #app.compact-height .next-wrap {
-      height: 58px;
-    }
-
-    #app.compact-height .t-btn {
-      height: 38px;
-      font-size: 15px;
-    }
-
-    #app.compact-height .skill-btn {
-      height: 36px;
-      font-size: 13px;
-    }
-
-    #app.mode-versus .side-panel {
-      display: none;
-    }
-
-    #app.mode-versus .p2-strip {
-      display: flex;
-    }
-
-    #app.mode-versus .p2-controls {
-      display: grid;
-    }
-
-    #app.mode-zen .side-panel {
-      display: none;
-    }
-
-    #app.mode-zen .zen-toolbar {
-      display: flex;
-    }
-
-    /* Overlays */
+    /* Full-Viewport Unified Frosted Overlays (covers header too — zero visual split!) */
     .overlay {
       position: absolute;
-      inset: 58px 0 0 0;
-      z-index: 30;
-      background: rgba(5, 9, 18, 0.78);
-      backdrop-filter: blur(14px);
+      inset: 0;
+      z-index: 60;
+      background: rgba(4, 8, 16, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 18px;
-      transition: opacity 0.22s ease;
-    }
-
-    #app.compact-height .overlay {
-      inset: 48px 0 0 0;
+      padding: 20px;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
     .overlay.hidden {
       opacity: 0;
+      visibility: hidden;
       pointer-events: none;
     }
 
     .modal-box {
       width: min(760px, 94%);
-      max-height: 94%;
+      max-height: 92%;
       overflow-y: auto;
-      background: linear-gradient(160deg, rgba(16, 26, 48, 0.96), rgba(9, 15, 30, 0.98));
-      border: 1px solid rgba(38, 224, 200, 0.34);
+      background: linear-gradient(162deg, rgba(16, 26, 48, 0.96), rgba(8, 14, 28, 0.98));
+      border: 1px solid rgba(38, 224, 200, 0.36);
       border-radius: 24px;
       padding: 24px 26px;
-      box-shadow: 0 24px 68px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78);
       text-align: center;
     }
 
     #app.compact-height .modal-box {
-      padding: 14px 20px;
+      padding: 16px 22px;
       border-radius: 18px;
     }
 
     .modal-title {
-      font-size: 28px;
+      font-size: 27px;
       font-weight: 800;
-      margin: 0 0 6px;
-      background: linear-gradient(90deg, #fff, #7cf5e7, #f5c97a);
+      margin: 0 0 8px;
+      background: linear-gradient(90deg, #ffffff, #7cf5e7, #f5c97a);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    #app.compact-height .modal-title {
-      font-size: 21px;
-    }
+    #app.compact-height .modal-title { font-size: 21px; }
 
     .modal-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 0 0 16px;
-      line-height: 1.5;
+      font-size: 13.5px;
+      color: #b7c8e6;
+      margin: 0 auto 18px;
+      max-width: 600px;
+      line-height: 1.55;
+      text-wrap: balance;
     }
 
     .mode-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .mode-card {
-      background: rgba(11, 19, 36, 0.85);
+      background: rgba(10, 18, 34, 0.88);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 12px;
+      padding: 15px 13px;
       text-align: left;
       cursor: pointer;
       transition: all 0.18s ease;
     }
-
     .mode-card:hover, .mode-card.selected {
       border-color: var(--cyan);
-      background: rgba(24, 42, 72, 0.9);
+      background: rgba(22, 40, 70, 0.92);
       transform: translateY(-2px);
-      box-shadow: 0 10px 26px rgba(38, 224, 200, 0.18);
+      box-shadow: 0 10px 26px rgba(38, 224, 200, 0.20);
     }
-
     .mode-card .mc-icon {
-      font-size: 24px;
-      margin-bottom: 6px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(38, 224, 200, 0.12);
+      border: 1px solid rgba(38, 224, 200, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      margin-bottom: 9px;
     }
-
-    .mode-card .mc-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #fff;
-      margin-bottom: 4px;
-    }
-
-    .mode-card .mc-sub {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.45;
-    }
+    .mode-card[data-pick="versus"] .mc-icon { color: var(--gold); background: rgba(245, 176, 65, 0.12); border-color: rgba(245, 176, 65, 0.30); }
+    .mode-card[data-pick="zen"] .mc-icon { color: var(--coral); background: rgba(255, 94, 126, 0.12); border-color: rgba(255, 94, 126, 0.30); }
+    .mode-card .mc-icon svg { width: 19px; height: 19px; }
+    .mode-card .mc-title { font-size: 15px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
+    .mode-card .mc-sub { font-size: 11.5px; color: #a8bcde; line-height: 1.5; }
 
     .primary-btn {
       padding: 12px 34px;
       border-radius: 999px;
       border: none;
       background: linear-gradient(135deg, #26e0c8, #3d8bff);
-      color: #04101c;
-      font-size: 16px;
+      color: #03111d;
+      font-size: 15.5px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(38, 224, 200, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 10px 26px rgba(38, 224, 200, 0.36);
       transition: transform 0.15s ease;
     }
+    .primary-btn svg { width: 16px; height: 16px; }
+    .primary-btn:active { transform: scale(0.96); }
 
-    .primary-btn:active {
-      transform: scale(0.96);
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
     }
+
+    .pause-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(245, 176, 65, 0.16);
+      border: 1px solid rgba(245, 176, 65, 0.45);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      margin-bottom: 10px;
+    }
+    .pause-badge svg { width: 14px; height: 14px; }
 
     /* Settings sheet */
     .settings-grid {
@@ -809,7 +930,7 @@
     }
 
     .setting-item {
-      background: rgba(9, 15, 29, 0.8);
+      background: rgba(8, 14, 28, 0.85);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px 14px;
@@ -823,11 +944,7 @@
       font-weight: 600;
     }
 
-    .seg-group {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .seg-group { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .seg-btn {
       flex: 1;
@@ -835,50 +952,32 @@
       padding: 7px 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(18, 28, 48, 0.75);
+      background: rgba(18, 28, 48, 0.78);
       color: var(--muted);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-
     .seg-btn.active {
-      background: rgba(38, 224, 200, 0.22);
+      background: rgba(38, 224, 200, 0.24);
       border-color: var(--cyan);
-      color: #fff;
+      color: #ffffff;
     }
 
     .creator-banner {
       background: linear-gradient(135deg, rgba(245, 176, 65, 0.16), rgba(38, 224, 200, 0.12));
-      border: 1px solid rgba(245, 176, 65, 0.4);
+      border: 1px solid rgba(245, 176, 65, 0.42);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 12px 15px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-align: left;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
       margin-bottom: 12px;
     }
 
-    .creator-banner .c-name {
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffd88a;
-    }
-
-    .creator-banner .c-note {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .safety-note {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-  
     /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
-    #hud-top, .side-panel, .p2-strip, .p2-controls, .zen-toolbar, .board-banner, .combo-toast, .modal-box {
+    #hud-top, .side-panel, .p2-strip, .p2-controls, .zen-toolbar, .combo-toast, .modal-box {
       zoom: var(--ui-scale, 1);
     }
   </style>
@@ -888,27 +987,61 @@
     <div id="app">
       <canvas id="bg-stars"></canvas>
 
+      <!-- Subtle Li Auto Star-Ring Micro-Accent Rail -->
+      <div class="starring-rail" aria-hidden="true">
+        <span class="sr-amber"></span>
+        <span class="sr-white"></span>
+        <span class="sr-amber"></span>
+      </div>
+
       <!-- Top HUD -->
       <header id="hud-top">
         <div class="brand-group">
-          <div class="star-badge">✦</div>
+          <div class="star-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2L12 2z"/></svg>
+          </div>
           <div>
             <div class="brand-title">流沙星河 · 车舱解压盘</div>
-            <div class="brand-sub">物理流沙消除 · 16:9 / 32:9 双屏适配</div>
+            <div class="brand-sub">流沙星尘物理消除 · 全景双屏适配</div>
           </div>
         </div>
 
         <div class="mode-pills" id="mode-pills">
-          <button class="mode-pill active" data-mode="solo">🌌 治愈流沙</button>
-          <button class="mode-pill" data-mode="versus">⚡ 双人对战</button>
-          <button class="mode-pill" data-mode="zen">🎨 自由沙画</button>
+          <button class="mode-pill active" data-mode="solo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 14.5c3.2-2.2 6.6-2.2 9.8 0s6.6 2.2 7 1"/></svg>
+            <span>治愈流沙</span>
+          </button>
+          <button class="mode-pill" data-mode="versus">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span>双人对战</span>
+          </button>
+          <button class="mode-pill" data-mode="zen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+            <span>自由沙画</span>
+          </button>
         </div>
 
         <div class="hud-actions">
-          <button class="icon-btn" id="btn-restart" title="重新开始">↻ 重来</button>
-          <button class="icon-btn" id="btn-sound" title="音效开关">🔊 音效</button>
-          <button class="icon-btn" id="btn-fullscreen" title="全屏">⛶ 全屏</button>
-          <button class="icon-btn" id="btn-settings" title="设置与作者信息">⚙ 设置</button>
+          <button class="icon-btn" id="btn-pause-top" type="button" title="暂停 / 继续 (P / Esc)">
+            <svg id="pause-top-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span id="pause-top-label">暂停</span>
+          </button>
+          <button class="icon-btn" id="btn-restart" type="button" title="重新开始">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>重来</span>
+          </button>
+          <button class="icon-btn" id="btn-sound" type="button" title="音效开关">
+            <svg id="sound-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+            <span id="sound-label">音效</span>
+          </button>
+          <button class="icon-btn" id="btn-fullscreen" type="button" title="全屏">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span id="fullscreen-label">全屏</span>
+          </button>
+          <button class="icon-btn" id="btn-settings" type="button" title="设置与作者信息">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>设置</span>
+          </button>
         </div>
       </header>
 
@@ -917,35 +1050,52 @@
         <!-- Left Panel (Solo) -->
         <aside class="side-panel" id="panel-left">
           <div class="card">
-            <div class="card-label"><span>下一个流沙块</span><span id="speed-tag">标准流速</span></div>
-            <div class="next-wrap">
-              <canvas id="next-canvas-1" width="76" height="68"></canvas>
-              <canvas id="next-canvas-2" width="60" height="54" style="opacity:0.65"></canvas>
+            <div class="card-label"><span>暂存 &amp; 下一方块</span><span id="speed-tag">标准流速</span></div>
+            <div class="piece-pair">
+              <div class="piece-slot hold-slot" id="btn-hold-slot" title="暂存 / 交换当前流沙块 (C)">
+                <div class="slot-cap">暂存 · 换色</div>
+                <canvas id="hold-canvas" width="64" height="52"></canvas>
+              </div>
+              <div class="piece-slot">
+                <div class="slot-cap">即将下落</div>
+                <div class="next-pair-inner">
+                  <canvas id="next-canvas-1" width="66" height="52"></canvas>
+                  <canvas id="next-canvas-2" width="46" height="42" style="opacity:0.62"></canvas>
+                </div>
+              </div>
             </div>
           </div>
 
           <div class="card gallery-card">
             <div class="card-label"><span>山海流沙画卷</span><span id="gallery-count">0 / 4</span></div>
             <div class="gallery-list" id="gallery-list">
-              <div class="art-tile" data-req="1500">
-                <canvas width="110" height="72"></canvas>
+              <div class="art-tile" data-idx="0" data-req="800">
+                <canvas width="128" height="84"></canvas>
+                <span class="art-lock"></span>
                 <div class="art-name">星环日出</div>
-                <div class="art-req">1,500 分解锁</div>
+                <div class="art-req">800 分解锁</div>
+                <div class="art-prog-track"><div class="art-prog-fill"></div></div>
               </div>
-              <div class="art-tile" data-req="4000">
-                <canvas width="110" height="72"></canvas>
+              <div class="art-tile" data-idx="1" data-req="2500">
+                <canvas width="128" height="84"></canvas>
+                <span class="art-lock"></span>
                 <div class="art-name">雪山极光</div>
-                <div class="art-req">4,000 分解锁</div>
+                <div class="art-req">2,500 分解锁</div>
+                <div class="art-prog-track"><div class="art-prog-fill"></div></div>
               </div>
-              <div class="art-tile" data-req="8000">
-                <canvas width="110" height="72"></canvas>
+              <div class="art-tile" data-idx="2" data-req="5500">
+                <canvas width="128" height="84"></canvas>
+                <span class="art-lock"></span>
                 <div class="art-name">大漠银河</div>
-                <div class="art-req">8,000 分解锁</div>
+                <div class="art-req">5,500 分解锁</div>
+                <div class="art-prog-track"><div class="art-prog-fill"></div></div>
               </div>
-              <div class="art-tile" data-req="14000">
-                <canvas width="110" height="72"></canvas>
+              <div class="art-tile" data-idx="3" data-req="10000">
+                <canvas width="128" height="84"></canvas>
+                <span class="art-lock"></span>
                 <div class="art-name">2027 鎏金夜</div>
-                <div class="art-req">14,000 分解锁</div>
+                <div class="art-req">10,000 分解锁</div>
+                <div class="art-prog-track"><div class="art-prog-fill"></div></div>
               </div>
             </div>
           </div>
@@ -956,59 +1106,86 @@
           <!-- Board 1 (Solo / P1 / Zen) -->
           <div class="board-unit" id="unit-1">
             <div class="p2-strip" id="p1-strip">
-              <span style="font-weight:800;color:#7cf5e7;">主驾 · 星环沙盘</span>
-              <span id="p1-score-inline" style="font-weight:800;font-size:17px;">0</span>
-              <button class="icon-btn" id="p1-breeze-inline" style="height:30px;padding:0 10px;font-size:12px;" disabled>🌬 0%</button>
+              <div class="p2-id">
+                <span class="p2-name" style="color:#7cf5e7;">主驾 · 星环沙盘</span>
+                <span class="p2-score" id="p1-score-inline">0</span>
+              </div>
+              <div class="p2-next-wrap">
+                <span>下块</span>
+                <canvas id="p1-next-inline" width="44" height="32"></canvas>
+              </div>
+              <button class="icon-btn" id="p1-breeze-inline" type="button" style="height:34px;padding:0 10px;font-size:12px;" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                <span>0%</span>
+              </button>
             </div>
-            <div class="board-frame">
+            <div class="board-frame" id="board-frame-1">
               <div class="board-inner" id="board-inner-1">
                 <canvas class="sand-canvas" id="sand-canvas-1"></canvas>
                 <canvas class="fx-canvas" id="fx-canvas-1"></canvas>
-                <div class="board-banner" id="banner-1">同色连通左右边界即可消散</div>
                 <div class="combo-toast" id="toast-1"></div>
               </div>
             </div>
             <div class="p2-controls" id="p1-controls">
-              <button class="t-btn" data-p="0" data-act="left">◀</button>
-              <button class="t-btn" data-p="0" data-act="rotate">↻</button>
-              <button class="t-btn" data-p="0" data-act="down">▼</button>
-              <button class="t-btn" data-p="0" data-act="right">▶</button>
-              <button class="t-btn" data-p="0" data-act="drop">⬇</button>
+              <button class="t-btn" data-p="0" data-act="left" aria-label="左移"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button class="t-btn" data-p="0" data-act="rotate" aria-label="旋转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              <button class="t-btn" data-p="0" data-act="down" aria-label="缓落"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <button class="t-btn" data-p="0" data-act="right" aria-label="右移"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+              <button class="t-btn drop-accent" data-p="0" data-act="drop" aria-label="瞬间落沙"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><polyline points="7 11 12 16 17 11"/><line x1="5" y1="20" x2="19" y2="20"/></svg></button>
             </div>
-            <!-- Zen Toolbar -->
+            <!-- Zen Painting Toolbar -->
             <div class="zen-toolbar" id="zen-toolbar">
-              <span style="font-size:12px;color:var(--muted);font-weight:700;">指尖洒沙：</span>
               <button class="swatch active" data-c="1" style="background:#f5b041;color:#f5b041;" title="琥珀金"></button>
               <button class="swatch" data-c="2" style="background:#26e0c8;color:#26e0c8;" title="星环青"></button>
               <button class="swatch" data-c="3" style="background:#ff5e7e;color:#ff5e7e;" title="霞光珊瑚"></button>
               <button class="swatch" data-c="4" style="background:#9b6dff;color:#9b6dff;" title="极光紫"></button>
-              <button class="icon-btn" id="btn-zen-brush">笔刷：中</button>
-              <button class="icon-btn" id="btn-zen-rain">✨ 星雨洒落</button>
-              <button class="icon-btn" id="btn-zen-clear">🌬 清风拂平</button>
+              <button class="swatch rainbow" data-c="5" title="星河彩虹沙"></button>
+              <div class="zen-sep"></div>
+              <button class="icon-btn" id="btn-zen-eraser" type="button" title="黑洞橡皮擦">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.2 3c.8-.8 2-.8 2.8 0l5 5c.8.8.8 2 0 2.8L11.8 20"/></svg>
+                <span>橡皮擦</span>
+              </button>
+              <button class="icon-btn" id="btn-zen-brush" type="button">笔刷：中</button>
+              <button class="icon-btn" id="btn-zen-rain" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3z"/><path d="M5 17v2M12 18v3M19 16v3"/></svg>
+                <span>星雨洒落</span>
+              </button>
+              <button class="icon-btn" id="btn-zen-clear" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                <span>清风拂平</span>
+              </button>
             </div>
           </div>
 
           <!-- Board 2 (P2 Versus Only) -->
           <div class="board-unit" id="unit-2" style="display:none;">
             <div class="p2-strip" id="p2-strip">
-              <span style="font-weight:800;color:#ffd07b;">副驾 · 鎏金沙盘</span>
-              <span id="p2-score-inline" style="font-weight:800;font-size:17px;">0</span>
-              <button class="icon-btn" id="p2-breeze-inline" style="height:30px;padding:0 10px;font-size:12px;" disabled>🌬 0%</button>
+              <div class="p2-id">
+                <span class="p2-name" style="color:#ffd07b;">副驾 · 鎏金沙盘</span>
+                <span class="p2-score" id="p2-score-inline">0</span>
+              </div>
+              <div class="p2-next-wrap">
+                <span>下块</span>
+                <canvas id="p2-next-inline" width="44" height="32"></canvas>
+              </div>
+              <button class="icon-btn" id="p2-breeze-inline" type="button" style="height:34px;padding:0 10px;font-size:12px;" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                <span>0%</span>
+              </button>
             </div>
-            <div class="board-frame">
+            <div class="board-frame" id="board-frame-2">
               <div class="board-inner" id="board-inner-2">
                 <canvas class="sand-canvas" id="sand-canvas-2"></canvas>
                 <canvas class="fx-canvas" id="fx-canvas-2"></canvas>
-                <div class="board-banner" id="banner-2">消除连击给对手涨沙！</div>
                 <div class="combo-toast" id="toast-2"></div>
               </div>
             </div>
             <div class="p2-controls" id="p2-controls">
-              <button class="t-btn" data-p="1" data-act="left">◀</button>
-              <button class="t-btn" data-p="1" data-act="rotate">↻</button>
-              <button class="t-btn" data-p="1" data-act="down">▼</button>
-              <button class="t-btn" data-p="1" data-act="right">▶</button>
-              <button class="t-btn" data-p="1" data-act="drop">⬇</button>
+              <button class="t-btn" data-p="1" data-act="left" aria-label="左移"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button class="t-btn" data-p="1" data-act="rotate" aria-label="旋转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              <button class="t-btn" data-p="1" data-act="down" aria-label="缓落"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <button class="t-btn" data-p="1" data-act="right" aria-label="右移"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+              <button class="t-btn drop-accent" data-p="1" data-act="drop" aria-label="瞬间落沙"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><polyline points="7 11 12 16 17 11"/><line x1="5" y1="20" x2="19" y2="20"/></svg></button>
             </div>
           </div>
         </section>
@@ -1033,18 +1210,27 @@
           <div class="card">
             <div class="card-label"><span>星环微风能量</span><span id="breeze-pct">0%</span></div>
             <div class="breeze-bar-track"><div class="breeze-bar-fill" id="breeze-fill"></div></div>
-            <button class="skill-btn" id="btn-solo-breeze" disabled>🌬 微风吹沙（充能中）</button>
+            <button class="skill-btn" id="btn-solo-breeze" type="button" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              <span id="breeze-btn-label">微风吹沙（0%）</span>
+            </button>
           </div>
 
-          <div class="card" style="margin-top:auto;">
-            <div class="card-label"><span>车机大屏触控</span><span>支持沙盘直拖</span></div>
+          <div class="card touch-card">
+            <div class="card-label"><span>星盘触控</span><span id="bg-theme-tag">星河暗夜</span></div>
             <div class="touch-pad">
-              <button class="t-btn" data-p="0" data-act="left">◀</button>
-              <button class="t-btn" data-p="0" data-act="rotate">↻</button>
-              <button class="t-btn" data-p="0" data-act="down">▼</button>
-              <button class="t-btn" data-p="0" data-act="right">▶</button>
-              <button class="t-btn wide" data-p="0" data-act="drop">⬇ 瞬间落沙</button>
-              <button class="t-btn wide" id="btn-pause-inline">⏸ 暂停</button>
+              <button class="t-btn" data-p="0" data-act="left" aria-label="左移"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+              <button class="t-btn" data-p="0" data-act="rotate" aria-label="旋转"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
+              <button class="t-btn" data-p="0" data-act="down" aria-label="缓落"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+              <button class="t-btn" data-p="0" data-act="right" aria-label="右移"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+              <button class="t-btn wide drop-accent" data-p="0" data-act="drop">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12"/><polyline points="7 11 12 16 17 11"/><line x1="5" y1="20" x2="19" y2="20"/></svg>
+                <span>瞬间落沙</span>
+              </button>
+              <button class="t-btn wide" id="btn-pause-inline" type="button">
+                <svg id="pause-inline-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                <span id="pause-inline-label">暂停</span>
+              </button>
             </div>
           </div>
         </aside>
@@ -1054,28 +1240,66 @@
       <div class="overlay" id="overlay-home">
         <div class="modal-box">
           <h1 class="modal-title">流沙星河 · 车舱解压盘</h1>
-          <p class="modal-desc">方块落地瞬间化为数百粒真实流动细沙，同色流沙连通左右边缘即如星尘般哗啦消散。支持滑动直控、双人联屏对战与自由指尖沙画。</p>
+          <p class="modal-desc">方块落地化为细腻流沙，同色流沙连通左右边缘即随星环扫光消散成漫天星尘。支持单人闯关、主副驾双人对战与自由指尖沙画。</p>
 
           <div class="mode-grid" id="home-mode-grid">
             <div class="mode-card selected" data-pick="solo">
-              <div class="mc-icon">🌌</div>
+              <div class="mc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 14.5c3.2-2.2 6.6-2.2 9.8 0s6.6 2.2 7 1"/></svg>
+              </div>
               <div class="mc-title">治愈流沙（单人）</div>
-              <div class="mc-sub">流沙消除连击、充能释放「微风吹沙」，逐步点亮 4 幅山海流沙画卷。</div>
+              <div class="mc-sub">支持暂存换色与微风吹沙，连消解锁 4 幅山海星河背景画卷。</div>
             </div>
             <div class="mode-card" data-pick="versus">
-              <div class="mc-icon">⚡</div>
+              <div class="mc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </div>
               <div class="mc-title">双人流沙对战</div>
-              <div class="mc-sub">主副驾同屏左右开战！消除连击向对手沙盘倾泻星尘涨沙，32:9 联屏绝配。</div>
+              <div class="mc-sub">主副驾同屏竞技！消除连击向对手沙盘倾泻星尘涨沙。</div>
             </div>
             <div class="mode-card" data-pick="zen">
-              <div class="mc-icon">🎨</div>
+              <div class="mc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              </div>
               <div class="mc-title">自由指尖沙画</div>
-              <div class="mc-sub">无倒计时、无失败压力。在超宽沙盘上随心洒沙作画，孩子与乘客都能玩。</div>
+              <div class="mc-sub">高清细腻宽幅沙盘，内置彩虹星沙与黑洞橡皮擦，随心解压创作。</div>
             </div>
           </div>
 
-          <button class="primary-btn" id="btn-start-play">▶ 开始流沙之旅</button>
-          <div class="safety-note">提示：手指在沙盘上左右滑动移位、轻点旋转、下滑急落 · 仅限驻车 P 挡娱乐使用</div>
+          <button class="primary-btn" id="btn-start-play" type="button">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span>开始流沙之旅</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dedicated Pause Overlay (All 3 Modes) -->
+      <div class="overlay hidden" id="overlay-pause" role="dialog" aria-modal="true" aria-label="游戏已暂停">
+        <div class="modal-box" style="max-width:460px;">
+          <div class="pause-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+            <span id="pause-mode-tag">治愈流沙 · 已暂停</span>
+          </div>
+          <h2 class="modal-title" style="font-size:25px;">星河流沙已静驻</h2>
+          <p class="modal-desc" id="pause-summary" style="margin-bottom:16px;">流沙物理与计分已安全冻结，随时可继续当前对局</p>
+          <div class="stat-row" style="margin-bottom:20px;">
+            <div class="mini-stat">
+              <div class="k" id="pause-k1">当前得分</div>
+              <div class="v" id="pause-v1">0</div>
+            </div>
+            <div class="mini-stat">
+              <div class="k" id="pause-k2">消散波次</div>
+              <div class="v" id="pause-v2">0</div>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="primary-btn" id="btn-pause-resume" type="button">
+              <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span>继续游戏</span>
+            </button>
+            <button class="icon-btn" id="btn-pause-restart" type="button" style="height:46px;padding:0 18px;border-radius:999px;">重新开始</button>
+            <button class="icon-btn" id="btn-pause-home" type="button" style="height:46px;padding:0 18px;border-radius:999px;">切换模式</button>
+          </div>
         </div>
       </div>
 
@@ -1084,7 +1308,7 @@
         <div class="modal-box" style="max-width:480px;">
           <h2 class="modal-title" id="go-title">流沙溢满星盘</h2>
           <p class="modal-desc" id="go-desc">本局流沙艺术已封存</p>
-          <div class="stat-row" style="margin-bottom:18px;">
+          <div class="stat-row" style="margin-bottom:20px;">
             <div class="mini-stat">
               <div class="k" id="go-k1">最终得分</div>
               <div class="v" id="go-v1">0</div>
@@ -1094,9 +1318,12 @@
               <div class="v" id="go-v2">×0</div>
             </div>
           </div>
-          <div style="display:flex;gap:10px;justify-content:center;">
-            <button class="primary-btn" id="btn-go-retry">↻ 再来一局</button>
-            <button class="icon-btn" id="btn-go-home" style="height:46px;padding:0 20px;border-radius:999px;">返回模式选择</button>
+          <div class="modal-actions">
+            <button class="primary-btn" id="btn-go-retry" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span>再来一局</span>
+            </button>
+            <button class="icon-btn" id="btn-go-home" type="button" style="height:46px;padding:0 20px;border-radius:999px;">返回模式选择</button>
           </div>
         </div>
       </div>
@@ -1104,9 +1331,9 @@
       <!-- Settings Overlay -->
       <div class="overlay hidden" id="overlay-settings">
         <div class="modal-box" style="max-width:580px;">
-          <h2 class="modal-title" style="font-size:22px;">座舱设置与作者信息</h2>
+          <h2 class="modal-title" style="font-size:22px;">座舱设置与作品信息</h2>
 
-          <div class="creator-banner" style="flex-direction:column;align-items:stretch;gap:8px;padding:13px 15px;">
+          <div class="creator-banner">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <span style="font-size:12px;color:var(--muted);">原创作者</span>
               <span style="font-size:14px;font-weight:800;color:#ffd88a;">老田有理想啊</span>
@@ -1116,7 +1343,6 @@
               <span style="font-size:14px;font-weight:700;color:var(--text);">流沙星河 · 车舱解压盘</span>
             </div>
           </div>
-
 
           <div class="settings-grid">
             <div class="setting-item">
@@ -1138,21 +1364,20 @@
             <div class="setting-item">
               <label>音效开关</label>
               <div class="seg-group" id="seg-audio">
-                <button class="seg-btn active" data-audio="on">开启风铃与沙声</button>
+                <button class="seg-btn active" data-audio="on">开启风铃沙声</button>
                 <button class="seg-btn" data-audio="off">静音</button>
               </div>
             </div>
             <div class="setting-item">
-              <label>操作说明</label>
-              <div style="font-size:11px;color:var(--muted);line-height:1.5;">
-                触控：沙盘滑动移位 / 轻点旋转 / 下滑落沙<br/>
-                键盘：主驾 WASD+空格 · 副驾 方向键+回车
+              <label>快捷键参考</label>
+              <div style="font-size:11px;color:var(--muted);line-height:1.55;">
+                主驾 WASD + 空格 · 暂存 C · 暂停 P/Esc<br/>
+                副驾 方向键 + 回车
               </div>
             </div>
           </div>
 
-          <button class="primary-btn" id="btn-close-settings" style="padding:10px 30px;font-size:14px;">完成并返回</button>
-          <div class="safety-note">安全提示：为保障行车安全，请在车辆停稳挂入 P 挡后游玩。</div>
+          <button class="primary-btn" id="btn-close-settings" type="button" style="padding:10px 30px;font-size:14px;">完成并返回</button>
         </div>
       </div>
     </div>
@@ -1161,6 +1386,13 @@
   <script>
     (() => {
       'use strict';
+
+      const SVG_PAUSE = '<rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/>';
+      const SVG_PLAY = '<polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/>';
+      const SVG_SOUND_ON = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>';
+      const SVG_SOUND_OFF = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      const SVG_LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+      const SVG_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
       // ===== Synthesized Web Audio Engine (Zero External Files) =====
       class SoundEngine {
@@ -1183,13 +1415,13 @@
           this.init();
           if (!this.ctx) return;
           const t = this.ctx.currentTime;
-          const dur = 0.09 + Math.min(0.1, intensity * 0.03);
+          const dur = 0.09 + Math.min(0.11, intensity * 0.03);
           const bufLen = Math.floor(this.ctx.sampleRate * dur);
           const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
           const data = buf.getChannelData(0);
           for (let i = 0; i < bufLen; i++) {
             const env = Math.sin((i / bufLen) * Math.PI);
-            data[i] = (Math.random() * 2 - 1) * env * 0.25;
+            data[i] = (Math.random() * 2 - 1) * env * 0.26;
           }
           const src = this.ctx.createBufferSource();
           src.buffer = buf;
@@ -1212,7 +1444,7 @@
           const g = this.ctx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, t);
-          osc.frequency.exponentialRampToValueAtTime(freq * 1.25, t + 0.05);
+          osc.frequency.exponentialRampToValueAtTime(freq * 1.24, t + 0.05);
           g.gain.setValueAtTime(0.08, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
           osc.connect(g).connect(this.ctx.destination);
@@ -1224,41 +1456,40 @@
           this.init();
           if (!this.ctx) return;
           const t = this.ctx.currentTime;
-          const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
-          const baseIdx = Math.min(pentatonic.length - 3, Math.max(0, combo - 1));
-          for (let i = 0; i < 3; i++) {
+          const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.5];
+          const baseIdx = Math.min(pentatonic.length - 4, Math.max(0, combo - 1));
+          for (let i = 0; i < 4; i++) {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.type = 'sine';
-            const f = pentatonic[baseIdx + i] * (i === 2 ? 1.5 : 1);
-            osc.frequency.setValueAtTime(f, t + i * 0.055);
-            g.gain.setValueAtTime(0.001, t + i * 0.055);
-            g.gain.linearRampToValueAtTime(0.14, t + i * 0.055 + 0.02);
-            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.36);
+            const f = pentatonic[baseIdx + i] * (i === 3 ? 1.5 : 1);
+            const st = t + i * 0.052;
+            osc.frequency.setValueAtTime(f, st);
+            g.gain.setValueAtTime(0.001, st);
+            g.gain.linearRampToValueAtTime(0.13, st + 0.018);
+            g.gain.exponentialRampToValueAtTime(0.001, st + 0.42);
             osc.connect(g).connect(this.ctx.destination);
-            osc.start(t + i * 0.055);
-            osc.stop(t + i * 0.055 + 0.38);
+            osc.start(st);
+            osc.stop(st + 0.45);
           }
-          this.playGrainPour(1.3);
+          this.playGrainPour(1.35);
         }
         playBreeze() {
           if (!this.enabled) return;
           this.init();
           if (!this.ctx) return;
           const t = this.ctx.currentTime;
-          const dur = 0.55;
+          const dur = 0.56;
           const buf = this.ctx.createBuffer(1, Math.floor(this.ctx.sampleRate * dur), this.ctx.sampleRate);
           const d = buf.getChannelData(0);
-          for (let i = 0; i < d.length; i++) {
-            d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI);
-          }
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / d.length) * Math.PI);
           const src = this.ctx.createBufferSource();
           src.buffer = buf;
           const f = this.ctx.createBiquadFilter();
           f.type = 'bandpass';
           f.frequency.setValueAtTime(420, t);
-          f.frequency.exponentialRampToValueAtTime(2600, t + dur * 0.6);
-          f.frequency.exponentialRampToValueAtTime(800, t + dur);
+          f.frequency.exponentialRampToValueAtTime(2600, t + dur * 0.58);
+          f.frequency.exponentialRampToValueAtTime(760, t + dur);
           f.Q.value = 2.4;
           const g = this.ctx.createGain();
           g.gain.setValueAtTime(0.24, t);
@@ -1287,17 +1518,17 @@
 
       const sound = new SoundEngine();
 
-      // ===== Sand Color Palettes (4 jewel-toned shades with 4 grain brightness steps each) =====
+      // ===== Sand Color Palettes =====
       const PALETTE_RGB = {
-        1: [[255, 198, 92], [245, 176, 65], [228, 152, 42], [255, 222, 140]], // Amber Gold
-        2: [[68, 242, 220], [38, 224, 200], [22, 194, 176], [130, 255, 242]], // Star Cyan
-        3: [[255, 118, 146], [255, 94, 126], [228, 68, 102], [255, 160, 178]], // Coral Rose
-        4: [[176, 138, 255], [155, 109, 255], [128, 82, 232], [204, 178, 255]] // Nebula Violet
+        1: [[255, 202, 98], [245, 176, 65], [226, 148, 38], [255, 228, 152]], // Amber Gold
+        2: [[72, 244, 222], [38, 224, 200], [20, 192, 174], [142, 255, 244]], // Star Cyan
+        3: [[255, 122, 150], [255, 94, 126], [226, 66, 100], [255, 170, 188]], // Coral Rose
+        4: [[180, 142, 255], [155, 109, 255], [126, 80, 232], [210, 184, 255]] // Nebula Violet
       };
       const PALETTE_HEX = { 1: '#f5b041', 2: '#26e0c8', 3: '#ff5e7e', 4: '#9b6dff' };
 
-      // Pack RGBA into Uint32 (little endian ABGR)
       const COLOR_LUT = new Uint32Array(256);
+      const SPARKLE_LUT = new Uint32Array(256);
       function packRGBA(r, g, b, a = 255) {
         return ((a & 255) << 24) | ((b & 255) << 16) | ((g & 255) << 8) | (r & 255);
       }
@@ -1306,9 +1537,16 @@
         for (let s = 0; s < 4; s++) {
           const [r, g, b] = PALETTE_RGB[c][s];
           COLOR_LUT[(c << 2) | s] = packRGBA(r, g, b, 255);
+          SPARKLE_LUT[(c << 2) | s] = packRGBA(
+            Math.min(255, r + 52),
+            Math.min(255, g + 52),
+            Math.min(255, b + 52),
+            255
+          );
         }
       }
-      const FLASH_COLOR = packRGBA(255, 250, 225, 255);
+      const FLASH_CORE = packRGBA(255, 252, 232, 255);
+      const FLASH_TRAIL = packRGBA(145, 252, 244, 255);
 
       const SHAPES = [
         [[1, 1, 1, 1]],
@@ -1320,32 +1558,101 @@
         [[1, 1, 0], [0, 1, 1]]
       ];
 
+      const GALLERY_THEMES = [
+        {
+          name: '星环日出',
+          draw(ctx, w, h) {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#0d1b3e'); g.addColorStop(0.52, '#c85b4c'); g.addColorStop(0.82, '#f5b041'); g.addColorStop(1, '#201424');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.save();
+            ctx.strokeStyle = '#fff3cf'; ctx.lineWidth = Math.max(2, w * 0.025);
+            ctx.shadowColor = '#ffd57a'; ctx.shadowBlur = 12;
+            ctx.beginPath(); ctx.arc(w * 0.5, h * 0.62, Math.min(w, h) * 0.28, Math.PI * 1.05, -0.05); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#0d1526';
+            ctx.beginPath(); ctx.moveTo(0, h); ctx.quadraticCurveTo(w * 0.35, h * 0.58, w * 0.68, h * 0.78); ctx.quadraticCurveTo(w * 0.86, h * 0.68, w, h * 0.80); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+          }
+        },
+        {
+          name: '雪山极光',
+          draw(ctx, w, h) {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#061024'); g.addColorStop(0.45, '#134e5e'); g.addColorStop(1, '#091124');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.save();
+            const ag = ctx.createLinearGradient(0, h * 0.1, w, h * 0.55);
+            ag.addColorStop(0, 'rgba(38,224,200,0.08)'); ag.addColorStop(0.48, 'rgba(38,224,200,0.72)'); ag.addColorStop(0.85, 'rgba(155,109,255,0.52)'); ag.addColorStop(1, 'rgba(155,109,255,0)');
+            ctx.fillStyle = ag;
+            ctx.beginPath(); ctx.moveTo(0, h * 0.42); ctx.bezierCurveTo(w * 0.3, h * 0.08, w * 0.65, h * 0.55, w, h * 0.22); ctx.lineTo(w, h * 0.56); ctx.bezierCurveTo(w * 0.62, h * 0.78, w * 0.32, h * 0.34, 0, h * 0.62); ctx.closePath(); ctx.fill();
+            ctx.restore();
+            ctx.fillStyle = '#0e1d36';
+            ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w * 0.34, h * 0.46); ctx.lineTo(w * 0.66, h); ctx.fill();
+            ctx.fillStyle = '#183052';
+            ctx.beginPath(); ctx.moveTo(w * 0.34, h); ctx.lineTo(w * 0.70, h * 0.38); ctx.lineTo(w, h); ctx.fill();
+            ctx.fillStyle = 'rgba(225,244,255,0.78)';
+            ctx.beginPath(); ctx.moveTo(w * 0.70, h * 0.38); ctx.lineTo(w * 0.63, h * 0.52); ctx.lineTo(w * 0.70, h * 0.49); ctx.lineTo(w * 0.76, h * 0.54); ctx.closePath(); ctx.fill();
+          }
+        },
+        {
+          name: '大漠银河',
+          draw(ctx, w, h) {
+            const g = ctx.createLinearGradient(0, 0, 0, h);
+            g.addColorStop(0, '#070a1c'); g.addColorStop(0.54, '#36226b'); g.addColorStop(1, '#7c3f14');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.save();
+            ctx.strokeStyle = 'rgba(255,232,175,0.38)'; ctx.lineWidth = Math.max(4, h * 0.14);
+            ctx.beginPath(); ctx.moveTo(w * 0.12, 0); ctx.quadraticCurveTo(w * 0.55, h * 0.35, w * 0.88, h * 0.7); ctx.stroke();
+            ctx.restore();
+            ctx.fillStyle = '#c87b24';
+            ctx.beginPath(); ctx.moveTo(0, h); ctx.bezierCurveTo(w * 0.28, h * 0.56, w * 0.62, h * 0.84, w, h * 0.62); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#f5b041';
+            ctx.beginPath(); ctx.moveTo(0, h); ctx.bezierCurveTo(w * 0.24, h * 0.66, w * 0.68, h * 0.90, w, h * 0.72); ctx.lineTo(w, h); ctx.closePath(); ctx.fill();
+          }
+        },
+        {
+          name: '2027 鎏金夜',
+          draw(ctx, w, h) {
+            const g = ctx.createRadialGradient(w * 0.5, h * 0.48, 3, w * 0.5, h * 0.48, w * 0.72);
+            g.addColorStop(0, '#f8ca68'); g.addColorStop(0.38, '#c84b68'); g.addColorStop(0.75, '#191438'); g.addColorStop(1, '#080b18');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+            ctx.strokeStyle = 'rgba(255,232,168,0.68)'; ctx.lineWidth = Math.max(1.5, w * 0.015);
+            ctx.beginPath(); ctx.arc(w * 0.5, h * 0.48, Math.min(w, h) * 0.34, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = '#fff8dc';
+            ctx.font = `800 ${Math.round(Math.min(w, h) * 0.26)}px Georgia, serif`;
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText('2027', w * 0.5, h * 0.50);
+          }
+        }
+      ];
+
       function rotateMatrix(m) {
         const rows = m.length, cols = m[0].length;
         const out = Array.from({ length: cols }, () => Array(rows).fill(0));
         for (let r = 0; r < rows; r++) {
-          for (let c = 0; c < cols; c++) {
-            out[c][rows - 1 - r] = m[r][c];
-          }
+          for (let c = 0; c < cols; c++) out[c][rows - 1 - r] = m[r][c];
         }
         return out;
       }
 
-      // ===== Falling-Sand Board Engine =====
+      // ===== High-Definition Falling-Sand Board Engine =====
       class SandBoard {
-        constructor(id, sandCanvas, fxCanvas, toastEl, options = {}) {
+        constructor(id, sandCanvas, fxCanvas, toastEl, frameEl, options = {}) {
           this.id = id;
           this.sandCanvas = sandCanvas;
           this.fxCanvas = fxCanvas;
           this.toastEl = toastEl;
+          this.frameEl = frameEl;
           this.sctx = sandCanvas.getContext('2d', { alpha: false });
           this.fctx = fxCanvas.getContext('2d');
 
           this.mode = options.mode || 'solo';
-          this.W = options.gridW || 100;
-          this.H = options.gridH || 150;
-          this.CELL_SIZE = options.cellSize || 8; // 1 tetromino mino = 8x8 grains
+          this.W = options.gridW || 120;
+          this.H = options.gridH || 180;
+          this.CELL_SIZE = options.cellSize || 10;
           this.DANGER_Y = Math.floor(this.H * 0.16);
+          this.bgThemeIdx = -1;
+          this.bgPixels32 = null;
 
           this.initBuffers();
           this.particles = [];
@@ -1357,10 +1664,39 @@
           this.sandCanvas.height = this.H;
           this.imgData = this.sctx.createImageData(this.W, this.H);
           this.pixels32 = new Uint32Array(this.imgData.data.buffer);
-          this.grid = new Uint8Array(this.W * this.H); // 0 empty, else (colorId<<2)|shade
+          this.grid = new Uint8Array(this.W * this.H);
           this.visited = new Uint8Array(this.W * this.H);
           this.bfsQueue = new Int32Array(this.W * this.H);
           this.flashMask = new Uint8Array(this.W * this.H);
+          this.rebuildThemeBg();
+        }
+
+        setBgTheme(idx) {
+          this.bgThemeIdx = idx;
+          this.rebuildThemeBg();
+          this.renderSand();
+        }
+
+        rebuildThemeBg() {
+          if (this.bgThemeIdx < 0 || this.bgThemeIdx >= GALLERY_THEMES.length) {
+            this.bgPixels32 = null;
+            return;
+          }
+          const off = document.createElement('canvas');
+          off.width = this.W; off.height = this.H;
+          const octx = off.getContext('2d');
+          GALLERY_THEMES[this.bgThemeIdx].draw(octx, this.W, this.H);
+          const data = octx.getImageData(0, 0, this.W, this.H).data;
+          const out = new Uint32Array(this.W * this.H);
+          for (let i = 0; i < out.length; i++) {
+            const p = i * 4;
+            // Subtle dark nebula watermark tint (keeps falling sand crystal clear!)
+            const r = Math.round(6 + data[p] * 0.22);
+            const g = Math.round(10 + data[p + 1] * 0.22);
+            const b = Math.round(20 + data[p + 2] * 0.24);
+            out[i] = packRGBA(r, g, b, 255);
+          }
+          this.bgPixels32 = out;
         }
 
         reconfigure(W, H, cellSize, mode) {
@@ -1384,17 +1720,27 @@
           this.breeze = 0;
           this.gameOver = false;
           this.flashTimer = 0;
+          this.flashMax = 18;
           this.pendingClearCells = [];
           this.pendingClearColor = 1;
           this.settleFrames = 0;
           this.frameCount = 0;
           this.dangerFrames = 0;
+          this.lockTimer = 0;
+          this.shakeFrames = 0;
+          this.holdPiece = null;
+          this.holdUsed = false;
           this.queue = [this.makeRandomPiece(), this.makeRandomPiece(), this.makeRandomPiece()];
           this.active = null;
-          if (this.mode !== 'zen') {
-            this.spawnPiece();
-          }
+          if (this.mode !== 'zen') this.spawnPiece();
           this.renderSand();
+          this.renderFX();
+        }
+
+        getGrainCount() {
+          let n = 0;
+          for (let i = 0; i < this.grid.length; i++) if (this.grid[i] !== 0) n++;
+          return n;
         }
 
         makeRandomPiece() {
@@ -1403,22 +1749,33 @@
           return { shape, color };
         }
 
-        spawnPiece() {
-          const next = this.queue.shift();
-          this.queue.push(this.makeRandomPiece());
+        spawnPiece(forced = null) {
+          const next = forced || this.queue.shift();
+          if (!forced) this.queue.push(this.makeRandomPiece());
           const pw = next.shape[0].length * this.CELL_SIZE;
           const x = Math.floor((this.W - pw) / 2);
-          this.active = {
-            shape: next.shape,
-            color: next.color,
-            x,
-            y: 2,
-            fy: 2
-          };
+          this.active = { shape: next.shape, color: next.color, x, y: 2, fy: 2 };
+          this.lockTimer = 0;
           if (this.collides(this.active.shape, this.active.x, Math.floor(this.active.y))) {
             this.gameOver = true;
             this.active = null;
           }
+        }
+
+        swapHold() {
+          if (this.mode !== 'solo' || !this.active || this.holdUsed || this.gameOver) return false;
+          const cur = { shape: this.active.shape, color: this.active.color };
+          this.holdUsed = true;
+          sound.playClick(720);
+          if (this.holdPiece) {
+            const prev = this.holdPiece;
+            this.holdPiece = cur;
+            this.spawnPiece(prev);
+          } else {
+            this.holdPiece = cur;
+            this.spawnPiece();
+          }
+          return true;
         }
 
         collides(shape, px, py) {
@@ -1429,7 +1786,6 @@
               const bx = px + c * cs;
               const by = py + r * cs;
               if (bx < 0 || bx + cs > this.W || by + cs > this.H) return true;
-              // Check boundary & sample interior points of the mino
               for (let dy = 0; dy < cs; dy += 2) {
                 const gy = by + dy;
                 if (gy < 0) continue;
@@ -1457,6 +1813,7 @@
           const nx = this.active.x + step;
           if (!this.collides(this.active.shape, nx, Math.floor(this.active.y))) {
             this.active.x = nx;
+            if (this.lockTimer > 0) this.lockTimer = Math.max(0, this.lockTimer - 3);
           }
         }
 
@@ -1471,6 +1828,9 @@
             if (this.collides(this.active.shape, next, Math.floor(this.active.y))) break;
             cur = next;
           }
+          if (cur !== this.active.x && this.lockTimer > 0) {
+            this.lockTimer = Math.max(0, this.lockTimer - 2);
+          }
           this.active.x = cur;
         }
 
@@ -1482,6 +1842,7 @@
             if (!this.collides(rot, this.active.x + k, Math.floor(this.active.y))) {
               this.active.shape = rot;
               this.active.x += k;
+              if (this.lockTimer > 0) this.lockTimer = Math.max(0, this.lockTimer - 4);
               sound.playClick(640);
               return;
             }
@@ -1494,17 +1855,17 @@
           if (!this.collides(this.active.shape, this.active.x, ny)) {
             this.active.y = ny;
             this.active.fy = ny;
+            this.lockTimer = 0;
           } else {
-            this.lockPiece();
+            this.lockTimer += 5;
+            if (this.lockTimer >= 14) this.lockPiece();
           }
         }
 
         hardDrop() {
           if (!this.active || this.gameOver) return;
           let y = Math.floor(this.active.y);
-          while (!this.collides(this.active.shape, this.active.x, y + 1)) {
-            y++;
-          }
+          while (!this.collides(this.active.shape, this.active.x, y + 1)) y++;
           this.active.y = y;
           this.active.fy = y;
           this.lockPiece();
@@ -1535,15 +1896,17 @@
               }
             }
           }
-          this.spawnSplash(x + (shape[0].length * cs) / 2, py + shape.length * cs, PALETTE_HEX[color], 14);
+          this.spawnSplash(x + (shape[0].length * cs) / 2, py + shape.length * cs, PALETTE_HEX[color], 18);
           sound.playGrainPour(1.0);
-          this.score += Math.floor(placed * 0.15);
+          this.score += Math.floor(placed * 0.12);
           this.combo = 0;
           this.active = null;
+          this.holdUsed = false;
+          this.lockTimer = 0;
           this.settleFrames = 10;
         }
 
-        pourSandBrush(gx, gy, colorId, radius) {
+        pourSandBrush(gx, gy, colorId, radius, erase = false) {
           const r2 = radius * radius;
           for (let dy = -radius; dy <= radius; dy++) {
             const ny = gy + dy;
@@ -1553,7 +1916,9 @@
               if (dx * dx + dy * dy > r2) continue;
               const nx = gx + dx;
               if (nx < 0 || nx >= this.W) continue;
-              if (this.grid[rowOff + nx] === 0 && Math.random() < 0.72) {
+              if (erase) {
+                if (this.grid[rowOff + nx] !== 0) this.grid[rowOff + nx] = 0;
+              } else if (this.grid[rowOff + nx] === 0 && Math.random() < 0.72) {
                 const shade = Math.floor(Math.random() * 4);
                 this.grid[rowOff + nx] = (colorId << 2) | shade;
               }
@@ -1562,17 +1927,17 @@
         }
 
         receiveAttackSand(amountRows = 7) {
-          // Drop random sand rain from top in Versus mode
           const color = 1 + Math.floor(Math.random() * 4);
           for (let y = 1; y < 1 + amountRows; y++) {
             const rowOff = y * this.W;
             for (let x = 2; x < this.W - 2; x++) {
-              if (Math.random() < 0.58 && this.grid[rowOff + x] === 0) {
-                this.grid[rowOff + x] = (color << 2) | (Math.floor(Math.random() * 4));
+              if (Math.random() < 0.56 && this.grid[rowOff + x] === 0) {
+                this.grid[rowOff + x] = (color << 2) | Math.floor(Math.random() * 4);
               }
             }
           }
-          this.showToast('⚠ 对手倾泻星尘！');
+          this.shakeFrames = 8;
+          this.showToast('对手倾泻星尘！');
         }
 
         triggerBreeze(forceFree = false) {
@@ -1580,7 +1945,6 @@
           if (!forceFree) this.breeze = 0;
           sound.playBreeze();
 
-          // Sweep top 38% of occupied height into shimmering stardust
           let topY = this.H;
           for (let y = 0; y < this.H; y++) {
             const off = y * this.W;
@@ -1589,24 +1953,23 @@
             }
             if (topY < this.H) break;
           }
-          const cutY = Math.min(this.H, topY + Math.max(18, Math.floor((this.H - topY) * 0.42)));
+          const cutY = Math.min(this.H, topY + Math.max(22, Math.floor((this.H - topY) * 0.44)));
           let removed = 0;
           for (let y = topY; y < cutY; y++) {
             const off = y * this.W;
             for (let x = 0; x < this.W; x++) {
               const v = this.grid[off + x];
               if (v !== 0) {
-                if (removed % 18 === 0) {
-                  this.spawnSplash(x, y, PALETTE_HEX[v >> 2], 1, true);
-                }
+                if (removed % 22 === 0) this.spawnSplash(x, y, PALETTE_HEX[v >> 2], 1, true);
                 this.grid[off + x] = 0;
                 removed++;
               }
             }
           }
           if (this.mode !== 'zen') {
-            this.score += Math.floor(removed * 0.4);
-            this.showToast('🌬 微风吹散星尘！');
+            this.score += Math.floor(removed * 0.35);
+            this.shakeFrames = 6;
+            this.showToast('微风吹散星尘！');
           }
           return true;
         }
@@ -1614,8 +1977,8 @@
         stepPhysics() {
           const W = this.W, H = this.H, g = this.grid;
           let moved = false;
-          // Run 2 sub-steps per frame for lively natural sand flow
-          for (let step = 0; step < 2; step++) {
+          const subSteps = this.mode === 'zen' ? 3 : 2;
+          for (let step = 0; step < subSteps; step++) {
             const leftFirst = ((this.frameCount + step) & 1) === 0;
             for (let y = H - 2; y >= 0; y--) {
               const row = y * W;
@@ -1624,25 +1987,17 @@
                 for (let x = 0; x < W; x++) {
                   const v = g[row + x];
                   if (v === 0) continue;
-                  if (g[below + x] === 0) {
-                    g[below + x] = v; g[row + x] = 0; moved = true;
-                  } else if (x > 0 && g[below + x - 1] === 0) {
-                    g[below + x - 1] = v; g[row + x] = 0; moved = true;
-                  } else if (x < W - 1 && g[below + x + 1] === 0) {
-                    g[below + x + 1] = v; g[row + x] = 0; moved = true;
-                  }
+                  if (g[below + x] === 0) { g[below + x] = v; g[row + x] = 0; moved = true; }
+                  else if (x > 0 && g[below + x - 1] === 0) { g[below + x - 1] = v; g[row + x] = 0; moved = true; }
+                  else if (x < W - 1 && g[below + x + 1] === 0) { g[below + x + 1] = v; g[row + x] = 0; moved = true; }
                 }
               } else {
                 for (let x = W - 1; x >= 0; x--) {
                   const v = g[row + x];
                   if (v === 0) continue;
-                  if (g[below + x] === 0) {
-                    g[below + x] = v; g[row + x] = 0; moved = true;
-                  } else if (x < W - 1 && g[below + x + 1] === 0) {
-                    g[below + x + 1] = v; g[row + x] = 0; moved = true;
-                  } else if (x > 0 && g[below + x - 1] === 0) {
-                    g[below + x - 1] = v; g[row + x] = 0; moved = true;
-                  }
+                  if (g[below + x] === 0) { g[below + x] = v; g[row + x] = 0; moved = true; }
+                  else if (x < W - 1 && g[below + x + 1] === 0) { g[below + x + 1] = v; g[row + x] = 0; moved = true; }
+                  else if (x > 0 && g[below + x - 1] === 0) { g[below + x - 1] = v; g[row + x] = 0; moved = true; }
                 }
               }
             }
@@ -1653,12 +2008,11 @@
         checkConnectedClear() {
           if (this.mode === 'zen') return false;
           const W = this.W, H = this.H, g = this.grid;
-          const vis = this.visited;
-          const q = this.bfsQueue;
+          const vis = this.visited, q = this.bfsQueue;
           vis.fill(0);
 
           for (let y = H - 1; y >= 0; y--) {
-            const startIdx = y * W; // x = 0
+            const startIdx = y * W;
             const cell = g[startIdx];
             if (cell === 0 || vis[startIdx]) continue;
             const targetColor = cell >> 2;
@@ -1674,7 +2028,6 @@
               const cy = (idx - cx) / W;
               if (cx === W - 1) reachedRight = true;
 
-              // 4-neighbor + diagonal connectivity makes sand band clearing feel generous & joyful
               for (let dy = -1; dy <= 1; dy++) {
                 const ny = cy + dy;
                 if (ny < 0 || ny >= H) continue;
@@ -1701,7 +2054,8 @@
                 this.flashMask[id] = 1;
               }
               this.pendingClearColor = targetColor;
-              this.flashTimer = 15; // ~250ms golden shimmer before vanishing
+              this.flashMax = 18;
+              this.flashTimer = this.flashMax;
               this.combo++;
               if (this.combo > this.maxCombo) this.maxCombo = this.combo;
               sound.playClear(this.combo);
@@ -1714,7 +2068,7 @@
         finishPendingClear(onVersusAttack) {
           const count = this.pendingClearCells.length;
           const colorHex = PALETTE_HEX[this.pendingClearColor] || '#26e0c8';
-          const stride = Math.max(1, Math.floor(count / 55));
+          const stride = Math.max(1, Math.floor(count / 78));
           for (let i = 0; i < count; i++) {
             const idx = this.pendingClearCells[i];
             this.grid[idx] = 0;
@@ -1727,18 +2081,16 @@
           }
           this.pendingClearCells = [];
           this.clears++;
-          const gain = Math.round(count * (1 + (this.combo - 1) * 0.65));
+          const gain = Math.round(count * 0.78 * (1 + (this.combo - 1) * 0.65));
           this.score += gain;
-          this.breeze = Math.min(100, this.breeze + Math.min(48, Math.round(count / 24)));
+          this.breeze = Math.min(100, this.breeze + Math.min(48, Math.round(count / 34)));
+          this.shakeFrames = Math.min(12, 6 + this.combo * 2);
 
-          if (this.combo >= 2) {
-            this.showToast(`✦ ${this.combo} 连消！+${gain}`);
-          } else {
-            this.showToast(`✦ 星沙消散 +${gain}`);
-          }
+          if (this.combo >= 2) this.showToast(`✦ ${this.combo} 连消！+${gain}`);
+          else this.showToast(`✦ 星沙消散 +${gain}`);
 
-          if (onVersusAttack && (this.combo >= 1)) {
-            onVersusAttack(this.id, Math.min(12, 4 + this.combo * 3));
+          if (onVersusAttack && this.combo >= 1) {
+            onVersusAttack(this.id, Math.min(13, 5 + this.combo * 3));
           }
         }
 
@@ -1767,20 +2119,18 @@
         spawnSplash(gx, gy, color, count = 8, upward = false) {
           for (let i = 0; i < count; i++) {
             const ang = upward ? (-Math.PI * 0.85 + Math.random() * Math.PI * 0.7) : (Math.random() * Math.PI * 2);
-            const spd = (upward ? 1.4 : 0.7) + Math.random() * 2.4;
+            const spd = (upward ? 1.5 : 0.75) + Math.random() * 2.6;
             this.particles.push({
               x: gx / this.W,
               y: gy / this.H,
               vx: Math.cos(ang) * spd * 0.004,
               vy: Math.sin(ang) * spd * 0.004,
               life: 1,
-              size: 2 + Math.random() * 3,
+              size: 1.8 + Math.random() * 3.0,
               color
             });
           }
-          if (this.particles.length > 180) {
-            this.particles.splice(0, this.particles.length - 180);
-          }
+          if (this.particles.length > 240) this.particles.splice(0, this.particles.length - 240);
         }
 
         showToast(text) {
@@ -1788,15 +2138,22 @@
           this.toastEl.textContent = text;
           this.toastEl.classList.add('show');
           clearTimeout(this._toastTimer);
-          this._toastTimer = setTimeout(() => {
-            this.toastEl.classList.remove('show');
-          }, 1050);
+          this._toastTimer = setTimeout(() => this.toastEl.classList.remove('show'), 1050);
         }
 
         update(fallSpeed, onVersusAttack) {
           this.frameCount++;
 
-          // Handle flash clear animation
+          if (this.shakeFrames > 0) {
+            this.shakeFrames--;
+            if (this.frameEl) {
+              const mag = this.shakeFrames * 0.45;
+              this.frameEl.style.transform = this.shakeFrames > 0
+                ? `translate(${((Math.random() - 0.5) * mag).toFixed(1)}px, ${((Math.random() - 0.5) * mag).toFixed(1)}px)`
+                : '';
+            }
+          }
+
           if (this.flashTimer > 0) {
             this.flashTimer--;
             if (this.flashTimer === 0) {
@@ -1820,22 +2177,28 @@
             }
 
             if (this.active) {
-              this.active.fy += fallSpeed;
-              const ny = Math.floor(this.active.fy);
-              if (ny > Math.floor(this.active.y)) {
-                if (!this.collides(this.active.shape, this.active.x, ny)) {
-                  this.active.y = ny;
-                } else {
-                  this.lockPiece();
+              const curY = Math.floor(this.active.y);
+              const grounded = this.collides(this.active.shape, this.active.x, curY + 1);
+              if (grounded) {
+                // Smooth 220ms lock-delay grace window so players can slide/rotate right on contact!
+                this.lockTimer++;
+                if (this.lockTimer >= 14) this.lockPiece();
+              } else {
+                this.lockTimer = 0;
+                this.active.fy += fallSpeed;
+                const ny = Math.floor(this.active.fy);
+                if (ny > curY) {
+                  let stepY = curY;
+                  while (stepY < ny && !this.collides(this.active.shape, this.active.x, stepY + 1)) stepY++;
+                  this.active.y = stepY;
+                  if (stepY < ny) this.active.fy = stepY;
                 }
               }
             } else {
               if (this.settleFrames > 0) {
                 this.settleFrames--;
-              } else {
-                if (!this.checkDangerOverflow()) {
-                  this.spawnPiece();
-                }
+              } else if (!this.checkDangerOverflow()) {
+                this.spawnPiece();
               }
             }
           }
@@ -1848,17 +2211,27 @@
           const p32 = this.pixels32;
           const g = this.grid;
           const fm = this.flashMask;
+          const bg = this.bgPixels32;
+          const W = this.W;
           const len = g.length;
-          const flashOn = this.flashTimer > 0 && ((this.flashTimer >> 1) & 1) === 0;
+          const fc = this.frameCount;
+          const sweeping = this.flashTimer > 0;
+          const sweepX = sweeping ? (1 - this.flashTimer / Math.max(1, this.flashMax)) * (W + 22) - 8 : -999;
 
           for (let i = 0; i < len; i++) {
             const v = g[i];
             if (v === 0) {
-              p32[i] = COLOR_LUT[0];
-            } else if (flashOn && fm[i]) {
-              p32[i] = FLASH_COLOR;
+              p32[i] = bg ? bg[i] : COLOR_LUT[0];
+            } else if (sweeping && fm[i]) {
+              const x = i % W;
+              const dist = Math.abs(x - sweepX);
+              if (dist < 10) p32[i] = FLASH_CORE;
+              else if (x < sweepX) p32[i] = FLASH_TRAIL;
+              else p32[i] = SPARKLE_LUT[v];
             } else {
-              p32[i] = COLOR_LUT[v];
+              // Subtle quartz stardust shimmer on ~0.4% of sand grains
+              const twinkle = (((i * 2654435761) ^ (fc >> 2)) & 255) === 0;
+              p32[i] = twinkle ? SPARKLE_LUT[v] : COLOR_LUT[v];
             }
           }
           this.sctx.putImageData(this.imgData, 0, 0);
@@ -1884,9 +2257,9 @@
           if (this.mode !== 'zen') {
             const dy = this.DANGER_Y * sy;
             ctx.save();
-            ctx.setLineDash([8 * dpr, 7 * dpr]);
-            ctx.strokeStyle = this.dangerFrames > 0 ? 'rgba(255, 94, 126, 0.85)' : 'rgba(140, 190, 255, 0.25)';
-            ctx.lineWidth = 1.5 * dpr;
+            ctx.setLineDash([7 * dpr, 6 * dpr]);
+            ctx.strokeStyle = this.dangerFrames > 0 ? 'rgba(255, 94, 126, 0.88)' : 'rgba(140, 190, 255, 0.24)';
+            ctx.lineWidth = 1.4 * dpr;
             ctx.beginPath();
             ctx.moveTo(0, dy);
             ctx.lineTo(tw, dy);
@@ -1894,33 +2267,58 @@
             ctx.restore();
           }
 
-          // Active falling piece + ghost silhouette
+          // Active falling piece + luminous landing ghost + subtle drop guide beams
           if (this.active && !this.gameOver) {
             const { shape, color, x } = this.active;
             const y = Math.floor(this.active.y);
             const cs = this.CELL_SIZE;
             const hex = PALETTE_HEX[color];
 
-            // Ghost landing projection
             let gy = y;
             while (!this.collides(shape, x, gy + 1)) gy++;
 
+            // Subtle vertical landing guide corridor
+            if (gy > y + 2) {
+              const leftX = x * sx;
+              const rightX = (x + shape[0].length * cs) * sx;
+              const topY = (y + shape.length * cs) * sy;
+              const botY = (gy + shape.length * cs) * sy;
+              const guideG = ctx.createLinearGradient(0, topY, 0, botY);
+              guideG.addColorStop(0, 'rgba(255,255,255,0)');
+              guideG.addColorStop(1, hex);
+              ctx.save();
+              ctx.globalAlpha = 0.08;
+              ctx.fillStyle = guideG;
+              ctx.fillRect(leftX, topY, rightX - leftX, Math.max(0, botY - topY));
+              ctx.restore();
+            }
+
+            // High-visibility translucent Ghost Projection
             ctx.save();
-            ctx.strokeStyle = hex;
-            ctx.globalAlpha = 0.28;
-            ctx.lineWidth = 1.5 * dpr;
             for (let r = 0; r < shape.length; r++) {
               for (let c = 0; c < shape[0].length; c++) {
                 if (!shape[r][c]) continue;
-                ctx.strokeRect((x + c * cs) * sx + 1, (gy + r * cs) * sy + 1, cs * sx - 2, cs * sy - 2);
+                const gx = (x + c * cs) * sx;
+                const ggy = (gy + r * cs) * sy;
+                const bw = cs * sx;
+                const bh = cs * sy;
+                ctx.fillStyle = hex;
+                ctx.globalAlpha = 0.16;
+                ctx.fillRect(gx + 1, ggy + 1, bw - 2, bh - 2);
+                ctx.strokeStyle = hex;
+                ctx.globalAlpha = 0.68;
+                ctx.lineWidth = 1.6 * dpr;
+                ctx.setLineDash([4 * dpr, 3 * dpr]);
+                ctx.strokeRect(gx + 1, ggy + 1, bw - 2, bh - 2);
               }
             }
             ctx.restore();
 
-            // Luminous active block
+            // Luminous active piece (glows warmer during lock-delay grace window!)
             ctx.save();
-            ctx.shadowColor = hex;
-            ctx.shadowBlur = 12 * dpr;
+            const locking = this.lockTimer > 0;
+            ctx.shadowColor = locking ? '#ffffff' : hex;
+            ctx.shadowBlur = (locking ? 18 : 12) * dpr;
             for (let r = 0; r < shape.length; r++) {
               for (let c = 0; c < shape[0].length; c++) {
                 if (!shape[r][c]) continue;
@@ -1930,7 +2328,7 @@
                 const bh = cs * sy;
                 ctx.fillStyle = hex;
                 ctx.fillRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-                ctx.fillStyle = 'rgba(255,255,255,0.28)';
+                ctx.fillStyle = locking ? 'rgba(255,255,255,0.48)' : 'rgba(255,255,255,0.30)';
                 ctx.fillRect(bx + 2, by + 2, bw - 4, bh * 0.28);
               }
             }
@@ -1942,12 +2340,9 @@
             const p = this.particles[i];
             p.x += p.vx;
             p.y += p.vy;
-            p.vy += 0.00018;
-            p.life -= 0.025;
-            if (p.life <= 0) {
-              this.particles.splice(i, 1);
-              continue;
-            }
+            p.vy += 0.00016;
+            p.life -= 0.024;
+            if (p.life <= 0) { this.particles.splice(i, 1); continue; }
             ctx.save();
             ctx.globalAlpha = p.life;
             ctx.fillStyle = p.color;
@@ -1965,7 +2360,9 @@
       const appEl = document.getElementById('app');
       const unit2El = document.getElementById('unit-2');
       const boardInner1 = document.getElementById('board-inner-1');
+      const boardInner2 = document.getElementById('board-inner-2');
       const overlayHome = document.getElementById('overlay-home');
+      const overlayPause = document.getElementById('overlay-pause');
       const overlayOver = document.getElementById('overlay-gameover');
       const overlaySettings = document.getElementById('overlay-settings');
 
@@ -1974,67 +2371,62 @@
       let aspectPref = 'auto';
       let speedPref = 'normal';
       let paused = true;
-      let zenColor = 1;
-      let zenBrushRadius = 5;
+      let userPaused = false;
+      let zenColor = 1; // 1..4 jewel colors, 5 = rainbow
+      let zenRainbowStep = 0;
+      let zenEraser = false;
+      let zenBrushRadius = 8;
       let bestSoloScore = Number(localStorage.getItem('sand_galaxy_best') || 0);
 
-      const SPEED_MAP = { slow: 0.42, normal: 0.65, fast: 0.96 };
+      const SPEED_MAP = { slow: 0.46, normal: 0.72, fast: 1.06 };
       const SPEED_LABEL = { slow: '舒缓流速', normal: '标准流速', fast: '疾风流速' };
+      const MODE_NAME = { solo: '治愈流沙', versus: '双人对战', zen: '自由沙画' };
 
-      const board1 = new SandBoard(0, document.getElementById('sand-canvas-1'), document.getElementById('fx-canvas-1'), document.getElementById('toast-1'));
-      const board2 = new SandBoard(1, document.getElementById('sand-canvas-2'), document.getElementById('fx-canvas-2'), document.getElementById('toast-2'));
+      const board1 = new SandBoard(
+        0,
+        document.getElementById('sand-canvas-1'),
+        document.getElementById('fx-canvas-1'),
+        document.getElementById('toast-1'),
+        document.getElementById('board-frame-1')
+      );
+      const board2 = new SandBoard(
+        1,
+        document.getElementById('sand-canvas-2'),
+        document.getElementById('fx-canvas-2'),
+        document.getElementById('toast-2'),
+        document.getElementById('board-frame-2')
+      );
 
-      // Draw miniature procedural sand-art cards
+      // Render detailed procedural gallery cards
       function renderGalleryThumbnails() {
-        const tiles = document.querySelectorAll('.art-tile canvas');
-        const themes = [
-          (ctx, w, h) => { // 星环日出
-            const g = ctx.createLinearGradient(0, 0, 0, h);
-            g.addColorStop(0, '#14234a'); g.addColorStop(0.55, '#ff7b54'); g.addColorStop(1, '#f5b041');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            ctx.strokeStyle = '#fff3c4'; ctx.lineWidth = 3;
-            ctx.beginPath(); ctx.arc(w / 2, h * 0.56, 18, Math.PI, 0); ctx.stroke();
-            ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.moveTo(0, h); ctx.quadraticCurveTo(w * 0.5, h * 0.55, w, h); ctx.fill();
-          },
-          (ctx, w, h) => { // 雪山极光
-            const g = ctx.createLinearGradient(0, 0, w, h);
-            g.addColorStop(0, '#09142b'); g.addColorStop(0.45, '#26e0c8'); g.addColorStop(1, '#9b6dff');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = '#dbeafe'; ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(w * 0.35, h * 0.38); ctx.lineTo(w * 0.7, h); ctx.fill();
-            ctx.fillStyle = '#93c5fd'; ctx.beginPath(); ctx.moveTo(w * 0.35, h); ctx.lineTo(w * 0.72, h * 0.3); ctx.lineTo(w, h); ctx.fill();
-          },
-          (ctx, w, h) => { // 大漠银河
-            const g = ctx.createLinearGradient(0, 0, 0, h);
-            g.addColorStop(0, '#090d24'); g.addColorStop(0.5, '#5b3cc4'); g.addColorStop(1, '#d97706');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = '#f5b041'; ctx.beginPath(); ctx.moveTo(0, h); ctx.bezierCurveTo(w * 0.3, h * 0.45, w * 0.7, h * 0.85, w, h * 0.52); ctx.lineTo(w, h); ctx.fill();
-          },
-          (ctx, w, h) => { // 2027 鎏金夜
-            const g = ctx.createRadialGradient(w / 2, h / 2, 4, w / 2, h / 2, w * 0.7);
-            g.addColorStop(0, '#f5b041'); g.addColorStop(0.45, '#ff5e7e'); g.addColorStop(1, '#0b1024');
-            ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-            ctx.fillStyle = '#fff'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
-            ctx.fillText('2027', w / 2, h * 0.55);
-          }
-        ];
-        tiles.forEach((c, idx) => {
-          const ctx = c.getContext('2d');
-          themes[idx](ctx, c.width, c.height);
+        document.querySelectorAll('.art-tile').forEach((tile, idx) => {
+          const c = tile.querySelector('canvas');
+          if (c && GALLERY_THEMES[idx]) GALLERY_THEMES[idx].draw(c.getContext('2d'), c.width, c.height);
+          tile.addEventListener('click', () => {
+            if (!tile.classList.contains('unlocked')) return;
+            sound.playClick(660);
+            const nextTheme = board1.bgThemeIdx === idx ? -1 : idx;
+            board1.setBgTheme(nextTheme);
+            document.getElementById('bg-theme-tag').textContent = nextTheme >= 0 ? GALLERY_THEMES[nextTheme].name : '星河暗夜';
+            updateHUD();
+          });
         });
       }
       renderGalleryThumbnails();
 
-      function drawNextPiece(canvas, piece) {
+      function drawMiniPiece(canvas, piece, maxSz = 14) {
+        if (!canvas) return;
         const ctx = canvas.getContext('2d');
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         if (!piece) return;
         const rows = piece.shape.length, cols = piece.shape[0].length;
-        const sz = Math.min(Math.floor((canvas.width - 12) / cols), Math.floor((canvas.height - 12) / rows), 16);
+        const sz = Math.min(Math.floor((canvas.width - 8) / cols), Math.floor((canvas.height - 8) / rows), maxSz);
         const ox = (canvas.width - cols * sz) / 2;
         const oy = (canvas.height - rows * sz) / 2;
+        ctx.save();
         ctx.fillStyle = PALETTE_HEX[piece.color];
         ctx.shadowColor = PALETTE_HEX[piece.color];
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 8;
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             if (piece.shape[r][c]) {
@@ -2042,11 +2434,73 @@
             }
           }
         }
+        ctx.restore();
+      }
+
+      // ===== Unified Pause System (All Modes + Dedicated Overlay + Sync) =====
+      function isPlayableActive() {
+        return overlayHome.classList.contains('hidden')
+          && overlayOver.classList.contains('hidden')
+          && overlaySettings.classList.contains('hidden');
+      }
+
+      function syncPauseUI() {
+        const isPausedNow = userPaused && overlayHome.classList.contains('hidden') && overlayOver.classList.contains('hidden');
+        const btnTop = document.getElementById('btn-pause-top');
+        const iconTop = document.getElementById('pause-top-icon');
+        const lblTop = document.getElementById('pause-top-label');
+        const btnIn = document.getElementById('btn-pause-inline');
+        const iconIn = document.getElementById('pause-inline-icon');
+        const lblIn = document.getElementById('pause-inline-label');
+
+        btnTop.classList.toggle('paused-active', isPausedNow);
+        iconTop.innerHTML = isPausedNow ? SVG_PLAY : SVG_PAUSE;
+        lblTop.textContent = isPausedNow ? '继续' : '暂停';
+
+        if (btnIn) {
+          btnIn.classList.toggle('paused-active', isPausedNow);
+          iconIn.innerHTML = isPausedNow ? SVG_PLAY : SVG_PAUSE;
+          lblIn.textContent = isPausedNow ? '继续' : '暂停';
+        }
+      }
+
+      function setGamePaused(shouldPause, showModal = true) {
+        if (!overlayHome.classList.contains('hidden') || !overlayOver.classList.contains('hidden')) return;
+        userPaused = shouldPause;
+        paused = shouldPause;
+        if (shouldPause && showModal) {
+          document.getElementById('pause-mode-tag').textContent = `${MODE_NAME[currentMode]} · 已暂停`;
+          if (currentMode === 'versus') {
+            document.getElementById('pause-k1').textContent = '主驾得分';
+            document.getElementById('pause-v1').textContent = board1.score.toLocaleString();
+            document.getElementById('pause-k2').textContent = '副驾得分';
+            document.getElementById('pause-v2').textContent = board2.score.toLocaleString();
+          } else if (currentMode === 'zen') {
+            document.getElementById('pause-k1').textContent = '画布星沙数';
+            document.getElementById('pause-v1').textContent = board1.getGrainCount().toLocaleString();
+            document.getElementById('pause-k2').textContent = '画布状态';
+            document.getElementById('pause-v2').textContent = '已定格';
+          } else {
+            document.getElementById('pause-k1').textContent = '当前得分';
+            document.getElementById('pause-v1').textContent = board1.score.toLocaleString();
+            document.getElementById('pause-k2').textContent = '消散波次';
+            document.getElementById('pause-v2').textContent = String(board1.clears);
+          }
+          overlayPause.classList.remove('hidden');
+        } else {
+          overlayPause.classList.add('hidden');
+        }
+        syncPauseUI();
+      }
+
+      function togglePause() {
+        if (!isPlayableActive()) return;
+        sound.playClick(userPaused ? 620 : 480);
+        setGamePaused(!userPaused, true);
       }
 
       const boardsContainerEl = document.getElementById('boards-container');
       const unit1El = document.getElementById('unit-1');
-      const boardInner2 = document.getElementById('board-inner-2');
 
       function fitBoardDimensions() {
         const cw = boardsContainerEl.clientWidth;
@@ -2054,20 +2508,17 @@
         if (cw <= 0 || ch <= 0) return;
 
         if (currentMode === 'versus') {
-          const gap = cw > 1100 ? 44 : 26;
+          const gap = cw > 1020 ? 36 : 22;
           boardsContainerEl.style.gap = gap + 'px';
-          const stripH = document.getElementById('p1-strip').offsetHeight || 44;
-          const ctrlH = document.getElementById('p1-controls').offsetHeight || 42;
-          const availH = Math.max(180, ch - stripH - ctrlH - 28);
+          const stripH = document.getElementById('p1-strip').offsetHeight || 50;
+          const ctrlH = document.getElementById('p1-controls').offsetHeight || 46;
+          const availH = Math.max(180, ch - stripH - ctrlH - 26);
           const maxUnitW = Math.floor((cw - gap - 8) / 2);
-          const maxInnerW = Math.max(140, maxUnitW - 14);
+          const maxInnerW = Math.max(150, maxUnitW - 14);
           let innerH = Math.floor(Math.min(availH, maxInnerW * 1.5));
           let innerW = Math.floor(innerH * (2 / 3));
-          if (innerW > maxInnerW) {
-            innerW = maxInnerW;
-            innerH = Math.floor(innerW * 1.5);
-          }
-          const unitW = Math.min(maxUnitW, Math.max(innerW + 12, 268));
+          if (innerW > maxInnerW) { innerW = maxInnerW; innerH = Math.floor(innerW * 1.5); }
+          const unitW = Math.min(maxUnitW, Math.max(innerW + 14, 290));
           [boardInner1, boardInner2].forEach(el => {
             el.style.width = innerW + 'px';
             el.style.height = innerH + 'px';
@@ -2078,26 +2529,20 @@
           boardsContainerEl.style.gap = '16px';
           const tbH = document.getElementById('zen-toolbar').offsetHeight || 54;
           const availH = Math.max(180, ch - tbH - 24);
-          const availW = Math.max(240, cw - 20);
+          const availW = Math.max(260, cw - 20);
           let innerW = Math.floor(Math.min(availW, availH * 1.6));
           let innerH = Math.floor(innerW / 1.6);
-          if (innerH > availH) {
-            innerH = Math.floor(availH);
-            innerW = Math.floor(innerH * 1.6);
-          }
+          if (innerH > availH) { innerH = Math.floor(availH); innerW = Math.floor(innerH * 1.6); }
           boardInner1.style.width = innerW + 'px';
           boardInner1.style.height = innerH + 'px';
           unit1El.style.width = 'auto';
         } else {
           boardsContainerEl.style.gap = '16px';
-          const availH = Math.max(200, ch - 16);
-          const availW = Math.max(160, cw - 16);
+          const availH = Math.max(200, ch - 12);
+          const availW = Math.max(180, cw - 12);
           let innerH = Math.floor(Math.min(availH, availW * 1.5));
           let innerW = Math.floor(innerH * (2 / 3));
-          if (innerW > availW) {
-            innerW = Math.floor(availW);
-            innerH = Math.floor(innerW * 1.5);
-          }
+          if (innerW > availW) { innerW = Math.floor(availW); innerH = Math.floor(innerW * 1.5); }
           boardInner1.style.width = innerW + 'px';
           boardInner1.style.height = innerH + 'px';
           unit1El.style.width = 'auto';
@@ -2132,27 +2577,26 @@
         if (mode === 'solo') {
           unit2El.style.display = 'none';
           boardInner1.classList.remove('zen-wide');
-          board1.reconfigure(100, 150, 8, 'solo');
-          document.getElementById('banner-1').textContent = '同色连通左右边界即可消散';
+          board1.reconfigure(120, 180, 10, 'solo');
         } else if (mode === 'versus') {
           unit2El.style.display = 'flex';
           boardInner1.classList.remove('zen-wide');
-          board1.reconfigure(92, 138, 8, 'versus');
-          board2.reconfigure(92, 138, 8, 'versus');
-          document.getElementById('banner-1').textContent = '主驾 · 滑动移位 / 轻点旋转';
-          document.getElementById('banner-2').textContent = '副驾 · 滑动移位 / 轻点旋转';
+          board1.reconfigure(108, 162, 9, 'versus');
+          board2.reconfigure(108, 162, 9, 'versus');
         } else {
           unit2El.style.display = 'none';
           boardInner1.classList.add('zen-wide');
-          board1.reconfigure(160, 100, 8, 'zen');
-          document.getElementById('banner-1').textContent = '手指按住沙盘自由洒沙 · 解压创作';
+          board1.reconfigure(240, 150, 8, 'zen');
         }
 
         overlayOver.classList.add('hidden');
+        overlayPause.classList.add('hidden');
+        userPaused = false;
         if (startImmediately) {
           overlayHome.classList.add('hidden');
           paused = false;
         }
+        syncPauseUI();
         requestAnimationFrame(fitBoardDimensions);
         updateHUD();
       }
@@ -2169,50 +2613,69 @@
           document.getElementById('solo-combo').textContent = '×' + board1.maxCombo;
           document.getElementById('breeze-pct').textContent = board1.breeze + '%';
           document.getElementById('breeze-fill').style.width = board1.breeze + '%';
+
           const bBtn = document.getElementById('btn-solo-breeze');
+          const bLbl = document.getElementById('breeze-btn-label');
           const ready = board1.breeze >= 100;
           bBtn.disabled = !ready;
           bBtn.classList.toggle('ready', ready);
-          bBtn.textContent = ready ? '🌬 立即释放 · 微风吹沙！' : `🌬 微风吹沙（${board1.breeze}%）`;
+          bLbl.textContent = ready ? '立即释放 · 微风吹沙' : `微风吹沙（${board1.breeze}%）`;
 
-          drawNextPiece(document.getElementById('next-canvas-1'), board1.queue[0]);
-          drawNextPiece(document.getElementById('next-canvas-2'), board1.queue[1]);
+          drawMiniPiece(document.getElementById('hold-canvas'), board1.holdPiece, 13);
+          document.getElementById('btn-hold-slot').classList.toggle('used', board1.holdUsed);
+          drawMiniPiece(document.getElementById('next-canvas-1'), board1.queue[0], 13);
+          drawMiniPiece(document.getElementById('next-canvas-2'), board1.queue[1], 10);
 
           let unlocked = 0;
-          document.querySelectorAll('.art-tile').forEach(tile => {
+          const peakScore = Math.max(board1.score, bestSoloScore);
+          document.querySelectorAll('.art-tile').forEach((tile, idx) => {
             const req = Number(tile.dataset.req);
-            const ok = board1.score >= req || bestSoloScore >= req;
+            const ok = peakScore >= req;
+            const pct = Math.min(100, Math.round((peakScore / req) * 100));
             tile.classList.toggle('unlocked', ok);
+            tile.classList.toggle('bg-active', ok && board1.bgThemeIdx === idx);
+            const lk = tile.querySelector('.art-lock');
+            if (lk) lk.innerHTML = ok ? SVG_CHECK : SVG_LOCK;
+            const fill = tile.querySelector('.art-prog-fill');
+            if (fill) fill.style.width = pct + '%';
+            const reqEl = tile.querySelector('.art-req');
+            if (reqEl) reqEl.textContent = ok ? (board1.bgThemeIdx === idx ? '背景使用中' : '点击设为背景') : `${req.toLocaleString()} 分解锁`;
             if (ok) unlocked++;
           });
           document.getElementById('gallery-count').textContent = `${unlocked} / 4`;
         } else if (currentMode === 'versus') {
           document.getElementById('p1-score-inline').textContent = board1.score.toLocaleString();
           document.getElementById('p2-score-inline').textContent = board2.score.toLocaleString();
+          drawMiniPiece(document.getElementById('p1-next-inline'), board1.queue[0], 8);
+          drawMiniPiece(document.getElementById('p2-next-inline'), board2.queue[0], 8);
+
           const b1 = document.getElementById('p1-breeze-inline');
           b1.disabled = board1.breeze < 100;
-          b1.textContent = board1.breeze >= 100 ? '🌬 释放！' : `🌬 ${board1.breeze}%`;
+          b1.querySelector('span').textContent = board1.breeze >= 100 ? '释放!' : `${board1.breeze}%`;
           const b2 = document.getElementById('p2-breeze-inline');
           b2.disabled = board2.breeze < 100;
-          b2.textContent = board2.breeze >= 100 ? '🌬 释放！' : `🌬 ${board2.breeze}%`;
+          b2.querySelector('span').textContent = board2.breeze >= 100 ? '释放!' : `${board2.breeze}%`;
         }
       }
 
       function showGameOver() {
         paused = true;
+        userPaused = false;
+        overlayPause.classList.add('hidden');
+        syncPauseUI();
         const title = document.getElementById('go-title');
         const desc = document.getElementById('go-desc');
         if (currentMode === 'versus') {
           const p1Lost = board1.gameOver;
-          title.textContent = p1Lost ? '🏆 副驾 · 鎏金沙盘获胜！' : '🏆 主驾 · 星环沙盘获胜！';
-          desc.textContent = '流沙攻防战圆满结束，再来一局分高下吧！';
+          title.textContent = p1Lost ? '副驾 · 鎏金沙盘获胜' : '主驾 · 星环沙盘获胜';
+          desc.textContent = '流沙攻防战圆满结束，再来一局分高下吧';
           document.getElementById('go-k1').textContent = '主驾得分';
           document.getElementById('go-v1').textContent = board1.score.toLocaleString();
           document.getElementById('go-k2').textContent = '副驾得分';
           document.getElementById('go-v2').textContent = board2.score.toLocaleString();
         } else {
           title.textContent = '流沙溢满星盘';
-          desc.textContent = '本局消散了 ' + board1.clears + ' 波彩色星沙，精彩表现！';
+          desc.textContent = `本局消散了 ${board1.clears} 波彩色星沙`;
           document.getElementById('go-k1').textContent = '本局得分';
           document.getElementById('go-v1').textContent = board1.score.toLocaleString();
           document.getElementById('go-k2').textContent = '最高连消';
@@ -2234,26 +2697,20 @@
           startX = e.clientX;
           startY = e.clientY;
           movedDist = 0;
-          if (board.mode === 'zen') {
-            pourAtEvent(e, canvas, board);
-          }
+          if (board.mode === 'zen') pourAtEvent(e, canvas, board);
         });
 
         canvas.addEventListener('pointermove', e => {
           if (paused || activePointer !== e.pointerId) return;
           const rect = canvas.getBoundingClientRect();
-          if (board.mode === 'zen') {
-            pourAtEvent(e, canvas, board);
-            return;
-          }
+          if (board.mode === 'zen') { pourAtEvent(e, canvas, board); return; }
           const dx = e.clientX - startX;
           const dy = e.clientY - startY;
           movedDist = Math.max(movedDist, Math.hypot(dx, dy));
           if (Math.abs(dx) > 6) {
-            const normX = (e.clientX - rect.left) / rect.width;
-            board.setTargetX(normX);
+            board.setTargetX((e.clientX - rect.left) / rect.width);
           }
-          if (dy > 48 && Math.abs(dy) > Math.abs(dx) * 1.4) {
+          if (dy > 44 && Math.abs(dy) > Math.abs(dx) * 1.35) {
             board.softDrop();
             startY = e.clientY;
           }
@@ -2262,21 +2719,23 @@
         canvas.addEventListener('pointerup', e => {
           if (activePointer !== e.pointerId) return;
           activePointer = null;
-          if (!paused && board.mode !== 'zen' && movedDist < 14) {
-            board.rotate();
-          }
+          if (!paused && board.mode !== 'zen' && movedDist < 14) board.rotate();
         });
-
         canvas.addEventListener('pointercancel', () => { activePointer = null; });
 
         function pourAtEvent(e, c, b) {
           const rect = c.getBoundingClientRect();
           const gx = Math.floor(((e.clientX - rect.left) / rect.width) * b.W);
           const gy = Math.floor(((e.clientY - rect.top) / rect.height) * b.H);
-          b.pourSandBrush(gx, gy, zenColor, zenBrushRadius);
+          let col = zenColor;
+          if (zenColor === 5) {
+            zenRainbowStep++;
+            col = 1 + (Math.floor(zenRainbowStep / 4) % 4);
+          }
+          b.pourSandBrush(gx, gy, col, zenBrushRadius, zenEraser);
           const now = performance.now();
           if (now - lastPourT > 95) {
-            sound.playGrainPour(0.45);
+            sound.playGrainPour(zenEraser ? 0.25 : 0.45);
             lastPourT = now;
           }
         }
@@ -2307,6 +2766,25 @@
         });
       });
 
+      document.getElementById('btn-pause-top').addEventListener('click', togglePause);
+      document.getElementById('btn-pause-inline').addEventListener('click', togglePause);
+      document.getElementById('btn-pause-resume').addEventListener('click', () => {
+        sound.playClick(640);
+        setGamePaused(false, false);
+      });
+      document.getElementById('btn-pause-restart').addEventListener('click', () => {
+        sound.playClick(520);
+        switchMode(currentMode, true);
+      });
+      document.getElementById('btn-pause-home').addEventListener('click', () => {
+        sound.playClick(460);
+        overlayPause.classList.add('hidden');
+        overlayHome.classList.remove('hidden');
+        paused = true;
+        userPaused = false;
+        syncPauseUI();
+      });
+
       document.getElementById('btn-restart').addEventListener('click', () => {
         sound.playClick(520);
         switchMode(currentMode, true);
@@ -2322,27 +2800,19 @@
         overlayOver.classList.add('hidden');
         overlayHome.classList.remove('hidden');
         paused = true;
+        userPaused = false;
+        syncPauseUI();
       });
 
-      document.getElementById('btn-pause-inline').addEventListener('click', (e) => {
-        if (overlayHome.classList.contains('hidden') && overlayOver.classList.contains('hidden')) {
-          paused = !paused;
-          e.currentTarget.textContent = paused ? '▶ 继续' : '⏸ 暂停';
-          sound.playClick(500);
-        }
+      document.getElementById('btn-hold-slot').addEventListener('click', () => {
+        if (!paused && board1.swapHold()) updateHUD();
       });
 
-      document.getElementById('btn-solo-breeze').addEventListener('click', () => {
-        if (!paused) board1.triggerBreeze();
-      });
-      document.getElementById('p1-breeze-inline').addEventListener('click', () => {
-        if (!paused) board1.triggerBreeze();
-      });
-      document.getElementById('p2-breeze-inline').addEventListener('click', () => {
-        if (!paused) board2.triggerBreeze();
-      });
+      document.getElementById('btn-solo-breeze').addEventListener('click', () => { if (!paused) board1.triggerBreeze(); });
+      document.getElementById('p1-breeze-inline').addEventListener('click', () => { if (!paused) board1.triggerBreeze(); });
+      document.getElementById('p2-breeze-inline').addEventListener('click', () => { if (!paused) board2.triggerBreeze(); });
 
-      // Touch buttons (support tap and hold)
+      // Touch buttons (tap & hold)
       document.querySelectorAll('.t-btn[data-act]').forEach(btn => {
         let timer = null;
         const exec = () => {
@@ -2359,9 +2829,7 @@
           e.preventDefault();
           sound.init();
           exec();
-          if (btn.dataset.act !== 'rotate' && btn.dataset.act !== 'drop') {
-            timer = setInterval(exec, 75);
-          }
+          if (btn.dataset.act !== 'rotate' && btn.dataset.act !== 'drop') timer = setInterval(exec, 75);
         });
         const stop = () => { clearInterval(timer); timer = null; };
         btn.addEventListener('pointerup', stop);
@@ -2370,15 +2838,24 @@
       });
 
       // Zen tools
+      const btnZenEraser = document.getElementById('btn-zen-eraser');
       document.querySelectorAll('.swatch').forEach(sw => {
         sw.addEventListener('click', () => {
           zenColor = Number(sw.dataset.c);
-          sound.playClick(500 + zenColor * 70);
+          zenEraser = false;
+          btnZenEraser.classList.remove('tool-active');
+          sound.playClick(500 + zenColor * 55);
           document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('active', s === sw));
         });
       });
 
-      const brushSizes = [3, 5, 9];
+      btnZenEraser.addEventListener('click', () => {
+        zenEraser = !zenEraser;
+        btnZenEraser.classList.toggle('tool-active', zenEraser);
+        sound.playClick(zenEraser ? 420 : 560);
+      });
+
+      const brushSizes = [4, 8, 14];
       const brushLabels = ['细', '中', '宽'];
       let brushIdx = 1;
       document.getElementById('btn-zen-brush').addEventListener('click', (e) => {
@@ -2388,49 +2865,56 @@
         sound.playClick(560);
       });
 
-      document.getElementById('btn-zen-rain').addEventListener('click', () => {
+      document.getElementById('btn-zen-rain').addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (paused) return;
         sound.playClear(2);
-        for (let i = 0; i < 6; i++) {
-          const rx = 12 + Math.floor(Math.random() * (board1.W - 24));
-          const ry = 6 + Math.floor(Math.random() * 14);
-          const rc = 1 + (i % 4);
-          board1.pourSandBrush(rx, ry, rc, 7);
+        for (let i = 0; i < 8; i++) {
+          const rx = 18 + Math.floor(Math.random() * (board1.W - 36));
+          const ry = 8 + Math.floor(Math.random() * 18);
+          board1.pourSandBrush(rx, ry, 1 + (i % 4), 10, false);
         }
       });
 
-      document.getElementById('btn-zen-clear').addEventListener('click', () => {
-        board1.triggerBreeze(true);
+      document.getElementById('btn-zen-clear').addEventListener('click', (e) => {
+        e.currentTarget.blur();
+        if (!paused) board1.triggerBreeze(true);
       });
 
       // Sound, Fullscreen, Settings
-      document.getElementById('btn-sound').addEventListener('click', (e) => {
+      function syncSoundUI() {
+        document.getElementById('sound-icon').innerHTML = sound.enabled ? SVG_SOUND_ON : SVG_SOUND_OFF;
+        document.getElementById('sound-label').textContent = sound.enabled ? '音效' : '静音';
+      }
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
         sound.enabled = !sound.enabled;
-        e.currentTarget.textContent = sound.enabled ? '🔊 音效' : '🔇 静音';
+        syncSoundUI();
         syncSettingsUI();
       });
 
       document.getElementById('btn-fullscreen').addEventListener('click', () => {
-        if (!document.fullscreenElement) {
-          document.documentElement.requestFullscreen?.().catch(() => {});
-        } else {
-          document.exitFullscreen?.().catch(() => {});
-        }
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      });
+      document.addEventListener('fullscreenchange', () => {
+        document.getElementById('fullscreen-label').textContent = document.fullscreenElement ? '退出' : '全屏';
       });
 
-      let wasPausedBeforeSettings = false;
       document.getElementById('btn-settings').addEventListener('click', () => {
-        wasPausedBeforeSettings = paused;
         paused = true;
         overlaySettings.classList.remove('hidden');
         syncSettingsUI();
       });
 
-      document.getElementById('btn-close-settings').addEventListener('click', () => {
+      function closeSettings() {
         overlaySettings.classList.add('hidden');
         if (overlayHome.classList.contains('hidden') && overlayOver.classList.contains('hidden')) {
-          paused = wasPausedBeforeSettings;
+          paused = userPaused;
         }
-      });
+      }
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+      overlaySettings.addEventListener('click', (e) => { if (e.target === overlaySettings) closeSettings(); });
 
       document.querySelectorAll('#seg-aspect .seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2439,7 +2923,6 @@
           syncSettingsUI();
         });
       });
-
       document.querySelectorAll('#seg-speed .seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           speedPref = btn.dataset.speed;
@@ -2447,11 +2930,10 @@
           syncSettingsUI();
         });
       });
-
       document.querySelectorAll('#seg-audio .seg-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           sound.enabled = btn.dataset.audio === 'on';
-          document.getElementById('btn-sound').textContent = sound.enabled ? '🔊 音效' : '🔇 静音';
+          syncSoundUI();
           syncSettingsUI();
         });
       });
@@ -2462,9 +2944,28 @@
         document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.audio === 'on') === sound.enabled));
       }
 
-      // Keyboard shortcuts
+      // Auto-pause safeguard if tab/screen goes to background
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && isPlayableActive() && !userPaused && currentMode !== 'zen') {
+          setGamePaused(true, true);
+        }
+      });
+
+      // Keyboard shortcuts (including P / Esc pause & C hold!)
       window.addEventListener('keydown', e => {
+        if (e.code === 'Escape') {
+          if (!overlaySettings.classList.contains('hidden')) { closeSettings(); return; }
+          if (isPlayableActive()) { togglePause(); return; }
+        }
+        if (e.code === 'KeyP' && isPlayableActive()) {
+          togglePause();
+          return;
+        }
         if (paused) return;
+        if (e.code === 'KeyC' || e.code === 'ShiftLeft') {
+          if (board1.swapHold()) updateHUD();
+          return;
+        }
         if (e.code === 'KeyA') board1.move(-1);
         else if (e.code === 'KeyD') board1.move(1);
         else if (e.code === 'KeyW') board1.rotate();
@@ -2487,24 +2988,24 @@
       // ===== Ambient Background Starfield =====
       const bgCanvas = document.getElementById('bg-stars');
       const bgCtx = bgCanvas.getContext('2d');
-      const stars = Array.from({ length: 65 }, () => ({
+      const stars = Array.from({ length: 78 }, () => ({
         x: Math.random(), y: Math.random(),
-        r: 0.6 + Math.random() * 1.5,
+        r: 0.55 + Math.random() * 1.45,
         p: Math.random() * Math.PI * 2,
         s: 0.01 + Math.random() * 0.02
       }));
 
       function drawBgStars() {
         const rect = appEl.getBoundingClientRect();
-        if (bgCanvas.width !== Math.round(rect.width) || bgCanvas.height !== Math.round(rect.height)) {
-          bgCanvas.width = Math.round(rect.width);
-          bgCanvas.height = Math.round(rect.height);
+        const rw = Math.round(rect.width), rh = Math.round(rect.height);
+        if (bgCanvas.width !== rw || bgCanvas.height !== rh) {
+          bgCanvas.width = rw; bgCanvas.height = rh;
         }
         bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
         for (const st of stars) {
           st.p += st.s;
-          const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(st.p));
-          bgCtx.fillStyle = `rgba(180, 225, 255, ${a.toFixed(2)})`;
+          const a = 0.22 + 0.58 * (0.5 + 0.5 * Math.sin(st.p));
+          bgCtx.fillStyle = `rgba(186, 228, 255, ${a.toFixed(2)})`;
           bgCtx.beginPath();
           bgCtx.arc(st.x * bgCanvas.width, st.y * bgCanvas.height, st.r, 0, Math.PI * 2);
           bgCtx.fill();
@@ -2523,9 +3024,7 @@
           } : null;
 
           board1.update(baseSpeed, onAttack);
-          if (currentMode === 'versus') {
-            board2.update(baseSpeed, onAttack);
-          }
+          if (currentMode === 'versus') board2.update(baseSpeed, onAttack);
 
           if ((currentMode === 'solo' && board1.gameOver) ||
               (currentMode === 'versus' && (board1.gameOver || board2.gameOver))) {
@@ -2539,25 +3038,27 @@
 
       window.addEventListener('resize', applyLayoutClasses);
       applyLayoutClasses();
+      syncSoundUI();
+      syncPauseUI();
       updateHUD();
       requestAnimationFrame(tick);
     })();
   </script>
   <script>
-      // Adaptive car-screen UI scale (scales cleanly on 2.5K/3K/6K Li Auto screens without affecting canvas pointer math)
-      (function initCarScreenScale() {
-        function applyCarScale() {
-          const vw = window.innerWidth || document.documentElement.clientWidth;
-          const vh = window.innerHeight || document.documentElement.clientHeight;
-          const aspect = vw / Math.max(1, vh);
-          const refW = aspect > 2.2 ? 1920 : 1280;
-          const refH = aspect > 2.2 ? 560 : 720;
-          const s = Math.max(1, Math.min(2.8, Math.min(vw / refW, vh / refH)));
-          document.documentElement.style.setProperty('--ui-scale', s.toFixed(3));
-        }
-        applyCarScale();
-        window.addEventListener('resize', applyCarScale);
-      })();
+    // Adaptive car-screen UI scale (scales cleanly on 2.5K/3K/6K Li Auto screens without affecting canvas pointer math)
+    (function initCarScreenScale() {
+      function applyCarScale() {
+        const vw = window.innerWidth || document.documentElement.clientWidth;
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const aspect = vw / Math.max(1, vh);
+        const refW = aspect > 2.2 ? 1920 : 1280;
+        const refH = aspect > 2.2 ? 560 : 720;
+        const s = Math.max(1, Math.min(2.8, Math.min(vw / refW, vh / refH)));
+        document.documentElement.style.setProperty('--ui-scale', s.toFixed(3));
+      }
+      applyCarScale();
+      window.addEventListener('resize', applyCarScale);
+    })();
   </script>
 </body>
 </html>
