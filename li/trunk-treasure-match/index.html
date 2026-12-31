@@ -4,18 +4,24 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>后备箱大寻宝 · 露营趣消</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1429'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%23ffd166'/%3E%3Ccircle cx='26' cy='30' r='3' fill='%231b1429'/%3E%3Ccircle cx='38' cy='30' r='3' fill='%231b1429'/%3E%3Cpath d='M26 38 Q32 43 38 38' stroke='%23e76f51' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231a1512'/%3E%3Ccircle cx='32' cy='35' r='17' fill='%23ffd166'/%3E%3Ccircle cx='32' cy='21' r='11' fill='%23ffd166'/%3E%3Cellipse cx='32' cy='24' rx='6' ry='3.5' fill='%23f97316'/%3E%3Ccircle cx='28' cy='19' r='2' fill='%231a1512'/%3E%3Ccircle cx='36' cy='19' r='2' fill='%231a1512'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-0: #101522;
-      --panel: rgba(20, 27, 45, 0.86);
-      --border: rgba(255, 214, 140, 0.22);
+      --bg-0: #110e0c;
+      --bg-1: #1c1714;
+      --panel: rgba(28, 23, 20, 0.88);
+      --panel-strong: rgba(20, 16, 14, 0.94);
+      --border: rgba(235, 198, 138, 0.22);
+      --border-hi: rgba(255, 208, 128, 0.56);
       --amber: #ffb84d;
+      --gold: #ffe09e;
       --mint: #38e2b7;
-      --coral: #ff6b81;
+      --coral: #ff6b7b;
       --sky: #5cc8ff;
-      --text: #fff8ee;
-      --muted: #a6b4cc;
+      --walnut: #3b2a1f;
+      --text: #fff9f2;
+      --muted: #b5a697;
+      --ui-scale: 1;
     }
 
     * {
@@ -32,7 +38,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 0%, #24223d 0%, #121726 55%, #090d16 100%);
+      background: radial-gradient(ellipse at 50% 0%, #2a211b 0%, #15110f 56%, #0b0908 100%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       touch-action: none;
@@ -53,64 +59,103 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: radial-gradient(circle at 18% 12%, rgba(255, 184, 77, 0.12), transparent 44%),
-                  radial-gradient(circle at 82% 88%, rgba(56, 226, 183, 0.10), transparent 46%),
-                  linear-gradient(180deg, #191e32 0%, #0e1320 100%);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(255, 184, 77, 0.13), transparent 44%),
+        radial-gradient(circle at 82% 92%, rgba(56, 226, 183, 0.09), transparent 46%),
+        linear-gradient(180deg, #211b17 0%, #13100e 100%);
     }
 
     #app.force-16-9 {
       width: min(100vw, calc(100vh * 16 / 9));
       height: min(100vh, calc(100vw * 9 / 16));
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 224, 158, 0.22);
       border-radius: 16px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
     }
 
     #app.force-32-9 {
       width: min(100vw, calc(100vh * 32 / 9));
       height: min(100vh, calc(100vw * 9 / 32));
-      border: 1px solid rgba(255, 184, 77, 0.34);
+      border: 1px solid rgba(255, 184, 77, 0.38);
       border-radius: 16px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Li Auto Star-Ring Top Micro-Accent Rail */
+    .star-ring-rail {
+      position: relative;
+      height: 5px;
+      width: 100%;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #0b0a09 0%, #171412 50%, #0b0a09 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 0 22px;
+      z-index: 45;
+      overflow: hidden;
+    }
+
+    .sr-amber {
+      width: 28px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff7b1c, #ffb347);
+      box-shadow: 0 0 8px rgba(255, 145, 48, 0.85);
+      flex-shrink: 0;
+    }
+
+    .sr-blade {
+      flex: 1;
+      max-width: 820px;
+      height: 2.2px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.65) 0%, #ffffff 18%, #fffaf0 50%, #ffffff 82%, rgba(255,255,255,0.65) 100%);
+      box-shadow: 0 0 10px rgba(255, 250, 240, 0.8), 0 0 20px rgba(255, 206, 130, 0.35);
     }
 
     /* Top HUD */
     #hud-top {
       position: relative;
       z-index: 40;
-      height: 56px;
+      height: 54px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
-      background: rgba(14, 18, 32, 0.9);
+      gap: 10px;
+      padding: 0 16px;
+      background: rgba(18, 15, 13, 0.92);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand-icon {
       width: 34px;
       height: 34px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, rgba(255, 184, 77, 0.32), rgba(255, 107, 129, 0.25));
-      border: 1px solid rgba(255, 184, 77, 0.55);
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(255, 184, 77, 0.28), rgba(168, 108, 52, 0.22));
+      border: 1px solid rgba(255, 208, 128, 0.48);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
-      background: linear-gradient(90deg, #fff, #ffe09e 58%, #79f2d0 100%);
+      letter-spacing: 0.3px;
+      background: linear-gradient(90deg, #fffdf9, #ffe09e 60%, #7ff5d4 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       white-space: nowrap;
@@ -125,56 +170,177 @@
     .mode-pills {
       display: flex;
       align-items: center;
-      gap: 5px;
-      background: rgba(10, 14, 24, 0.78);
+      gap: 4px;
+      background: rgba(10, 8, 7, 0.8);
       border: 1px solid var(--border);
-      padding: 4px;
+      padding: 3px;
       border-radius: 999px;
+      flex-shrink: 0;
     }
 
     .mode-pill {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 6px 14px;
+      padding: 6px 13px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       white-space: nowrap;
+      transition: all 0.16s ease;
     }
 
     .mode-pill.active {
-      background: linear-gradient(135deg, rgba(255, 184, 77, 0.28), rgba(255, 107, 129, 0.25));
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.30), rgba(255, 126, 95, 0.24));
       color: #fff;
-      box-shadow: inset 0 0 0 1px rgba(255, 184, 77, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(255, 200, 118, 0.55);
     }
 
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
       height: 36px;
-      padding: 0 12px;
-      border-radius: 11px;
+      padding: 0 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(28, 35, 58, 0.85);
+      background: rgba(36, 29, 25, 0.88);
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       white-space: nowrap;
+      transition: all 0.15s ease;
     }
 
     .icon-btn:hover {
-      border-color: rgba(255, 184, 77, 0.6);
-      background: rgba(42, 50, 78, 0.92);
+      border-color: var(--border-hi);
+      background: rgba(54, 43, 36, 0.94);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.accent {
+      border-color: rgba(255, 184, 77, 0.45);
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.22), rgba(186, 116, 48, 0.16));
+      color: #ffe8ba;
+    }
+
+    .svg-ic {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
+    /* Shared Versus Race Banner */
+    #versus-race-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 6px 16px;
+      background: linear-gradient(90deg, rgba(255, 184, 77, 0.12), rgba(18, 15, 13, 0.9) 35%, rgba(18, 15, 13, 0.9) 65%, rgba(92, 200, 255, 0.12));
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    #app.mode-versus #versus-race-bar {
+      display: flex;
+    }
+
+    .vr-side {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .vr-side.right {
+      flex-direction: row-reverse;
+    }
+
+    .vr-label {
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      color: var(--gold);
+    }
+
+    .vr-side.right .vr-label {
+      color: #9be0ff;
+    }
+
+    .vr-bar-track {
+      flex: 1;
+      height: 10px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .vr-bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      transition: width 0.25s ease;
+      background: linear-gradient(90deg, #ff9f43, #ffe08a);
+    }
+
+    .vr-side.right .vr-bar-fill {
+      margin-left: auto;
+      background: linear-gradient(90deg, #5cc8ff, #38e2b7);
+    }
+
+    .vr-center {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .vr-timer-pill {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(14, 12, 10, 0.92);
+      border: 1px solid rgba(56, 226, 183, 0.45);
+      color: #93fce2;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .vr-diff-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 184, 77, 0.16);
+      border: 1px solid rgba(255, 184, 77, 0.42);
+      color: #ffe2a8;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     /* Main Stage */
@@ -198,7 +364,29 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 1180px;
+      max-width: 1220px;
+    }
+
+    #app.mode-versus .trunk-unit {
+      max-width: none;
+    }
+
+    /* Trunk Body Wrapper (switches to 3-column panoramic in 32:9 Co-op) */
+    .trunk-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .trunk-center-col {
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     /* Info Strip above each trunk */
@@ -212,6 +400,7 @@
       border-radius: 14px;
       padding: 7px 14px;
       flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
     }
 
     .th-group {
@@ -227,16 +416,55 @@
       padding: 3px 10px;
       border-radius: 999px;
       background: rgba(255, 184, 77, 0.16);
-      border: 1px solid rgba(255, 184, 77, 0.4);
+      border: 1px solid rgba(255, 184, 77, 0.42);
       color: #ffe2a8;
       font-size: 12px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
 
     .badge-chip.mint {
-      background: rgba(56, 226, 183, 0.16);
+      background: rgba(56, 226, 183, 0.15);
       border-color: rgba(56, 226, 183, 0.42);
       color: #8bfce0;
+    }
+
+    .badge-chip.sky {
+      background: rgba(92, 200, 255, 0.15);
+      border-color: rgba(92, 200, 255, 0.42);
+      color: #a3e2ff;
+    }
+
+    .badge-chip.fever {
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.35), rgba(255, 107, 123, 0.35));
+      border-color: #ffb84d;
+      color: #fff;
+      animation: feverPulse 0.9s infinite alternate;
+    }
+
+    @keyframes feverPulse {
+      from { box-shadow: 0 0 6px rgba(255, 184, 77, 0.4); }
+      to { box-shadow: 0 0 16px rgba(255, 120, 90, 0.8); }
+    }
+
+    .progress-mini {
+      width: 96px;
+      height: 7px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      border: 1px solid rgba(255, 224, 158, 0.16);
+    }
+
+    .progress-mini > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ffb84d, #38e2b7);
+      transition: width 0.28s ease;
     }
 
     /* Trunk Canvas Frame */
@@ -245,18 +473,18 @@
       flex: 1;
       min-height: 0;
       border-radius: 22px;
-      padding: 5px;
-      background: linear-gradient(150deg, rgba(255, 184, 77, 0.42), rgba(255, 107, 129, 0.25), rgba(56, 226, 183, 0.35));
-      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.52);
+      padding: 4px;
+      background: linear-gradient(155deg, rgba(255, 206, 132, 0.44), rgba(140, 96, 58, 0.26) 45%, rgba(56, 226, 183, 0.30));
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62);
     }
 
     .trunk-inner {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 17px;
+      border-radius: 18px;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 45%, #2a314c 0%, #1c2238 62%, #121728 100%);
+      background: #171310;
     }
 
     .trunk-canvas {
@@ -270,76 +498,176 @@
       position: absolute;
       top: 14px;
       left: 50%;
-      transform: translateX(-50%) scale(0.85);
-      padding: 5px 16px;
+      transform: translateX(-50%) scale(0.86);
+      padding: 6px 16px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(255, 184, 77, 0.94), rgba(255, 107, 129, 0.94));
-      color: #160c18;
+      background: linear-gradient(135deg, rgba(255, 196, 94, 0.96), rgba(255, 114, 114, 0.96));
+      color: #1a0f0a;
       font-size: 14px;
       font-weight: 900;
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
       white-space: nowrap;
-      box-shadow: 0 6px 20px rgba(255, 140, 80, 0.45);
+      box-shadow: 0 8px 24px rgba(255, 136, 68, 0.48);
+      z-index: 8;
     }
 
     .combo-pop.show {
       opacity: 1;
-      transform: translateX(-50%) scale(1.04);
+      transform: translateX(-50%) scale(1.03);
     }
 
-    /* Bottom Dock: 7-slot collection tray + 3 skill buttons */
+    /* Temp Staging Shelf (3 slots, appears cleanly when occupied) */
+    .shelf-wrap {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 4px 12px;
+      background: rgba(34, 27, 22, 0.92);
+      border: 1px solid rgba(92, 200, 255, 0.42);
+      border-radius: 14px;
+      align-self: center;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .shelf-wrap.has-items {
+      display: flex;
+    }
+
+    .shelf-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: #9be0ff;
+      white-space: nowrap;
+    }
+
+    .shelf-slots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .shelf-slot {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: rgba(18, 28, 42, 0.9);
+      border: 1.5px solid rgba(92, 200, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+
+    .shelf-slot:hover {
+      transform: translateY(-2px);
+      border-color: #fff;
+    }
+
+    .shelf-slot canvas {
+      width: 36px;
+      height: 36px;
+      display: block;
+    }
+
+    /* Bottom Dock: Luxury 7-slot Organizer Tray + 4 Skill Buttons */
     .dock-bar {
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 10px;
       flex-shrink: 0;
+      flex-wrap: nowrap;
     }
 
     .tray-box {
       display: flex;
       align-items: center;
       gap: 6px;
-      background: rgba(12, 16, 28, 0.9);
-      border: 2px solid rgba(255, 184, 77, 0.4);
+      background: linear-gradient(180deg, #2d2119 0%, #1d1510 100%);
+      border: 2px solid rgba(226, 178, 114, 0.48);
       border-radius: 16px;
       padding: 6px 10px;
-      box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.5);
+      box-shadow:
+        inset 0 3px 12px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 224, 176, 0.2),
+        0 8px 22px rgba(0, 0, 0, 0.42);
+      transition: border-color 0.2s ease;
+    }
+
+    .tray-box.caution {
+      border-color: #ffb84d;
+      box-shadow: inset 0 0 14px rgba(255, 184, 77, 0.26), 0 8px 22px rgba(0, 0, 0, 0.42);
     }
 
     .tray-box.danger {
       border-color: var(--coral);
-      animation: trayWarn 0.8s infinite;
+      animation: trayWarn 0.72s infinite;
     }
 
     @keyframes trayWarn {
-      0%, 100% { box-shadow: inset 0 0 10px rgba(255, 107, 129, 0.25); }
-      50% { box-shadow: inset 0 0 22px rgba(255, 107, 129, 0.65); }
+      0%, 100% { box-shadow: inset 0 0 10px rgba(255, 107, 123, 0.28), 0 0 10px rgba(255, 107, 123, 0.25); }
+      50% { box-shadow: inset 0 0 24px rgba(255, 107, 123, 0.72), 0 0 20px rgba(255, 107, 123, 0.52); }
     }
 
     .slot {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px dashed rgba(255, 214, 140, 0.24);
+      background: radial-gradient(circle at 50% 60%, rgba(255, 232, 198, 0.06), rgba(8, 6, 5, 0.62));
+      border: 1px dashed rgba(235, 198, 138, 0.24);
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
       overflow: hidden;
+      transition: transform 0.16s cubic-bezier(0.22, 1.4, 0.36, 1), border-color 0.16s ease;
+    }
+
+    .slot::after {
+      content: attr(data-idx);
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 9px;
+      font-weight: 700;
+      color: rgba(235, 198, 138, 0.25);
+      pointer-events: none;
     }
 
     .slot.filled {
-      background: rgba(34, 44, 72, 0.95);
-      border: 1px solid rgba(255, 214, 140, 0.48);
+      background: linear-gradient(160deg, rgba(64, 49, 38, 0.96), rgba(32, 24, 19, 0.96));
+      border: 1.5px solid rgba(255, 212, 138, 0.55);
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    .slot.filled::after {
+      opacity: 0;
+    }
+
+    .slot.just-landed {
+      animation: slotBounce 0.24s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+
+    .slot.match-flash {
+      border-color: #fff6d6;
+      background: radial-gradient(circle, rgba(255, 224, 130, 0.85), rgba(255, 148, 64, 0.45));
+      transform: scale(1.1);
+    }
+
+    @keyframes slotBounce {
+      0% { transform: scale(0.76); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
     }
 
     .slot canvas {
-      width: 42px;
-      height: 42px;
+      width: 44px;
+      height: 44px;
       display: block;
     }
 
@@ -350,85 +678,172 @@
     }
 
     .p-skill {
-      height: 58px;
-      padding: 0 14px;
-      border-radius: 15px;
-      border: 1px solid rgba(255, 184, 77, 0.42);
-      background: linear-gradient(135deg, rgba(255, 184, 77, 0.22), rgba(255, 107, 129, 0.16));
+      min-width: 78px;
+      height: 60px;
+      padding: 0 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 184, 77, 0.45);
+      background: linear-gradient(145deg, rgba(255, 184, 77, 0.24), rgba(196, 98, 56, 0.18));
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 2px;
+      gap: 3px;
       white-space: nowrap;
-      transition: transform 0.12s ease, opacity 0.18s ease;
+      transition: transform 0.12s ease, opacity 0.18s ease, border-color 0.15s ease;
     }
 
-    .p-skill:active { transform: scale(0.95); }
-    .p-skill:disabled { opacity: 0.45; cursor: not-allowed; }
+    .p-skill:hover:not(:disabled) {
+      border-color: #ffe09e;
+      transform: translateY(-1px);
+    }
+
+    .p-skill:active:not(:disabled) { transform: scale(0.95); }
+    .p-skill:disabled { opacity: 0.42; cursor: not-allowed; }
+    .p-skill .sk-top { display: inline-flex; align-items: center; gap: 4px; }
     .p-skill .sk-sub { font-size: 10px; color: #ffe0a3; font-weight: 600; }
 
     .p-skill.mint {
       border-color: rgba(56, 226, 183, 0.45);
-      background: linear-gradient(135deg, rgba(56, 226, 183, 0.22), rgba(92, 200, 255, 0.16));
+      background: linear-gradient(145deg, rgba(56, 226, 183, 0.22), rgba(40, 148, 170, 0.16));
     }
     .p-skill.mint .sk-sub { color: #9bfce2; }
 
-    /* Compact / 32:9 */
-    #app.compact-height #hud-top { height: 46px; padding: 0 12px; }
+    .p-skill.sky {
+      border-color: rgba(92, 200, 255, 0.45);
+      background: linear-gradient(145deg, rgba(92, 200, 255, 0.22), rgba(66, 108, 210, 0.16));
+    }
+    .p-skill.sky .sk-sub { color: #b5e7ff; }
+
+    /* Panoramic 32:9 Side Wings (Hidden in 16:9, Active in 32:9 Co-op) */
+    .pano-left-wing, .pano-right-wing {
+      display: none;
+    }
+
+    /* Compact / 32:9 Panoramic Layout */
+    #app.compact-height #hud-top { height: 44px; padding: 0 12px; }
     #app.compact-height .brand-sub { display: none; }
     #app.compact-height #main-stage { padding: 6px 12px 8px; gap: 10px; }
-    #app.compact-height .trunk-header { padding: 5px 11px; border-radius: 11px; }
-    #app.compact-height .slot { width: 40px; height: 40px; border-radius: 10px; }
-    #app.compact-height .slot canvas { width: 34px; height: 34px; }
-    #app.compact-height .p-skill { height: 48px; padding: 0 10px; font-size: 12px; border-radius: 12px; }
 
-    /* Versus mode slightly tighter slots */
-    #app.mode-versus .slot { width: 38px; height: 38px; }
-    #app.mode-versus .slot canvas { width: 32px; height: 32px; }
-    #app.mode-versus .p-skill { height: 46px; padding: 0 10px; font-size: 12px; }
-    #app.mode-versus .tray-box { padding: 5px 7px; gap: 4px; }
+    /* 32:9 Panoramic Co-op Cockpit: Left Info Wing | Center Wide Trunk + Tray | Right Skill Wing */
+    #app.pano-coop .trunk-unit {
+      max-width: none;
+    }
+    #app.pano-coop #t1-header-bar {
+      display: none;
+    }
+    #app.pano-coop .trunk-body {
+      flex-direction: row;
+      align-items: stretch;
+      gap: 12px;
+    }
+    #app.pano-coop .pano-left-wing {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 13px;
+    }
+    #app.pano-coop .pano-right-wing {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 9px;
+      width: 214px;
+      flex-shrink: 0;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px;
+    }
+    #app.pano-coop .dock-bar .skill-group {
+      display: none;
+    }
+    #app.pano-coop .pano-right-wing .p-skill {
+      width: 100%;
+      height: 58px;
+      flex-direction: row;
+      justify-content: space-between;
+      padding: 0 14px;
+      font-size: 13px;
+    }
+    #app.pano-coop .slot {
+      width: 46px;
+      height: 46px;
+    }
+    #app.pano-coop .slot canvas {
+      width: 40px;
+      height: 40px;
+    }
 
-    /* Overlays */
+    .wing-card {
+      background: rgba(14, 11, 9, 0.72);
+      border: 1px solid rgba(235, 198, 138, 0.16);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .wing-k { font-size: 11px; color: var(--muted); font-weight: 600; margin-bottom: 3px; }
+    .wing-v { font-size: 18px; font-weight: 900; color: #ffe09e; }
+    .wing-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Versus mode compact slots */
+    #app.mode-versus .trunk-header { padding: 5px 11px; border-radius: 12px; }
+    #app.mode-versus .slot { width: 37px; height: 37px; border-radius: 10px; }
+    #app.mode-versus .slot canvas { width: 31px; height: 31px; }
+    #app.mode-versus .tray-box { padding: 5px 6px; gap: 4px; border-radius: 13px; }
+    #app.mode-versus .p-skill { min-width: 58px; height: 48px; padding: 0 7px; font-size: 11px; border-radius: 11px; }
+    #app.mode-versus .p-skill .sk-sub { font-size: 9px; }
+    #app.mode-versus .dock-bar { gap: 6px; }
+    #app.mode-versus .skill-group { gap: 5px; }
+
+    #app.compact-height.mode-versus .slot { width: 36px; height: 36px; }
+    #app.compact-height.mode-versus .slot canvas { width: 30px; height: 30px; }
+    #app.compact-height.mode-versus .p-skill { height: 44px; }
+
+    /* Full-Viewport Frosted Overlays */
     .overlay {
       position: absolute;
-      inset: 56px 0 0 0;
-      z-index: 30;
-      background: rgba(10, 13, 24, 0.8);
-      backdrop-filter: blur(14px);
+      inset: 0;
+      z-index: 60;
+      background: rgba(11, 9, 8, 0.84);
+      backdrop-filter: blur(16px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
       transition: opacity 0.2s ease;
     }
 
-    #app.compact-height .overlay { inset: 46px 0 0 0; }
     .overlay.hidden { opacity: 0; pointer-events: none; }
 
     .modal-box {
-      width: min(740px, 95%);
+      width: min(760px, 95%);
       max-height: 94%;
       overflow-y: auto;
-      background: linear-gradient(160deg, rgba(28, 34, 58, 0.97), rgba(14, 18, 32, 0.98));
-      border: 1px solid rgba(255, 184, 77, 0.42);
+      background: linear-gradient(160deg, rgba(38, 30, 25, 0.98), rgba(18, 14, 12, 0.99));
+      border: 1px solid rgba(255, 204, 128, 0.42);
       border-radius: 24px;
       padding: 22px 26px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 232, 196, 0.14);
       text-align: center;
     }
 
-    #app.compact-height .modal-box { padding: 14px 18px; border-radius: 18px; }
+    #app.compact-height .modal-box { padding: 14px 20px; border-radius: 18px; }
 
     .modal-title {
       font-size: 26px;
       font-weight: 900;
       margin: 0 0 6px;
-      background: linear-gradient(90deg, #fff, #ffe09e, #79f2d0);
+      background: linear-gradient(90deg, #fffdf9, #ffe09e 58%, #79f2d0 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -438,7 +853,7 @@
     .modal-sub {
       font-size: 13px;
       color: var(--muted);
-      margin: 0 0 16px;
+      margin: 0 0 15px;
       line-height: 1.5;
     }
 
@@ -446,14 +861,14 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .mode-card {
-      background: rgba(16, 22, 38, 0.88);
-      border: 1px solid var(--border);
+      background: rgba(20, 16, 14, 0.88);
+      border: 1.5px solid var(--border);
       border-radius: 16px;
-      padding: 15px 14px;
+      padding: 14px 15px;
       text-align: left;
       cursor: pointer;
       transition: all 0.16s ease;
@@ -461,35 +876,177 @@
 
     .mode-card.selected, .mode-card:hover {
       border-color: var(--amber);
-      background: rgba(42, 46, 74, 0.92);
+      background: rgba(48, 37, 30, 0.94);
       transform: translateY(-2px);
-      box-shadow: 0 10px 24px rgba(255, 184, 77, 0.2);
+      box-shadow: 0 10px 26px rgba(255, 184, 77, 0.18);
     }
 
-    .mode-card .mc-ico { font-size: 24px; margin-bottom: 5px; }
-    .mode-card .mc-t { font-size: 15px; font-weight: 800; color: #fff; margin-bottom: 4px; }
-    .mode-card .mc-d { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .mode-card .mc-head {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-bottom: 6px;
+    }
+
+    .mode-card .mc-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 184, 77, 0.16);
+      border: 1px solid rgba(255, 184, 77, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffe09e;
+      flex-shrink: 0;
+    }
+
+    .mode-card .mc-t { font-size: 15px; font-weight: 800; color: #fff; }
+    .mode-card .mc-d { font-size: 12px; color: var(--muted); line-height: 1.48; }
+
+    .home-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
 
     .primary-btn {
-      padding: 12px 34px;
+      padding: 12px 32px;
       border-radius: 999px;
       border: none;
-      background: linear-gradient(135deg, #ffb84d, #ff6b81);
-      color: #180c12;
-      font-size: 16px;
+      background: linear-gradient(135deg, #ffc15a, #ff7466);
+      color: #1b0e08;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(255, 138, 92, 0.38);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 10px 26px rgba(255, 138, 80, 0.36);
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
 
-    .creator-banner {
-      background: linear-gradient(135deg, rgba(255, 184, 77, 0.16), rgba(56, 226, 183, 0.14));
-      border: 1px solid rgba(255, 184, 77, 0.45);
+    .primary-btn:hover { filter: brightness(1.06); }
+    .primary-btn:active { transform: scale(0.97); }
+
+    .secondary-btn {
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: rgba(38, 30, 25, 0.9);
+      color: #ffe8ba;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(58, 45, 36, 0.95);
+    }
+
+    /* 10-Stage Selector Grid */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 9px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .stage-card {
+      background: rgba(18, 14, 12, 0.9);
+      border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 10px 10px 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stage-card:hover {
+      border-color: var(--amber);
+      transform: translateY(-2px);
+      background: rgba(46, 36, 29, 0.94);
+    }
+
+    .stage-card.active {
+      border-color: #38e2b7;
+      box-shadow: 0 0 0 1px rgba(56, 226, 183, 0.45);
+    }
+
+    .st-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .st-name {
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .st-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    .st-stars {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      margin-top: 2px;
+    }
+
+    .star-svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .star-svg.on { color: #ffc845; }
+    .star-svg.off { color: rgba(255, 255, 255, 0.16); }
+
+    .result-stars {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 6px 0 14px;
+    }
+
+    .result-stars .star-svg {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 4px 12px rgba(255, 200, 69, 0.35));
+    }
+
+    .creator-banner {
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.14), rgba(56, 226, 183, 0.10));
+      border: 1px solid rgba(255, 198, 118, 0.42);
+      border-radius: 14px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
       text-align: left;
       margin-bottom: 12px;
     }
@@ -503,7 +1060,7 @@
     }
 
     .setting-item {
-      background: rgba(12, 16, 30, 0.82);
+      background: rgba(15, 12, 10, 0.85);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 11px 13px;
@@ -524,7 +1081,7 @@
       padding: 7px 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(24, 32, 54, 0.85);
+      background: rgba(34, 27, 23, 0.88);
       color: var(--muted);
       font-size: 12px;
       font-weight: 600;
@@ -537,9 +1094,9 @@
     }
 
     .safety-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
-  
+
     /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
-    #hud-top, .trunk-header, .dock-bar, .combo-pop, .modal-box {
+    #hud-top, #versus-race-bar, .trunk-header, .dock-bar, .shelf-wrap, .pano-left-wing, .pano-right-wing, .combo-pop, .modal-box {
       zoom: var(--ui-scale, 1);
     }
   </style>
@@ -547,67 +1104,223 @@
 <body>
   <div id="viewport-shell">
     <div id="app">
+      <!-- Li Auto Star-Ring Micro Accent Rail -->
+      <div class="star-ring-rail" aria-hidden="true">
+        <span class="sr-amber"></span>
+        <span class="sr-blade"></span>
+        <span class="sr-amber"></span>
+      </div>
+
       <!-- Top HUD -->
       <header id="hud-top">
         <div class="brand">
-          <div class="brand-icon">🦆</div>
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+              <circle cx="14" cy="17.5" r="7.5" fill="#FFD166"/>
+              <circle cx="14" cy="9.5" r="5.2" fill="#FFD166"/>
+              <ellipse cx="14" cy="11.4" rx="3.2" ry="1.8" fill="#F97316"/>
+              <circle cx="12" cy="8.5" r="1.1" fill="#1C1510"/>
+              <circle cx="16" cy="8.5" r="1.1" fill="#1C1510"/>
+            </svg>
+          </div>
           <div>
             <div class="brand-title">后备箱大寻宝 · 露营趣消</div>
-            <div class="brand-sub">立体物理堆叠三消 · 大屏无广告全家同乐</div>
+            <div class="brand-sub">10 主题关卡 · 立体堆叠三消 · 理想座舱全家同乐</div>
           </div>
         </div>
 
         <div class="mode-pills" id="mode-pills">
-          <button class="mode-pill active" data-mode="coop">🏕 全家闯关寻宝</button>
-          <button class="mode-pill" data-mode="versus">⚡ 双人同屏竞速</button>
+          <button class="mode-pill active" data-mode="coop">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L12 4 3 20z"/><path d="M12 13v7"/></svg>
+            全家闯关
+          </button>
+          <button class="mode-pill" data-mode="versus">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            双人同屏竞速
+          </button>
         </div>
 
         <div class="hud-actions">
-          <button class="icon-btn" id="btn-restart">↻ 重开</button>
-          <button class="icon-btn" id="btn-sound">🔊 音效</button>
-          <button class="icon-btn" id="btn-fullscreen">⛶ 全屏</button>
-          <button class="icon-btn" id="btn-settings">⚙ 设置</button>
+          <button class="icon-btn accent" id="btn-stages">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            选关
+          </button>
+          <button class="icon-btn accent" id="btn-versus-diff" style="display:none;">极速 · 36 件</button>
+          <button class="icon-btn" id="btn-pause">
+            <svg class="svg-ic" id="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+            <span id="txt-pause">暂停</span>
+          </button>
+          <button class="icon-btn" id="btn-restart">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            重开
+          </button>
+          <button class="icon-btn" id="btn-sound">
+            <svg class="svg-ic" id="ic-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+            <span id="txt-sound">音效</span>
+          </button>
+          <button class="icon-btn" id="btn-fullscreen">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            全屏
+          </button>
+          <button class="icon-btn" id="btn-settings">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            设置
+          </button>
         </div>
       </header>
 
+      <!-- Shared Versus Race Progress & Timer Banner -->
+      <div id="versus-race-bar">
+        <div class="vr-side left">
+          <span class="vr-label">主驾进度</span>
+          <div class="vr-bar-track"><div class="vr-bar-fill" id="vr-p1-bar"></div></div>
+          <span class="vr-label" id="vr-p1-pct">0%</span>
+        </div>
+        <div class="vr-center">
+          <div class="vr-timer-pill" id="vr-timer">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+            <span id="vr-timer-txt">02:30</span>
+          </div>
+        </div>
+        <div class="vr-side right">
+          <span class="vr-label">副驾进度</span>
+          <div class="vr-bar-track"><div class="vr-bar-fill" id="vr-p2-bar"></div></div>
+          <span class="vr-label" id="vr-p2-pct">0%</span>
+        </div>
+      </div>
+
       <!-- Main Stage -->
       <main id="main-stage">
-        <!-- Trunk 1 (Solo/Coop or P1 Versus) -->
+        <!-- Trunk 1 (Co-op or P1 Versus) -->
         <section class="trunk-unit" id="trunk-unit-1">
-          <div class="trunk-header">
+          <div class="trunk-header" id="t1-header-bar">
             <div class="th-group">
-              <span class="badge-chip" id="t1-title">第 1 关 · 郊游暖身</span>
-              <span>剩余好物 <strong id="t1-remain" style="color:#ffe09e;">18</strong></span>
+              <span class="badge-chip" id="t1-title">第 1 关 · 城市近郊轻露营</span>
+              <span>剩余 <strong id="t1-remain" style="color:#ffe09e;">24</strong></span>
+              <div class="progress-mini" id="t1-prog-wrap"><span id="t1-prog"></span></div>
             </div>
             <div class="th-group">
-              <span class="badge-chip mint" id="t1-timer">⏱ 03:00</span>
+              <span class="badge-chip fever" id="t1-fever" style="display:none;">连消燃动 ×3</span>
+              <span class="badge-chip mint" id="t1-timer-chip">
+                <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+                <span id="t1-timer">02:30</span>
+              </span>
               <span>得分 <strong id="t1-score" style="color:#79f2d0;">0</strong></span>
             </div>
           </div>
 
-          <div class="trunk-frame">
-            <div class="trunk-inner">
-              <canvas class="trunk-canvas" id="trunk-canvas-1"></canvas>
-              <div class="combo-pop" id="t1-combo"></div>
-            </div>
-          </div>
+          <div class="trunk-body">
+            <!-- Panoramic 32:9 Left Info Wing (Co-op only) -->
+            <aside class="pano-left-wing" id="pano-left-wing">
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <span class="badge-chip" id="w1-stage" style="justify-content:center;padding:5px 10px;">第 1 关 · 城市近郊轻露营</span>
+                <div class="wing-card">
+                  <div class="wing-row">
+                    <span class="wing-k">倒计时</span>
+                    <span class="wing-v" id="w1-timer" style="color:#8bfce0;font-size:17px;">02:30</span>
+                  </div>
+                </div>
+                <div class="wing-card">
+                  <div class="wing-row">
+                    <span class="wing-k">剩余好物</span>
+                    <span class="wing-v" id="w1-remain">24</span>
+                  </div>
+                  <div class="progress-mini" style="width:100%;margin-top:6px;"><span id="w1-prog"></span></div>
+                </div>
+                <div class="wing-card">
+                  <div class="wing-row">
+                    <span class="wing-k">本关得分</span>
+                    <span class="wing-v" id="w1-score" style="color:#79f2d0;">0</span>
+                  </div>
+                </div>
+              </div>
+              <div class="wing-card" id="w1-combo-card" style="text-align:center;">
+                <div class="wing-k">当前连消</div>
+                <div class="wing-v" id="w1-combo" style="font-size:16px;color:#ffb84d;">×0</div>
+              </div>
+            </aside>
 
-          <div class="dock-bar">
-            <div class="tray-box" id="t1-tray"></div>
-            <div class="skill-group">
-              <button class="p-skill" id="t1-swirl">
-                <span>🌪 旋风翻堆</span>
-                <span class="sk-sub" id="t1-swirl-sub">随时颠锅</span>
-              </button>
-              <button class="p-skill mint" id="t1-magnet">
-                <span>🧲 智能凑三</span>
-                <span class="sk-sub" id="t1-magnet-sub">剩 3 次</span>
-              </button>
-              <button class="p-skill mint" id="t1-undo">
-                <span>↩ 放回</span>
-                <span class="sk-sub" id="t1-undo-sub">剩 3 次</span>
-              </button>
+            <!-- Center Trunk Canvas + Optional Temp Shelf + Tray -->
+            <div class="trunk-center-col">
+              <div class="trunk-frame">
+                <div class="trunk-inner">
+                  <canvas class="trunk-canvas" id="trunk-canvas-1"></canvas>
+                  <div class="combo-pop" id="t1-combo"></div>
+                </div>
+              </div>
+
+              <!-- 3-Slot Temporary Staging Shelf -->
+              <div class="shelf-wrap" id="t1-shelf-wrap">
+                <span class="shelf-label">暂存区（点选放回）</span>
+                <div class="shelf-slots" id="t1-shelf"></div>
+              </div>
+
+              <div class="dock-bar">
+                <div class="tray-box" id="t1-tray"></div>
+                <div class="skill-group" id="t1-skills-bottom">
+                  <button class="p-skill" id="t1-swirl">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                      <span id="t1-swirl-lbl">旋风翻堆</span>
+                    </span>
+                    <span class="sk-sub" id="t1-swirl-sub">随时颠锅</span>
+                  </button>
+                  <button class="p-skill mint" id="t1-magnet">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/></svg>
+                      <span id="t1-magnet-lbl">智能凑三</span>
+                    </span>
+                    <span class="sk-sub" id="t1-magnet-sub">剩 3 次</span>
+                  </button>
+                  <button class="p-skill sky" id="t1-stash">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+                      <span id="t1-stash-lbl">移出暂存</span>
+                    </span>
+                    <span class="sk-sub" id="t1-stash-sub">剩 2 次</span>
+                  </button>
+                  <button class="p-skill mint" id="t1-undo">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                      <span id="t1-undo-lbl">撤回放回</span>
+                    </span>
+                    <span class="sk-sub" id="t1-undo-sub">剩 3 次</span>
+                  </button>
+                </div>
+              </div>
             </div>
+
+            <!-- Panoramic 32:9 Right Skill Wing (Co-op only) -->
+            <aside class="pano-right-wing" id="pano-right-wing">
+              <button class="p-skill" id="w1-swirl">
+                <span class="sk-top">
+                  <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  旋风翻堆
+                </span>
+                <span class="sk-sub" id="w1-swirl-sub">随时颠锅</span>
+              </button>
+              <button class="p-skill mint" id="w1-magnet">
+                <span class="sk-top">
+                  <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/></svg>
+                  智能凑三
+                </span>
+                <span class="sk-sub" id="w1-magnet-sub">剩 3 次</span>
+              </button>
+              <button class="p-skill sky" id="w1-stash">
+                <span class="sk-top">
+                  <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+                  移出暂存
+                </span>
+                <span class="sk-sub" id="w1-stash-sub">剩 2 次</span>
+              </button>
+              <button class="p-skill mint" id="w1-undo">
+                <span class="sk-top">
+                  <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                  撤回放回
+                </span>
+                <span class="sk-sub" id="w1-undo-sub">剩 3 次</span>
+              </button>
+            </aside>
           </div>
         </section>
 
@@ -615,36 +1328,62 @@
         <section class="trunk-unit" id="trunk-unit-2" style="display:none;">
           <div class="trunk-header">
             <div class="th-group">
-              <span class="badge-chip" id="t2-title" style="border-color:rgba(92,200,255,0.5);color:#a3e2ff;">副驾 · 露营后备箱</span>
-              <span>剩余好物 <strong id="t2-remain" style="color:#ffe09e;">30</strong></span>
+              <span class="badge-chip sky" id="t2-title">副驾 · 露营后备箱</span>
+              <span>剩余 <strong id="t2-remain" style="color:#ffe09e;">36</strong></span>
             </div>
             <div class="th-group">
+              <span class="badge-chip fever" id="t2-fever" style="display:none;">连消燃动</span>
               <span>得分 <strong id="t2-score" style="color:#79f2d0;">0</strong></span>
             </div>
           </div>
 
-          <div class="trunk-frame">
-            <div class="trunk-inner">
-              <canvas class="trunk-canvas" id="trunk-canvas-2"></canvas>
-              <div class="combo-pop" id="t2-combo"></div>
-            </div>
-          </div>
+          <div class="trunk-body">
+            <div class="trunk-center-col">
+              <div class="trunk-frame">
+                <div class="trunk-inner">
+                  <canvas class="trunk-canvas" id="trunk-canvas-2"></canvas>
+                  <div class="combo-pop" id="t2-combo"></div>
+                </div>
+              </div>
 
-          <div class="dock-bar">
-            <div class="tray-box" id="t2-tray"></div>
-            <div class="skill-group">
-              <button class="p-skill" id="t2-swirl">
-                <span>🌪 旋风翻堆</span>
-                <span class="sk-sub" id="t2-swirl-sub">随时颠锅</span>
-              </button>
-              <button class="p-skill mint" id="t2-magnet">
-                <span>🧲 智能凑三</span>
-                <span class="sk-sub" id="t2-magnet-sub">剩 2 次</span>
-              </button>
-              <button class="p-skill mint" id="t2-undo">
-                <span>↩ 放回</span>
-                <span class="sk-sub" id="t2-undo-sub">剩 2 次</span>
-              </button>
+              <div class="shelf-wrap" id="t2-shelf-wrap">
+                <span class="shelf-label">暂存区</span>
+                <div class="shelf-slots" id="t2-shelf"></div>
+              </div>
+
+              <div class="dock-bar">
+                <div class="tray-box" id="t2-tray"></div>
+                <div class="skill-group">
+                  <button class="p-skill" id="t2-swirl">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                      翻堆
+                    </span>
+                    <span class="sk-sub" id="t2-swirl-sub">随时颠锅</span>
+                  </button>
+                  <button class="p-skill mint" id="t2-magnet">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15-4-4 6.75-6.77a7.79 7.79 0 0 1 11 11L13 22l-4-4 6.39-6.36a2.14 2.14 0 0 0-3-3L6 15"/></svg>
+                      凑三
+                    </span>
+                    <span class="sk-sub" id="t2-magnet-sub">剩 2 次</span>
+                  </button>
+                  <button class="p-skill sky" id="t2-stash">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg>
+                      暂存
+                    </span>
+                    <span class="sk-sub" id="t2-stash-sub">剩 1 次</span>
+                  </button>
+                  <button class="p-skill mint" id="t2-undo">
+                    <span class="sk-top">
+                      <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>
+                      放回
+                    </span>
+                    <span class="sk-sub" id="t2-undo-sub">剩 2 次</span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -654,44 +1393,104 @@
       <div class="overlay" id="overlay-home">
         <div class="modal-box">
           <h1 class="modal-title">后备箱大寻宝 · 露营趣消</h1>
-          <p class="modal-sub">告别手机小屏误触与广告复活！把露营灯、冰美式、大西瓜、小黄鸭装进理想大后备箱——点选 3 个相同好物即刻消除，支持多指全家一起找，还有车机专属「一键旋风翻堆」！</p>
+          <p class="modal-sub">把 22 种露营与车居好物装进理想质感大后备箱——凑齐 3 个相同好物即刻消除，内置神秘盲盒、鎏金双倍限定与 10 大主题关卡，支持全家多指同屏畅玩。</p>
 
           <div class="mode-cards" id="home-modes">
             <div class="mode-card selected" data-pick="coop">
-              <div class="mc-ico">🏕</div>
-              <div class="mc-t">全家闯关寻宝（支持多指协作）</div>
-              <div class="mc-d">3 大露营主题关卡（18→45→72 件好物），主驾、副驾与小朋友可以一起伸手点选！每关 100% 可解。</div>
+              <div class="mc-head">
+                <div class="mc-ico">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18L12 4 3 20z"/><path d="M12 13v7"/></svg>
+                </div>
+                <div class="mc-t">全家闯关寻宝（10 大主题关卡）</div>
+              </div>
+              <div class="mc-d">从 24 件轻露营到 144 件终极满载，含神秘盲盒、鎏金小黄鸭双倍加分、星级评定与 4 大车机专属辅助技能。</div>
             </div>
             <div class="mode-card" data-pick="versus">
-              <div class="mc-ico">⚡</div>
-              <div class="mc-t">主副驾双人同屏竞速</div>
-              <div class="mc-d">32:9 联屏绝配！左右完全一致的 30 件露营好物后备箱，比拼谁最先清空夺冠。</div>
+              <div class="mc-head">
+                <div class="mc-ico" style="color:#9be0ff;border-color:rgba(92,200,255,0.4);background:rgba(92,200,255,0.14);">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div class="mc-t">主副驾公平镜像竞速</div>
+              </div>
+              <div class="mc-d">同源随机种子生成 100% 完全一致的左右后备箱，支持 36 / 54 / 72 件三档难度与实时进度对决，32:9 联屏绝配。</div>
             </div>
           </div>
 
-          <button class="primary-btn" id="btn-start">▶ 打开后备箱开始寻宝</button>
-          <div class="safety-note">提示：点击顶层物品放入下方 7 格托盘，凑满 3 个自动消除 · 仅限驻车 P 挡使用</div>
+          <div class="home-subbar">
+            <button class="primary-btn" id="btn-start">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              打开后备箱开始寻宝
+            </button>
+            <button class="secondary-btn" id="btn-home-stages">
+              <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+              选择关卡（<span id="home-stars-total">0 / 30 ★</span>）
+            </button>
+          </div>
+          <div class="safety-note">为保障行车安全，请在车辆驻车 P 挡状态下与家人一起体验</div>
+        </div>
+      </div>
+
+      <!-- 10-Stage Selector Overlay -->
+      <div class="overlay hidden" id="overlay-stages">
+        <div class="modal-box" style="width:min(840px, 96%);">
+          <h2 class="modal-title" style="font-size:22px;">露营主题关卡地图</h2>
+          <p class="modal-sub" id="stages-summary" style="margin-bottom:12px;">共 10 大主题关卡 · 已集星 0 / 30 · 任意关卡可直接挑战</p>
+          <div class="stage-grid" id="stage-grid"></div>
+          <div style="display:flex;justify-content:center;gap:10px;">
+            <button class="secondary-btn" id="btn-close-stages">返回</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="overlay-pause">
+        <div class="modal-box" style="max-width:480px;">
+          <h2 class="modal-title" style="font-size:24px;">寻宝已暂停</h2>
+          <p class="modal-sub" id="pause-desc">第 1 关 · 城市近郊轻露营</p>
+          <div style="display:flex;gap:10px;margin-bottom:16px;">
+            <div class="setting-item" style="flex:1;text-align:center;">
+              <label style="margin-bottom:3px;">当前得分</label>
+              <div id="pause-score" style="font-size:22px;font-weight:900;color:#ffe09e;">0</div>
+            </div>
+            <div class="setting-item" style="flex:1;text-align:center;">
+              <label style="margin-bottom:3px;">剩余好物</label>
+              <div id="pause-remain" style="font-size:22px;font-weight:900;color:#79f2d0;">24</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;align-items:stretch;">
+            <button class="primary-btn" id="btn-resume" style="width:100%;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              继续寻宝
+            </button>
+            <div style="display:flex;gap:10px;">
+              <button class="secondary-btn" id="btn-pause-restart" style="flex:1;">重新本关</button>
+              <button class="secondary-btn" id="btn-pause-stages" style="flex:1;">切换关卡</button>
+            </div>
+            <button class="secondary-btn" id="btn-pause-home" style="width:100%;border-color:var(--border);color:var(--muted);">返回主界面</button>
+          </div>
         </div>
       </div>
 
       <!-- Result / Stage Clear Overlay -->
       <div class="overlay hidden" id="overlay-result">
-        <div class="modal-box" style="max-width:500px;">
-          <h2 class="modal-title" id="res-title">🎉 后备箱收纳大成功！</h2>
-          <p class="modal-sub" id="res-desc">你成功找出了藏在最深处的露营小黄鸭！</p>
-          <div style="display:flex;justify-content:center;gap:18px;margin-bottom:18px;">
+        <div class="modal-box" style="max-width:520px;">
+          <h2 class="modal-title" id="res-title">后备箱收纳大成功！</h2>
+          <div class="result-stars" id="res-stars"></div>
+          <p class="modal-sub" id="res-desc">你成功找出了藏在最深处的露营好物！</p>
+          <div style="display:flex;justify-content:center;gap:14px;margin-bottom:18px;">
             <div class="setting-item" style="flex:1;text-align:center;">
               <label style="margin-bottom:4px;">本局得分</label>
               <div id="res-score" style="font-size:24px;font-weight:900;color:#ffe09e;">0</div>
             </div>
             <div class="setting-item" style="flex:1;text-align:center;">
-              <label style="margin-bottom:4px;">最高连击</label>
+              <label style="margin-bottom:4px;">最高连消</label>
               <div id="res-combo" style="font-size:24px;font-weight:900;color:#79f2d0;">×0</div>
             </div>
           </div>
-          <div style="display:flex;gap:10px;justify-content:center;">
-            <button class="primary-btn" id="btn-res-next">▶ 挑战下一关</button>
-            <button class="icon-btn" id="btn-res-retry" style="height:46px;padding:0 20px;border-radius:999px;">↻ 重新挑战</button>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="primary-btn" id="btn-res-next">挑战下一关</button>
+            <button class="secondary-btn" id="btn-res-retry">重新挑战</button>
+            <button class="secondary-btn" id="btn-res-stages">关卡列表</button>
           </div>
         </div>
       </div>
@@ -700,7 +1499,7 @@
       <div class="overlay hidden" id="overlay-settings">
         <div class="modal-box" style="max-width:560px;">
           <h2 class="modal-title" style="font-size:22px;">座舱设置与作者信息</h2>
-          <div class="creator-banner" style="flex-direction:column;align-items:stretch;gap:8px;padding:13px 15px;">
+          <div class="creator-banner">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <span style="font-size:12px;color:var(--muted);">原创作者</span>
               <span style="font-size:14px;font-weight:800;color:#ffe09e;">老田有理想啊</span>
@@ -710,7 +1509,6 @@
               <span style="font-size:14px;font-weight:700;color:var(--text);">后备箱大寻宝 · 露营趣消</span>
             </div>
           </div>
-
 
           <div class="settings-grid">
             <div class="setting-item">
@@ -736,14 +1534,19 @@
               </div>
             </div>
             <div class="setting-item">
-              <label>特色功能说明</label>
-              <div style="font-size:11px;color:var(--muted);line-height:1.45;">
-                「旋风翻堆」替代摇手机颠锅，点击可让所有露营好物腾空翻滚，轻松翻出底层藏品。
+              <label>双人竞速难度</label>
+              <div class="seg-group" id="seg-vdiff">
+                <button class="seg-btn active" data-vdiff="0">36 件</button>
+                <button class="seg-btn" data-vdiff="1">54 件</button>
+                <button class="seg-btn" data-vdiff="2">72 件</button>
               </div>
             </div>
           </div>
 
-          <button class="primary-btn" id="btn-close-settings" style="padding:10px 30px;font-size:14px;">完成并返回</button>
+          <div style="display:flex;justify-content:center;gap:10px;align-items:center;">
+            <button class="primary-btn" id="btn-close-settings" style="padding:10px 30px;font-size:14px;">完成并返回</button>
+            <button class="secondary-btn" id="btn-reset-save" style="height:40px;font-size:12px;border-color:rgba(255,107,123,0.4);color:#ff9ba6;">清空星级记录</button>
+          </div>
           <div class="safety-note">安全提示：为保障行车安全，请在车辆驻车 P 挡状态下与家人一起体验。</div>
         </div>
       </div>
@@ -753,6 +1556,18 @@
   <script>
     (() => {
       'use strict';
+
+      // ===== Deterministic PRNG (Mulberry32) for 100% Fair Seeded Versus =====
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
 
       // ===== Synthesized Tactile Web Audio =====
       class MatchAudio {
@@ -776,30 +1591,48 @@
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(480, t);
-          osc.frequency.exponentialRampToValueAtTime(760, t + 0.06);
+          osc.frequency.setValueAtTime(520, t);
+          osc.frequency.exponentialRampToValueAtTime(840, t + 0.055);
           g.gain.setValueAtTime(0.11, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.075);
           osc.connect(g).connect(this.ctx.destination);
           osc.start(t);
           osc.stop(t + 0.08);
         }
-        playMatch(combo = 1) {
+        playUnwrap() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [660, 990].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t + i * 0.045);
+            g.gain.setValueAtTime(0.11, t + i * 0.045);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.14);
+            osc.connect(g).connect(this.ctx.destination);
+            osc.start(t + i * 0.045);
+            osc.stop(t + i * 0.045 + 0.15);
+          });
+        }
+        playMatch(combo = 1, isGolden = false) {
           if (!this.enabled) return;
           this.init();
           if (!this.ctx) return;
           const t = this.ctx.currentTime;
           const base = 523.25 * Math.pow(1.06, Math.min(8, combo - 1));
-          [1, 1.25, 1.5].forEach((m, i) => {
+          const notes = isGolden ? [1, 1.25, 1.5, 2] : [1, 1.25, 1.5];
+          notes.forEach((m, i) => {
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(base * m, t + i * 0.055);
-            g.gain.setValueAtTime(0.13, t + i * 0.055);
-            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.24);
+            osc.type = isGolden ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(base * m, t + i * 0.05);
+            g.gain.setValueAtTime(0.13, t + i * 0.05);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.05 + 0.26);
             osc.connect(g).connect(this.ctx.destination);
-            osc.start(t + i * 0.055);
-            osc.stop(t + i * 0.055 + 0.26);
+            osc.start(t + i * 0.05);
+            osc.stop(t + i * 0.05 + 0.28);
           });
         }
         playSwirl() {
@@ -817,9 +1650,9 @@
           src.buffer = buf;
           const f = this.ctx.createBiquadFilter();
           f.type = 'bandpass';
-          f.frequency.setValueAtTime(360, t);
-          f.frequency.exponentialRampToValueAtTime(1900, t + dur * 0.55);
-          f.frequency.exponentialRampToValueAtTime(520, t + dur);
+          f.frequency.setValueAtTime(340, t);
+          f.frequency.exponentialRampToValueAtTime(2100, t + dur * 0.55);
+          f.frequency.exponentialRampToValueAtTime(480, t + dur);
           const g = this.ctx.createGain();
           g.gain.setValueAtTime(0.22, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + dur);
@@ -835,12 +1668,12 @@
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, t + i * 0.08);
-            g.gain.setValueAtTime(0.14, t + i * 0.08);
-            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.35);
+            osc.frequency.setValueAtTime(freq, t + i * 0.075);
+            g.gain.setValueAtTime(0.14, t + i * 0.075);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.075 + 0.36);
             osc.connect(g).connect(this.ctx.destination);
-            osc.start(t + i * 0.08);
-            osc.stop(t + i * 0.08 + 0.38);
+            osc.start(t + i * 0.075);
+            osc.stop(t + i * 0.075 + 0.38);
           });
         }
         playFail() {
@@ -853,7 +1686,7 @@
             const g = this.ctx.createGain();
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(freq, t + i * 0.11);
-            g.gain.setValueAtTime(0.08, t + i * 0.11);
+            g.gain.setValueAtTime(0.075, t + i * 0.11);
             g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.25);
             osc.connect(g).connect(this.ctx.destination);
             osc.start(t + i * 0.11);
@@ -863,176 +1696,386 @@
       }
       const audio = new MatchAudio();
 
-      // ===== 14 Custom Glossy 3D Vector Camping / Car-Life Sprites (Zero External Assets) =====
+      // ===== 22 Sculpted 3D Vector Camping & Car-Life Treasures =====
+      // Varied badge shapes ('circle' | 'squircle' | 'hex' | 'pill') improve instant visual differentiation!
       const ITEM_DEFS = [
-        { id: 'duck', name: '小黄鸭', bg: '#fff3c4', rim: '#f59e0b', draw(c) {
-          c.fillStyle = '#ffd166'; c.beginPath(); c.arc(0, 6, 17, 0, Math.PI * 2); c.fill();
-          c.beginPath(); c.arc(0, -10, 12, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#f97316'; c.beginPath(); c.ellipse(0, -6, 7, 4, 0, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#1e293b'; c.beginPath(); c.arc(-5, -13, 2.3, 0, Math.PI * 2); c.arc(5, -13, 2.3, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#ffffff'; c.beginPath(); c.arc(-6, -14, 0.9, 0, Math.PI * 2); c.arc(4, -14, 0.9, 0, Math.PI * 2); c.fill();
+        { id: 'duck', name: '小黄鸭', shape: 'circle', bg: '#fff4c8', rim: '#ea8c00', draw(c) {
+          c.fillStyle = '#ffc933'; c.beginPath(); c.ellipse(0, 9, 19, 15, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ffd966'; c.beginPath(); c.arc(0, -10, 12.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f59e0b'; c.beginPath(); c.ellipse(-9, 10, 7, 4.5, -0.35, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f97316'; c.beginPath(); c.ellipse(0, -5, 7.5, 4.2, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#1e293b'; c.beginPath(); c.arc(-5, -13, 2.4, 0, Math.PI * 2); c.arc(5, -13, 2.4, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fff'; c.beginPath(); c.arc(-5.8, -14, 0.9, 0, Math.PI * 2); c.arc(4.2, -14, 0.9, 0, Math.PI * 2); c.fill();
         }},
-        { id: 'lantern', name: '露营灯', bg: '#ffedd5', rim: '#fb923c', draw(c) {
-          c.strokeStyle = '#92400e'; c.lineWidth = 3; c.beginPath(); c.arc(0, -14, 9, Math.PI, 0); c.stroke();
-          c.fillStyle = '#fef08a'; c.beginPath(); c.roundRect(-12, -10, 24, 24, 7); c.fill();
-          c.fillStyle = '#fb923c'; c.beginPath(); c.arc(0, 2, 6, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#475569'; c.fillRect(-14, -13, 28, 5); c.fillRect(-14, 13, 28, 6);
+        { id: 'lantern', name: '露营灯', shape: 'squircle', bg: '#ffedd5', rim: '#d96b14', draw(c) {
+          c.strokeStyle = '#92400e'; c.lineWidth = 3.2; c.beginPath(); c.arc(0, -15, 9, Math.PI, 0); c.stroke();
+          c.fillStyle = '#fef08a'; c.beginPath(); c.roundRect(-13, -10, 26, 25, 7); c.fill();
+          const lg = c.createRadialGradient(0, 2, 1, 0, 2, 11);
+          lg.addColorStop(0, '#ffffff'); lg.addColorStop(0.5, '#fbbf24'); lg.addColorStop(1, 'rgba(251,146,60,0)');
+          c.fillStyle = lg; c.beginPath(); c.arc(0, 2, 11, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#78350f'; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, -10); c.lineTo(-6, 15); c.moveTo(6, -10); c.lineTo(6, 15); c.stroke();
+          c.fillStyle = '#334155'; c.beginPath(); c.roundRect(-15, -14, 30, 6, 3); c.roundRect(-16, 14, 32, 7, 3); c.fill();
         }},
-        { id: 'coffee', name: '冰美式', bg: '#e0f2fe', rim: '#38bdf8', draw(c) {
-          c.fillStyle = '#78350f'; c.beginPath(); c.moveTo(-12, -8); c.lineTo(12, -8); c.lineTo(9, 19); c.lineTo(-9, 19); c.closePath(); c.fill();
-          c.fillStyle = '#fde68a'; c.fillRect(-10, 0, 20, 9);
-          c.fillStyle = '#f8fafc'; c.beginPath(); c.roundRect(-14, -13, 28, 6, 3); c.fill();
-          c.strokeStyle = '#10b981'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(4, -13); c.lineTo(8, -22); c.stroke();
+        { id: 'coffee', name: '冰美式', shape: 'pill', bg: '#e0f2fe', rim: '#0284c7', draw(c) {
+          c.strokeStyle = '#10b981'; c.lineWidth = 3.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(4, -12); c.lineTo(9, -24); c.stroke();
+          c.fillStyle = '#78350f'; c.beginPath(); c.moveTo(-13, -9); c.lineTo(13, -9); c.lineTo(10, 21); c.lineTo(-10, 21); c.closePath(); c.fill();
+          c.fillStyle = '#d97706'; c.fillRect(-11, -3, 22, 8);
+          c.fillStyle = 'rgba(255,255,255,0.65)'; c.fillRect(-7, -7, 5, 5); c.fillRect(1, -6, 5, 5);
+          c.fillStyle = '#fde68a'; c.beginPath(); c.roundRect(-11, 4, 22, 8, 2); c.fill();
+          c.fillStyle = '#f8fafc'; c.beginPath(); c.roundRect(-15, -14, 30, 6, 3); c.fill();
         }},
-        { id: 'melon', name: '大西瓜', bg: '#dcfce7', rim: '#22c55e', draw(c) {
-          c.fillStyle = '#16a34a'; c.beginPath(); c.arc(0, -4, 21, 0.15, Math.PI - 0.15); c.closePath(); c.fill();
-          c.fillStyle = '#f43f5e'; c.beginPath(); c.arc(0, -4, 17, 0.18, Math.PI - 0.18); c.closePath(); c.fill();
+        { id: 'melon', name: '大西瓜', shape: 'circle', bg: '#dcfce7', rim: '#15803d', draw(c) {
+          c.fillStyle = '#15803d'; c.beginPath(); c.arc(0, -6, 23, 0.12, Math.PI - 0.12); c.closePath(); c.fill();
+          c.fillStyle = '#bbf7d0'; c.beginPath(); c.arc(0, -6, 20, 0.15, Math.PI - 0.15); c.closePath(); c.fill();
+          c.fillStyle = '#f43f5e'; c.beginPath(); c.arc(0, -6, 17.5, 0.18, Math.PI - 0.18); c.closePath(); c.fill();
           c.fillStyle = '#1e293b';
-          [[-7, 3], [0, 6], [7, 3], [-3, 0], [4, 0]].forEach(([x, y]) => {
-            c.beginPath(); c.ellipse(x, y, 1.8, 2.8, 0.2, 0, Math.PI * 2); c.fill();
+          [[-8, 2], [0, 6], [8, 2], [-4, -1], [4, -1]].forEach(([x, y]) => {
+            c.beginPath(); c.ellipse(x, y, 1.8, 3, 0.15, 0, Math.PI * 2); c.fill();
           });
         }},
-        { id: 'tent', name: '星空帐篷', bg: '#ccfbf1', rim: '#14b8a6', draw(c) {
-          c.fillStyle = '#0d9488'; c.beginPath(); c.moveTo(0, -18); c.lineTo(22, 16); c.lineTo(-22, 16); c.closePath(); c.fill();
-          c.fillStyle = '#2dd4bf'; c.beginPath(); c.moveTo(0, -18); c.lineTo(22, 16); c.lineTo(0, 16); c.closePath(); c.fill();
-          c.fillStyle = '#1e293b'; c.beginPath(); c.moveTo(0, -1); c.lineTo(8, 16); c.lineTo(-8, 16); c.closePath(); c.fill();
+        { id: 'tent', name: '星空帐篷', shape: 'hex', bg: '#ccfbf1', rim: '#0f766e', draw(c) {
+          c.strokeStyle = '#fbbf24'; c.lineWidth = 2.4; c.beginPath(); c.moveTo(0, -18); c.lineTo(0, -25); c.stroke();
+          c.fillStyle = '#f97316'; c.beginPath(); c.moveTo(0, -25); c.lineTo(9, -22); c.lineTo(0, -19); c.closePath(); c.fill();
+          c.fillStyle = '#0d9488'; c.beginPath(); c.moveTo(0, -18); c.lineTo(23, 17); c.lineTo(-23, 17); c.closePath(); c.fill();
+          c.fillStyle = '#2dd4bf'; c.beginPath(); c.moveTo(0, -18); c.lineTo(23, 17); c.lineTo(0, 17); c.closePath(); c.fill();
+          c.fillStyle = '#fef08a'; c.beginPath(); c.moveTo(0, -2); c.lineTo(9, 17); c.lineTo(-9, 17); c.closePath(); c.fill();
+          c.fillStyle = '#0f172a'; c.beginPath(); c.moveTo(0, 3); c.lineTo(6, 17); c.lineTo(-6, 17); c.closePath(); c.fill();
         }},
-        { id: 'camera', name: '拍立得', bg: '#f3e8ff', rim: '#a855f7', draw(c) {
-          c.fillStyle = '#f8fafc'; c.beginPath(); c.roundRect(-18, -14, 36, 28, 7); c.fill();
-          c.fillStyle = '#ec4899'; c.fillRect(-18, -2, 36, 5);
-          c.fillStyle = '#1e293b'; c.beginPath(); c.arc(0, 1, 10, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#38bdf8'; c.beginPath(); c.arc(0, 1, 6, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#fbbf24'; c.fillRect(8, -11, 6, 4);
+        { id: 'camera', name: '拍立得', shape: 'squircle', bg: '#f3e8ff', rim: '#7e22ce', draw(c) {
+          c.fillStyle = '#f8fafc'; c.beginPath(); c.roundRect(-20, -15, 40, 30, 8); c.fill();
+          c.fillStyle = '#f43f5e'; c.fillRect(-20, -2, 40, 3);
+          c.fillStyle = '#fbbf24'; c.fillRect(-20, 1, 40, 3);
+          c.fillStyle = '#38bdf8'; c.fillRect(-20, 4, 40, 3);
+          c.fillStyle = '#1e293b'; c.beginPath(); c.arc(0, 1, 11, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#0ea5e9'; c.beginPath(); c.arc(0, 1, 7, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fff'; c.beginPath(); c.arc(-2.5, -1.5, 2.2, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fbbf24'; c.beginPath(); c.roundRect(9, -12, 7, 5, 1.5); c.fill();
         }},
-        { id: 'donut', name: '甜甜圈', bg: '#fce7f3', rim: '#ec4899', draw(c) {
-          c.fillStyle = '#f59e0b'; c.beginPath(); c.arc(0, 0, 18, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#f472b6'; c.beginPath(); c.arc(0, -1, 16, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#fce7f3'; c.beginPath(); c.arc(0, 0, 6.5, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#fde047'; c.fillRect(-10, -8, 5, 2.5); c.fillStyle = '#38bdf8'; c.fillRect(5, -9, 5, 2.5);
-          c.fillStyle = '#ffffff'; c.fillRect(-4, 9, 5, 2.5);
+        { id: 'donut', name: '草莓甜甜圈', shape: 'circle', bg: '#fce7f3', rim: '#db2777', draw(c) {
+          c.fillStyle = '#d97706'; c.beginPath(); c.arc(0, 2, 19, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f472b6'; c.beginPath(); c.arc(0, -1, 18, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fce7f3'; c.beginPath(); c.arc(0, 0, 6.8, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fde047'; c.fillRect(-11, -9, 6, 2.8);
+          c.fillStyle = '#38bdf8'; c.fillRect(5, -10, 6, 2.8);
+          c.fillStyle = '#ffffff'; c.fillRect(-4, 10, 6, 2.8);
+          c.fillStyle = '#4ade80'; c.fillRect(9, 2, 5, 2.8);
         }},
-        { id: 'sandwich', name: '三明治', bg: '#fef9c3', rim: '#eab308', draw(c) {
-          c.fillStyle = '#d97706'; c.beginPath(); c.moveTo(0, -18); c.lineTo(20, 14); c.lineTo(-20, 14); c.closePath(); c.fill();
-          c.fillStyle = '#fef3c7'; c.beginPath(); c.moveTo(0, -13); c.lineTo(16, 11); c.lineTo(-16, 11); c.closePath(); c.fill();
-          c.strokeStyle = '#22c55e'; c.lineWidth = 4; c.beginPath(); c.moveTo(-16, 14); c.lineTo(16, 14); c.stroke();
-          c.strokeStyle = '#ef4444'; c.lineWidth = 3; c.beginPath(); c.moveTo(-14, 18); c.lineTo(14, 18); c.stroke();
+        { id: 'sandwich', name: '三明治', shape: 'hex', bg: '#fef9c3', rim: '#ca8a04', draw(c) {
+          c.fillStyle = '#b45309'; c.beginPath(); c.moveTo(0, -19); c.lineTo(22, 14); c.lineTo(-22, 14); c.closePath(); c.fill();
+          c.fillStyle = '#fef3c7'; c.beginPath(); c.moveTo(0, -14); c.lineTo(17, 11); c.lineTo(-17, 11); c.closePath(); c.fill();
+          c.strokeStyle = '#22c55e'; c.lineWidth = 4.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(-18, 14); c.lineTo(18, 14); c.stroke();
+          c.strokeStyle = '#ef4444'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(-15, 18.5); c.lineTo(15, 18.5); c.stroke();
         }},
-        { id: 'guitar', name: '尤克里里', bg: '#ffedd5', rim: '#ea580c', draw(c) {
-          c.rotate(-0.55);
-          c.fillStyle = '#ea580c'; c.beginPath(); c.arc(0, 10, 12, 0, Math.PI * 2); c.arc(0, -1, 8.5, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#7c2d12'; c.fillRect(-2.5, -22, 5, 18);
-          c.beginPath(); c.arc(0, 9, 4, 0, Math.PI * 2); c.fill();
+        { id: 'guitar', name: '尤克里里', shape: 'pill', bg: '#ffedd5', rim: '#c2410c', draw(c) {
+          c.save(); c.rotate(-0.48);
+          c.fillStyle = '#ea580c'; c.beginPath(); c.arc(0, 10, 12.5, 0, Math.PI * 2); c.arc(0, -1, 9, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#7c2d12'; c.fillRect(-2.8, -23, 5.6, 19);
+          c.fillStyle = '#431407'; c.beginPath(); c.arc(0, 8, 4.3, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#fef3c7'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-1, -21); c.lineTo(-1, 14); c.moveTo(1, -21); c.lineTo(1, 14); c.stroke();
+          c.restore();
         }},
-        { id: 'pillow', name: '车载颈枕', bg: '#e0e7ff', rim: '#6366f1', draw(c) {
-          c.strokeStyle = '#6366f1'; c.lineWidth = 11; c.lineCap = 'round';
-          c.beginPath(); c.arc(0, 2, 13, Math.PI * 0.78, Math.PI * 2.22); c.stroke();
-          c.strokeStyle = '#a5b4fc'; c.lineWidth = 4;
-          c.beginPath(); c.arc(0, 0, 13, Math.PI * 0.9, Math.PI * 2.1); c.stroke();
+        { id: 'pillow', name: '车载颈枕', shape: 'squircle', bg: '#e0e7ff', rim: '#4f46e5', draw(c) {
+          c.strokeStyle = '#4f46e5'; c.lineWidth = 12; c.lineCap = 'round';
+          c.beginPath(); c.arc(0, 2, 13.5, Math.PI * 0.78, Math.PI * 2.22); c.stroke();
+          c.strokeStyle = '#a5b4fc'; c.lineWidth = 4.5;
+          c.beginPath(); c.arc(0, -0.5, 13.5, Math.PI * 0.92, Math.PI * 2.08); c.stroke();
         }},
-        { id: 'icecream', name: '抹茶甜筒', bg: '#d1fae5', rim: '#10b981', draw(c) {
-          c.fillStyle = '#d97706'; c.beginPath(); c.moveTo(-11, 0); c.lineTo(11, 0); c.lineTo(0, 21); c.closePath(); c.fill();
-          c.fillStyle = '#34d399'; c.beginPath(); c.arc(0, -4, 13, 0, Math.PI * 2); c.arc(0, -14, 8, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#f43f5e'; c.beginPath(); c.arc(0, -21, 3.5, 0, Math.PI * 2); c.fill();
+        { id: 'icecream', name: '抹茶甜筒', shape: 'pill', bg: '#d1fae5', rim: '#059669', draw(c) {
+          c.fillStyle = '#d97706'; c.beginPath(); c.moveTo(-12, 0); c.lineTo(12, 0); c.lineTo(0, 23); c.closePath(); c.fill();
+          c.strokeStyle = '#92400e'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-6, 5); c.lineTo(6, 11); c.moveTo(6, 5); c.lineTo(-6, 11); c.stroke();
+          c.fillStyle = '#22c55e'; c.beginPath(); c.arc(0, -4, 13.5, 0, Math.PI * 2); c.arc(0, -14, 8.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f43f5e'; c.beginPath(); c.arc(0, -22, 3.8, 0, Math.PI * 2); c.fill();
         }},
-        { id: 'backpack', name: '探险背包', bg: '#fee2e2', rim: '#ef4444', draw(c) {
-          c.fillStyle = '#ef4444'; c.beginPath(); c.roundRect(-14, -14, 28, 32, 9); c.fill();
-          c.fillStyle = '#fca5a5'; c.beginPath(); c.roundRect(-10, 2, 20, 12, 5); c.fill();
-          c.fillStyle = '#fbbf24'; c.fillRect(-14, -4, 28, 4);
-          c.strokeStyle = '#991b1b'; c.lineWidth = 3; c.beginPath(); c.arc(0, -14, 6, Math.PI, 0); c.stroke();
+        { id: 'backpack', name: '探险背包', shape: 'squircle', bg: '#fee2e2', rim: '#dc2626', draw(c) {
+          c.strokeStyle = '#991b1b'; c.lineWidth = 3.5; c.beginPath(); c.arc(0, -15, 7, Math.PI, 0); c.stroke();
+          c.fillStyle = '#ef4444'; c.beginPath(); c.roundRect(-15, -15, 30, 34, 9); c.fill();
+          c.fillStyle = '#fca5a5'; c.beginPath(); c.roundRect(-11, 2, 22, 13, 5); c.fill();
+          c.fillStyle = '#fbbf24'; c.fillRect(-15, -5, 30, 4.5);
+          c.fillStyle = '#fff'; c.fillRect(-3, -6, 6, 6.5);
         }},
-        { id: 'bino', name: '望远镜', bg: '#cffafe', rim: '#06b6d4', draw(c) {
-          c.fillStyle = '#334155'; c.beginPath(); c.arc(-9, 3, 11, 0, Math.PI * 2); c.arc(9, 3, 11, 0, Math.PI * 2); c.fill();
-          c.fillRect(-9, -6, 18, 7);
-          c.fillStyle = '#22d3ee'; c.beginPath(); c.arc(-9, 3, 7, 0, Math.PI * 2); c.arc(9, 3, 7, 0, Math.PI * 2); c.fill();
-          c.fillStyle = '#fff'; c.beginPath(); c.arc(-11, 1, 2.2, 0, Math.PI * 2); c.arc(7, 1, 2.2, 0, Math.PI * 2); c.fill();
+        { id: 'bino', name: '观星望远镜', shape: 'hex', bg: '#cffafe', rim: '#0891b2', draw(c) {
+          c.fillStyle = '#334155'; c.beginPath(); c.arc(-10, 4, 11.5, 0, Math.PI * 2); c.arc(10, 4, 11.5, 0, Math.PI * 2); c.fill();
+          c.fillRect(-10, -7, 20, 8);
+          c.fillStyle = '#06b6d4'; c.beginPath(); c.arc(-10, 4, 7.5, 0, Math.PI * 2); c.arc(10, 4, 7.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fff'; c.beginPath(); c.arc(-12, 1.5, 2.5, 0, Math.PI * 2); c.arc(8, 1.5, 2.5, 0, Math.PI * 2); c.fill();
         }},
-        { id: 'smores', name: '烤棉花糖', bg: '#fef3c7', rim: '#d97706', draw(c) {
-          c.strokeStyle = '#92400e'; c.lineWidth = 3.5; c.beginPath(); c.moveTo(-16, 16); c.lineTo(14, -14); c.stroke();
-          c.rotate(-0.78);
-          c.fillStyle = '#fffbeb'; c.beginPath(); c.roundRect(-8, -14, 16, 13, 4); c.fill();
-          c.fillStyle = '#fde68a'; c.beginPath(); c.roundRect(-8, 1, 16, 13, 4); c.fill();
-          c.fillStyle = '#f59e0b'; c.fillRect(-6, -12, 12, 3);
+        { id: 'smores', name: '烤棉花糖', shape: 'circle', bg: '#fef3c7', rim: '#b45309', draw(c) {
+          c.strokeStyle = '#78350f'; c.lineWidth = 3.8; c.lineCap = 'round'; c.beginPath(); c.moveTo(-18, 18); c.lineTo(16, -16); c.stroke();
+          c.save(); c.rotate(-0.78);
+          c.fillStyle = '#fffbeb'; c.beginPath(); c.roundRect(-9, -15, 18, 14, 4.5); c.fill();
+          c.fillStyle = '#fde68a'; c.beginPath(); c.roundRect(-9, 1, 18, 14, 4.5); c.fill();
+          c.fillStyle = '#d97706'; c.fillRect(-7, -13, 14, 3.5);
+          c.restore();
+        }},
+        { id: 'thermos', name: '钛保温杯', shape: 'pill', bg: '#ccfbf1', rim: '#0d9488', draw(c) {
+          c.fillStyle = '#14b8a6'; c.beginPath(); c.roundRect(-10, -10, 20, 31, 6); c.fill();
+          c.fillStyle = '#5eead4'; c.fillRect(-6, -8, 4, 26);
+          c.fillStyle = '#334155'; c.beginPath(); c.roundRect(-11, -18, 22, 9, 4); c.fill();
+          c.strokeStyle = '#f59e0b'; c.lineWidth = 2.6; c.beginPath(); c.arc(10, -13, 5, -1.2, 1.2); c.stroke();
+        }},
+        { id: 'compass', name: '黄铜指南针', shape: 'circle', bg: '#fef3c7', rim: '#a16207', draw(c) {
+          c.fillStyle = '#d97706'; c.beginPath(); c.arc(0, 2, 19, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#fffbeb'; c.beginPath(); c.arc(0, 2, 14.5, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#ef4444'; c.beginPath(); c.moveTo(0, -10); c.lineTo(4.5, 2); c.lineTo(-4.5, 2); c.closePath(); c.fill();
+          c.fillStyle = '#334155'; c.beginPath(); c.moveTo(0, 14); c.lineTo(4.5, 2); c.lineTo(-4.5, 2); c.closePath(); c.fill();
+          c.fillStyle = '#fbbf24'; c.beginPath(); c.arc(0, 2, 2.8, 0, Math.PI * 2); c.fill();
+        }},
+        { id: 'croissant', name: '法式牛角包', shape: 'hex', bg: '#ffedd5', rim: '#b45309', draw(c) {
+          c.fillStyle = '#d97706'; c.beginPath(); c.arc(0, 7, 19, Math.PI * 1.08, Math.PI * 1.92); c.lineTo(14, 12); c.arc(0, 12, 9, 0, Math.PI, true); c.closePath(); c.fill();
+          c.fillStyle = '#fbbf24'; c.beginPath(); c.ellipse(0, -3, 12, 8, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#92400e'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-7, -9); c.lineTo(-4, 4); c.moveTo(7, -9); c.lineTo(4, 4); c.stroke();
+        }},
+        { id: 'pineapple', name: '热带金菠萝', shape: 'squircle', bg: '#fef9c3', rim: '#ca8a04', draw(c) {
+          c.fillStyle = '#16a34a';
+          c.beginPath(); c.moveTo(0, -23); c.lineTo(5, -9); c.lineTo(-5, -9); c.closePath(); c.fill();
+          c.beginPath(); c.moveTo(-11, -18); c.lineTo(-1, -8); c.lineTo(-7, -6); c.closePath(); c.fill();
+          c.beginPath(); c.moveTo(11, -18); c.lineTo(7, -6); c.lineTo(1, -8); c.closePath(); c.fill();
+          c.fillStyle = '#f59e0b'; c.beginPath(); c.ellipse(0, 7, 14, 16, 0, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = '#b45309'; c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(-9, -1); c.lineTo(9, 15); c.moveTo(9, -1); c.lineTo(-9, 15); c.stroke();
+        }},
+        { id: 'headphones', name: '降噪耳机', shape: 'circle', bg: '#e2e8f0', rim: '#475569', draw(c) {
+          c.strokeStyle = '#334155'; c.lineWidth = 5; c.beginPath(); c.arc(0, 2, 16, Math.PI, 0); c.stroke();
+          c.fillStyle = '#92400e'; c.beginPath(); c.roundRect(-20, 0, 9, 17, 4.5); c.roundRect(11, 0, 9, 17, 4.5); c.fill();
+          c.fillStyle = '#f59e0b'; c.fillRect(-18, 4, 3, 9); c.fillRect(15, 4, 3, 9);
+        }},
+        { id: 'sunhat', name: '草编遮阳帽', shape: 'circle', bg: '#fef3c7', rim: '#d97706', draw(c) {
+          c.fillStyle = '#fcd34d'; c.beginPath(); c.ellipse(0, 8, 23, 10, 0, 0, Math.PI * 2); c.fill();
+          c.fillStyle = '#f59e0b'; c.beginPath(); c.arc(0, 6, 13, Math.PI, 0); c.closePath(); c.fill();
+          c.fillStyle = '#f43f5e'; c.fillRect(-13, 3, 26, 4.5);
+        }},
+        { id: 'kettle', name: '手冲咖啡壶', shape: 'squircle', bg: '#f1f5f9', rim: '#334155', draw(c) {
+          c.strokeStyle = '#1e293b'; c.lineWidth = 3.5; c.lineCap = 'round';
+          c.beginPath(); c.moveTo(-10, 12); c.quadraticCurveTo(-20, 6, -18, -8); c.stroke();
+          c.strokeStyle = '#92400e'; c.lineWidth = 4;
+          c.beginPath(); c.arc(12, 3, 7, -1.2, 1.3); c.stroke();
+          c.fillStyle = '#1e293b'; c.beginPath(); c.moveTo(-10, -8); c.lineTo(10, -8); c.lineTo(13, 17); c.lineTo(-13, 17); c.closePath(); c.fill();
+          c.fillStyle = '#92400e'; c.beginPath(); c.arc(0, -12, 4, 0, Math.PI * 2); c.fill();
+        }},
+        { id: 'starlight', name: '星环投影仪', shape: 'hex', bg: '#ede9fe', rim: '#6d28d9', draw(c) {
+          c.fillStyle = '#312e81'; c.beginPath(); c.roundRect(-14, -8, 28, 26, 8); c.fill();
+          c.strokeStyle = '#fff'; c.lineWidth = 3.2; c.beginPath(); c.arc(0, 5, 8.5, 0, Math.PI * 2); c.stroke();
+          c.strokeStyle = '#a78bfa'; c.lineWidth = 2; c.beginPath(); c.moveTo(-12, -14); c.lineTo(-16, -21); c.moveTo(0, -15); c.lineTo(0, -23); c.moveTo(12, -14); c.lineTo(16, -21); c.stroke();
         }}
       ];
 
-      // Pre-render each item as a glossy 3D medallion sprite (110x110)
+      function drawTokenPath(g, shape, yOff, r) {
+        g.beginPath();
+        if (shape === 'squircle') {
+          g.roundRect(-r, -r + yOff, r * 2, r * 2, r * 0.44);
+        } else if (shape === 'hex') {
+          for (let i = 0; i < 6; i++) {
+            const a = (Math.PI / 3) * i - Math.PI / 6;
+            const px = Math.cos(a) * (r * 1.07);
+            const py = Math.sin(a) * (r * 1.07) + yOff;
+            if (i === 0) g.moveTo(px, py); else g.lineTo(px, py);
+          }
+          g.closePath();
+        } else if (shape === 'pill') {
+          g.roundRect(-r * 0.92, -r * 1.04 + yOff, r * 1.84, r * 2.08, r * 0.62);
+        } else {
+          g.arc(0, yOff, r, 0, Math.PI * 2);
+        }
+      }
+
+      // Pre-render each item sprite (140x140) + Golden variant + Mystery Box sprite
       const SPRITES = {};
-      ITEM_DEFS.forEach(def => {
+      const GOLD_SPRITES = {};
+
+      function buildItemSprite(def, isGolden) {
         const c = document.createElement('canvas');
-        c.width = 110; c.height = 110;
+        c.width = 140; c.height = 140;
         const g = c.getContext('2d');
-        g.translate(55, 55);
+        g.translate(70, 68);
 
-        // 3D base rim
-        g.fillStyle = def.rim;
-        g.beginPath();
-        g.arc(0, 4, 44, 0, Math.PI * 2);
+        const rimColor = isGolden ? '#d97706' : def.rim;
+        const bgColor = isGolden ? '#fff3b0' : def.bg;
+
+        // 3D thick extruded bottom rim
+        g.fillStyle = rimColor;
+        drawTokenPath(g, def.shape, 7, 50);
         g.fill();
 
-        // Main glossy face
-        const grd = g.createRadialGradient(-12, -16, 6, 0, 0, 44);
+        // Main glossy sculpted body
+        const grd = g.createRadialGradient(-16, -20, 6, 0, 0, 54);
         grd.addColorStop(0, '#ffffff');
-        grd.addColorStop(0.55, def.bg);
-        grd.addColorStop(1, def.rim);
+        grd.addColorStop(0.58, bgColor);
+        grd.addColorStop(1, rimColor);
         g.fillStyle = grd;
-        g.beginPath();
-        g.arc(0, 0, 42, 0, Math.PI * 2);
+        drawTokenPath(g, def.shape, 0, 49);
         g.fill();
 
-        // Inner crisp border
-        g.strokeStyle = 'rgba(255,255,255,0.75)';
-        g.lineWidth = 2.5;
-        g.beginPath();
-        g.arc(0, 0, 39, 0, Math.PI * 2);
+        // Crisp inner bevel stroke
+        g.strokeStyle = isGolden ? 'rgba(255, 245, 180, 0.95)' : 'rgba(255, 255, 255, 0.85)';
+        g.lineWidth = isGolden ? 3.5 : 2.8;
+        drawTokenPath(g, def.shape, 0, 45.5);
         g.stroke();
 
         // Vector artwork
         g.save();
-        g.scale(1.12, 1.12);
+        g.scale(1.26, 1.26);
         def.draw(g);
         g.restore();
 
         // Specular top gloss
-        g.fillStyle = 'rgba(255,255,255,0.24)';
+        g.fillStyle = 'rgba(255, 255, 255, 0.28)';
         g.beginPath();
-        g.ellipse(-10, -24, 18, 8, -0.35, 0, Math.PI * 2);
+        g.ellipse(-12, -29, 22, 9, -0.32, 0, Math.PI * 2);
         g.fill();
 
-        SPRITES[def.id] = c;
+        // Golden 2x crown badge
+        if (isGolden) {
+          g.fillStyle = '#f59e0b';
+          g.strokeStyle = '#fffbeb';
+          g.lineWidth = 2;
+          g.beginPath();
+          g.roundRect(14, -48, 34, 20, 10);
+          g.fill();
+          g.stroke();
+          g.fillStyle = '#1c1208';
+          g.font = '900 12px sans-serif';
+          g.textAlign = 'center';
+          g.textBaseline = 'middle';
+          g.fillText('2×', 31, -38);
+        }
+        return c;
+      }
+
+      ITEM_DEFS.forEach(def => {
+        SPRITES[def.id] = buildItemSprite(def, false);
+        GOLD_SPRITES[def.id] = buildItemSprite(def, true);
       });
+
+      // Pre-render Luxury Mystery Gift Box Sprite
+      const MYSTERY_SPRITE = (() => {
+        const c = document.createElement('canvas');
+        c.width = 140; c.height = 140;
+        const g = c.getContext('2d');
+        g.translate(70, 68);
+        // Base 3D rim
+        g.fillStyle = '#3b2066';
+        g.beginPath(); g.roundRect(-48, -42, 96, 96, 22); g.fill();
+        // Box body
+        const grd = g.createLinearGradient(-44, -46, 44, 46);
+        grd.addColorStop(0, '#6d39b8');
+        grd.addColorStop(0.55, '#432078');
+        grd.addColorStop(1, '#261247');
+        g.fillStyle = grd;
+        g.beginPath(); g.roundRect(-48, -48, 96, 96, 22); g.fill();
+        // Gold ribbon cross
+        g.fillStyle = '#fbbf24';
+        g.fillRect(-9, -48, 18, 96);
+        g.fillRect(-48, -9, 96, 18);
+        // Center crest
+        g.fillStyle = '#1e1036';
+        g.strokeStyle = '#fde68a';
+        g.lineWidth = 3.5;
+        g.beginPath(); g.arc(0, 0, 23, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#fde68a';
+        g.font = '900 30px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('?', 0, 2);
+        return c;
+      })();
+
+      // Pre-render subtle woven suede carpet pattern tile for trunk interior
+      const CARPET_TILE = (() => {
+        const c = document.createElement('canvas');
+        c.width = 36; c.height = 36;
+        const g = c.getContext('2d');
+        g.fillStyle = '#251f1b';
+        g.fillRect(0, 0, 36, 36);
+        g.strokeStyle = 'rgba(255, 230, 198, 0.032)';
+        g.lineWidth = 1;
+        for (let i = 0; i < 36; i += 6) {
+          g.beginPath(); g.moveTo(i, 0); g.lineTo(i, 36); g.stroke();
+          g.beginPath(); g.moveTo(0, i); g.lineTo(36, i); g.stroke();
+        }
+        for (let i = 0; i < 42; i++) {
+          g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.06)';
+          g.fillRect((i * 17) % 36, (i * 29) % 36, 2, 2);
+        }
+        return c;
+      })();
+
+      // ===== 10 Handcrafted Themed Stages =====
+      const COOP_STAGES = [
+        { name: '第 1 关 · 城市近郊轻露营', shortName: '城市近郊轻露营', triplets: 8,  types: 6,  timeSec: 150, mystery: 0,  golden: 0, accent: '#ffb84d' },
+        { name: '第 2 关 · 溪畔咖啡下午茶', shortName: '溪畔咖啡下午茶', triplets: 12, types: 8,  timeSec: 180, mystery: 0,  golden: 1, accent: '#38e2b7' },
+        { name: '第 3 关 · 林间星空营地',   shortName: '林间星空营地',   triplets: 16, types: 10, timeSec: 210, mystery: 3,  golden: 1, accent: '#60a5fa' },
+        { name: '第 4 关 · 海滨日落野餐',   shortName: '海滨日落野餐',   triplets: 20, types: 12, timeSec: 240, mystery: 6,  golden: 1, accent: '#fb7185' },
+        { name: '第 5 关 · 湖光泛舟满载',   shortName: '湖光泛舟满载',   triplets: 24, types: 14, timeSec: 270, mystery: 8,  golden: 2, accent: '#2dd4bf' },
+        { name: '第 6 关 · 枫林深秋秘境',   shortName: '枫林深秋秘境',   triplets: 28, types: 16, timeSec: 300, mystery: 10, golden: 2, accent: '#f97316' },
+        { name: '第 7 关 · 雪山温泉之旅',   shortName: '雪山温泉之旅',   triplets: 32, types: 17, timeSec: 330, mystery: 12, golden: 2, accent: '#93c5fd' },
+        { name: '第 8 关 · 戈壁星河穿越',   shortName: '戈壁星河穿越',   triplets: 36, types: 19, timeSec: 360, mystery: 15, golden: 2, accent: '#fbbf24' },
+        { name: '第 9 关 · 极光营地狂欢',   shortName: '极光营地狂欢',   triplets: 40, types: 20, timeSec: 390, mystery: 18, golden: 3, accent: '#a78bfa' },
+        { name: '第 10 关 · 理想大满贯寻宝', shortName: '理想大满贯寻宝', triplets: 48, types: 22, timeSec: 450, mystery: 22, golden: 3, accent: '#fde047' }
+      ];
+
+      const VERSUS_TIERS = [
+        { label: '极速 · 36 件', triplets: 12, types: 10, timeSec: 150, mystery: 2, golden: 1 },
+        { label: '标准 · 54 件', triplets: 18, types: 14, timeSec: 210, mystery: 5, golden: 1 },
+        { label: '极限 · 72 件', triplets: 24, types: 18, timeSec: 270, mystery: 8, golden: 2 }
+      ];
+
+      // ===== Persistence (localStorage) =====
+      const SAVE_KEY = 'li_trunk_treasure_save_v2';
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.stars)) return parsed;
+          }
+        } catch (e) {}
+        return { stars: Array(COOP_STAGES.length).fill(0), bestScores: Array(COOP_STAGES.length).fill(0) };
+      }
+      let saveData = loadSave();
+      function persistSave() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      }
+      function totalStars() {
+        return saveData.stars.reduce((s, v) => s + (v || 0), 0);
+      }
 
       // ===== Trunk Board Instance =====
       class TrunkGame {
         constructor(id, dom) {
           this.id = id;
+          this.dom = dom;
           this.canvas = dom.canvas;
           this.ctx = dom.canvas.getContext('2d');
           this.trayEl = dom.tray;
+          this.shelfWrapEl = dom.shelfWrap;
+          this.shelfEl = dom.shelf;
           this.remainEl = dom.remain;
           this.scoreEl = dom.score;
           this.titleEl = dom.title;
           this.comboEl = dom.combo;
-          this.swirlBtn = dom.swirlBtn;
-          this.swirlSub = dom.swirlSub;
-          this.magnetBtn = dom.magnetBtn;
-          this.magnetSub = dom.magnetSub;
-          this.undoBtn = dom.undoBtn;
-          this.undoSub = dom.undoSub;
+          this.feverEl = dom.fever;
+          this.progEl = dom.prog;
 
           this.items = [];
           this.flying = [];
           this.particles = [];
           this.tray = [];
+          this.shelf = [];
+          this.totalItems = 24;
           this.score = 0;
           this.combo = 0;
           this.maxCombo = 0;
+          this.skillsUsed = 0;
           this.lastMatchT = 0;
           this.swirlCD = 0;
           this.swirlFX = 0;
           this.magnetLeft = 3;
+          this.stashLeft = 2;
           this.undoLeft = 3;
+          this.accentColor = '#ffb84d';
           this.finished = false;
           this.failed = false;
+          this._pattern = null;
 
           this.buildTraySlots();
           this.bindEvents();
@@ -1044,8 +2087,9 @@
           for (let i = 0; i < 7; i++) {
             const s = document.createElement('div');
             s.className = 'slot';
+            s.dataset.idx = String(i + 1);
             const cv = document.createElement('canvas');
-            cv.width = 64; cv.height = 64;
+            cv.width = 72; cv.height = 72;
             s.appendChild(cv);
             this.trayEl.appendChild(s);
             this.slotEls.push({ box: s, canvas: cv, ctx: cv.getContext('2d') });
@@ -1062,64 +2106,117 @@
             this.pickAt(nx, ny);
           });
 
-          this.swirlBtn.addEventListener('click', () => this.useSwirl());
-          this.magnetBtn.addEventListener('click', () => this.useMagnet());
-          this.undoBtn.addEventListener('click', () => this.useUndo());
+          const wire = (btns, fn) => btns.forEach(b => b && b.addEventListener('click', fn));
+          wire(this.dom.swirlBtns, () => this.useSwirl());
+          wire(this.dom.magnetBtns, () => this.useMagnet());
+          wire(this.dom.stashBtns, () => this.useStash());
+          wire(this.dom.undoBtns, () => this.useUndo());
         }
 
-        setup(tripletList, skillUses = 3) {
+        setup(config, seed) {
+          const rng = createRng(seed);
           this.items = [];
           this.flying = [];
           this.particles = [];
           this.tray = [];
+          this.shelf = [];
           this.combo = 0;
+          this.skillsUsed = 0;
           this.swirlCD = 0;
           this.swirlFX = 0;
-          this.magnetLeft = skillUses;
-          this.undoLeft = skillUses;
+          this.magnetLeft = config.magnetUses ?? 3;
+          this.stashLeft = config.stashUses ?? 2;
+          this.undoLeft = config.undoUses ?? 3;
+          this.accentColor = config.accent || '#ffb84d';
           this.finished = false;
           this.failed = false;
 
-          // Build exact triplets so every single board is 100% solvable!
+          // Build exact solvable triplets
           const pool = [];
-          tripletList.forEach(typeId => {
-            pool.push(typeId, typeId, typeId);
+          const goldenIndices = new Set();
+          const gCount = Math.min(config.golden || 0, config.triplets.length);
+          for (let g = 0; g < gCount; g++) goldenIndices.add(g);
+
+          config.triplets.forEach((typeId, tIdx) => {
+            const isGolden = goldenIndices.has(tIdx);
+            pool.push({ type: typeId, golden: isGolden }, { type: typeId, golden: isGolden }, { type: typeId, golden: isGolden });
           });
-          // Shuffle deterministically or randomly
+
+          // Deterministic Fisher-Yates shuffle
           for (let i = pool.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
+            const j = Math.floor(rng() * (i + 1));
             [pool[i], pool[j]] = [pool[j], pool[i]];
           }
 
           const total = pool.length;
-          const baseRadius = total > 54 ? 0.056 : (total > 33 ? 0.064 : 0.074);
+          this.totalItems = total;
 
-          pool.forEach((typeId, idx) => {
-            // Layered elliptical pile inside the trunk
-            const ang = Math.random() * Math.PI * 2;
-            const dist = Math.sqrt(Math.random()) * 0.34;
-            const x = 0.5 + Math.cos(ang) * dist * 1.15;
-            const y = 0.5 + Math.sin(ang) * dist * 0.92;
+          // Responsive item sizing so Stage 1 (24) looks lush and Stage 10 (144) stays legible
+          let baseRadius = 0.072;
+          if (total >= 120) baseRadius = 0.050;
+          else if (total >= 84) baseRadius = 0.054;
+          else if (total >= 60) baseRadius = 0.059;
+          else if (total >= 36) baseRadius = 0.066;
+
+          // Assign mystery boxes primarily to lower-to-mid z layers (not golden)
+          const mysteryQuota = config.mystery || 0;
+          let mysteryAssigned = 0;
+
+          pool.forEach((entry, idx) => {
+            // Layered organic trunk distribution respecting side wheel wells
+            const layerRatio = idx / Math.max(1, total - 1);
+            const spreadX = 0.36 - layerRatio * 0.05;
+            const spreadY = 0.34 - layerRatio * 0.04;
+            const ang = rng() * Math.PI * 2;
+            const dist = Math.sqrt(rng());
+            let x = 0.5 + Math.cos(ang) * dist * spreadX;
+            let y = 0.51 + Math.sin(ang) * dist * spreadY;
+            x = Math.max(0.12, Math.min(0.88, x));
+            y = Math.max(0.16, Math.min(0.85, y));
+
+            const shouldWrap = !entry.golden && mysteryAssigned < mysteryQuota && idx < total * 0.82 && (rng() < 0.38 || (total * 0.82 - idx) <= (mysteryQuota - mysteryAssigned));
+            if (shouldWrap) mysteryAssigned++;
+
             this.items.push({
               uid: idx,
-              type: typeId,
-              x: Math.max(0.11, Math.min(0.89, x)),
-              y: Math.max(0.14, Math.min(0.86, y)),
-              vx: (Math.random() - 0.5) * 0.004,
-              vy: (Math.random() - 0.5) * 0.004,
-              angle: (Math.random() - 0.5) * 0.9,
+              type: entry.type,
+              golden: entry.golden,
+              mystery: shouldWrap,
+              x, y,
+              vx: (rng() - 0.5) * 0.0025,
+              vy: (rng() - 0.5) * 0.0025,
+              // Constrained ±22° rotation so silhouettes stay instantly readable
+              angle: (rng() - 0.5) * 0.76,
               vAngle: 0,
               r: baseRadius,
-              z: idx // higher z renders on top
+              z: idx,
+              occluded: 0
             });
           });
 
+          this.recomputeOcclusion();
           this.syncUI();
         }
 
+        recomputeOcclusion() {
+          const n = this.items.length;
+          for (let i = 0; i < n; i++) this.items[i].occluded = 0;
+          for (let i = 0; i < n; i++) {
+            const a = this.items[i];
+            for (let j = 0; j < n; j++) {
+              if (i === j) continue;
+              const b = this.items[j];
+              if (b.z <= a.z) continue;
+              const d = Math.hypot((b.x - a.x) * 1.35, b.y - a.y);
+              const coverR = (a.r + b.r) * 0.76;
+              if (d < coverR) {
+                a.occluded = Math.min(1, a.occluded + (1 - d / coverR) * 0.9);
+              }
+            }
+          }
+        }
+
         pickAt(nx, ny) {
-          if (this.tray.length >= 7) return;
-          // Search from topmost z downward
           const sorted = [...this.items].sort((a, b) => b.z - a.z);
           const rect = this.canvas.getBoundingClientRect();
           const aspect = rect.width / Math.max(1, rect.height);
@@ -1128,7 +2225,7 @@
           for (const it of sorted) {
             const dx = (nx - it.x) * aspect;
             const dy = ny - it.y;
-            const hitR = it.r * 1.08;
+            const hitR = it.r * 1.12;
             if (dx * dx + dy * dy <= hitR * hitR) {
               picked = it;
               break;
@@ -1136,6 +2233,18 @@
           }
           if (!picked) return;
 
+          // If tapped item is a Mystery Box, unwrap it in place with a sparkle burst & bonus!
+          if (picked.mystery) {
+            picked.mystery = false;
+            this.score += 30;
+            audio.playUnwrap();
+            this.spawnPop(picked.x, picked.y, '#c084fc', 14);
+            this.showComboToast('盲盒揭晓 +30');
+            this.syncUI();
+            return;
+          }
+
+          if (this.tray.length >= 7) return;
           audio.playPick();
           this.removeFromPileAndInsert(picked);
         }
@@ -1145,34 +2254,61 @@
           if (idx === -1) return;
           this.items.splice(idx, 1);
 
-          // Gentle jostle to neighboring items
+          // Gentle jostle to neighbors
           for (const other of this.items) {
             const dx = other.x - item.x, dy = other.y - item.y;
             const d = Math.hypot(dx, dy);
             if (d < 0.16 && d > 0.001) {
-              other.vx += (dx / d) * 0.003;
-              other.vy += (dy / d) * 0.003;
-              other.vAngle += (Math.random() - 0.5) * 0.05;
+              other.vx += (dx / d) * 0.0028;
+              other.vy += (dy / d) * 0.0028;
+              other.vAngle += (Math.random() - 0.5) * 0.035;
             }
           }
 
-          // Flying arc visual toward bottom tray
-          this.flying.push({
+          this.insertIntoTray({
             type: item.type,
-            sx: item.x, sy: item.y,
-            tx: 0.25 + (this.tray.length / 7) * 0.5, ty: 0.98,
-            t: 0
+            golden: !!item.golden,
+            r: item.r,
+            fromX: item.x,
+            fromY: item.y
           });
+          this.recomputeOcclusion();
+        }
 
-          // Insert grouped next to existing same-type items in tray
+        insertIntoTray(entry) {
+          // Determine grouped insertion index
           let insertAt = this.tray.length;
           for (let i = this.tray.length - 1; i >= 0; i--) {
-            if (this.tray[i].type === item.type) {
+            if (this.tray[i].type === entry.type) {
               insertAt = i + 1;
               break;
             }
           }
-          this.tray.splice(insertAt, 0, { type: item.type, originX: item.x, originY: item.y, r: item.r });
+
+          if (entry.fromX !== undefined) {
+            this.flying.push({
+              type: entry.type,
+              golden: entry.golden,
+              sx: entry.fromX, sy: entry.fromY,
+              tx: 0.22 + (insertAt / 7) * 0.56, ty: 0.98,
+              t: 0
+            });
+          }
+
+          this.tray.splice(insertAt, 0, {
+            type: entry.type,
+            golden: entry.golden,
+            r: entry.r || 0.062
+          });
+
+          // Bounce animation on landed slot
+          const landedSlot = this.slotEls[Math.min(6, insertAt)];
+          if (landedSlot) {
+            landedSlot.box.classList.remove('just-landed');
+            void landedSlot.box.offsetWidth;
+            landedSlot.box.classList.add('just-landed');
+          }
+
           this.checkTrayMatch();
           this.syncUI();
         }
@@ -1186,6 +2322,24 @@
           }
 
           if (matchedType) {
+            const matchedIndices = [];
+            let hasGolden = false;
+            this.tray.forEach((t, i) => {
+              if (t.type === matchedType && matchedIndices.length < 3) {
+                matchedIndices.push(i);
+                if (t.golden) hasGolden = true;
+              }
+            });
+
+            // Flash matched slots briefly
+            matchedIndices.forEach(i => {
+              const sl = this.slotEls[i];
+              if (sl) {
+                sl.box.classList.add('match-flash');
+                setTimeout(() => sl.box.classList.remove('match-flash'), 240);
+              }
+            });
+
             let removed = 0;
             this.tray = this.tray.filter(t => {
               if (t.type === matchedType && removed < 3) { removed++; return false; }
@@ -1193,18 +2347,34 @@
             });
 
             const now = performance.now();
-            if (now - this.lastMatchT < 3600) this.combo++;
+            if (now - this.lastMatchT < 4000) this.combo++;
             else this.combo = 1;
             this.lastMatchT = now;
             if (this.combo > this.maxCombo) this.maxCombo = this.combo;
 
-            const pts = 120 + (this.combo - 1) * 45;
+            let pts = 120 + (this.combo - 1) * 50;
+            if (hasGolden) {
+              pts *= 2;
+              if (timerEnabled && currentMode === 'coop') {
+                remainSec += 5;
+                updateTimerLabel();
+              }
+            }
             this.score += pts;
-            audio.playMatch(this.combo);
-            this.spawnPop(0.5, 0.85, '#ffb84d', 16);
-            this.showComboToast(this.combo >= 2 ? `🔥 ${this.combo} 连消！+${pts}` : `✨ 三消成功 +${pts}`);
+            audio.playMatch(this.combo, hasGolden);
+            this.spawnPop(0.5, 0.88, hasGolden ? '#fde047' : '#ffb84d', hasGolden ? 26 : 16);
 
-            if (this.items.length === 0 && this.tray.length === 0) {
+            if (hasGolden) {
+              this.showComboToast(`鎏金双倍 +${pts}${timerEnabled && currentMode === 'coop' ? ' · +5s' : ''}`);
+            } else if (this.combo >= 3) {
+              this.showComboToast(`燃动 ${this.combo} 连消！+${pts}`);
+            } else if (this.combo === 2) {
+              this.showComboToast(`2 连消！+${pts}`);
+            } else {
+              this.showComboToast(`三消成功 +${pts}`);
+            }
+
+            if (this.items.length === 0 && this.tray.length === 0 && this.shelf.length === 0) {
               this.finished = true;
               onTrunkEvent(this.id, 'cleared');
             }
@@ -1216,44 +2386,95 @@
         }
 
         useSwirl() {
-          if (paused || this.finished || this.failed || this.swirlCD > 0) return;
+          if (paused || this.finished || this.failed || this.swirlCD > 0 || this.items.length === 0) return;
           audio.playSwirl();
-          this.swirlCD = 240; // ~4 sec cooldown
-          this.swirlFX = 32;
+          this.swirlCD = 240; // 4 sec cooldown
+          this.swirlFX = 38;
           const maxZ = this.items.length;
+          let unwrapped = 0;
           this.items.forEach(it => {
-            const ang = Math.atan2(it.y - 0.5, it.x - 0.5) + 1.35;
-            const spd = 0.014 + Math.random() * 0.012;
+            const ang = Math.atan2(it.y - 0.5, it.x - 0.5) + 1.45;
+            const spd = 0.015 + Math.random() * 0.013;
             it.vx = Math.cos(ang) * spd;
             it.vy = Math.sin(ang) * spd;
-            it.vAngle = (Math.random() - 0.5) * 0.25;
+            it.vAngle = (Math.random() - 0.5) * 0.14;
             it.z = Math.floor(Math.random() * maxZ * 2);
+            if (it.mystery && unwrapped < 3) {
+              it.mystery = false;
+              unwrapped++;
+            }
           });
-          this.showComboToast('🌪 旋风翻堆 · 底层好物浮现！');
+          this.spawnPop(0.5, 0.5, '#ffd166', 20);
+          this.recomputeOcclusion();
+          this.showComboToast(unwrapped > 0 ? `旋风翻堆 · 揭开 ${unwrapped} 个盲盒` : '旋风翻堆 · 底层好物浮现');
           this.syncUI();
         }
 
         useMagnet() {
-          if (paused || this.finished || this.failed || this.magnetLeft <= 0 || this.items.length === 0) return;
-          // Prefer completing a pair already in tray, else pick any triplet type from pile
+          if (paused || this.finished || this.failed || this.magnetLeft <= 0) return;
+          const allRemaining = [...this.items];
+          if (allRemaining.length === 0 && this.shelf.length === 0) return;
+
           const counts = {};
           this.tray.forEach(t => counts[t.type] = (counts[t.type] || 0) + 1);
           let targetType = null;
+          // Priority 1: complete a pair already in tray
           for (const [k, v] of Object.entries(counts)) {
             if (v === 2) { targetType = k; break; }
           }
+          // Priority 2: complete a single in tray if room allows
           if (!targetType && this.tray.length > 0 && this.tray.length <= 5) {
             targetType = this.tray[0].type;
           }
-          if (!targetType) targetType = this.items[0].type;
+          // Priority 3: any triplet in trunk
+          if (!targetType && allRemaining.length > 0) {
+            targetType = allRemaining[0].type;
+          }
+          if (!targetType) return;
 
           const need = 3 - (counts[targetType] || 0);
-          const matches = this.items.filter(it => it.type === targetType).slice(0, need);
-          if (matches.length === 0 || this.tray.length + matches.length > 7 + (matches.length === need ? 3 : 0)) return;
+          const fromShelf = [];
+          for (let i = this.shelf.length - 1; i >= 0 && fromShelf.length < need; i--) {
+            if (this.shelf[i].type === targetType) fromShelf.push(this.shelf.splice(i, 1)[0]);
+          }
+          const stillNeed = need - fromShelf.length;
+          const fromPile = this.items.filter(it => it.type === targetType).slice(0, stillNeed);
+          if (fromShelf.length + fromPile.length === 0) return;
 
           this.magnetLeft--;
+          this.skillsUsed++;
           audio.playPick();
-          matches.forEach(m => this.removeFromPileAndInsert(m));
+          fromShelf.forEach(s => this.insertIntoTray({ type: s.type, golden: s.golden, r: s.r }));
+          fromPile.forEach(m => {
+            m.mystery = false;
+            this.removeFromPileAndInsert(m);
+          });
+          this.syncUI();
+        }
+
+        useStash() {
+          if (paused || this.finished || this.failed || this.stashLeft <= 0 || this.tray.length === 0 || this.shelf.length >= 3) return;
+          const space = 3 - this.shelf.length;
+          const take = Math.min(space, this.tray.length);
+          if (take <= 0) return;
+          this.stashLeft--;
+          this.skillsUsed++;
+          audio.playPick();
+          for (let i = 0; i < take; i++) {
+            const moved = this.tray.shift();
+            if (moved) this.shelf.push(moved);
+          }
+          this.showComboToast(`已移出 ${take} 件至暂存区`);
+          this.syncUI();
+        }
+
+        pickFromShelf(index) {
+          if (paused || this.finished || this.failed || this.tray.length >= 7) return;
+          const item = this.shelf[index];
+          if (!item) return;
+          this.shelf.splice(index, 1);
+          audio.playPick();
+          this.insertIntoTray({ type: item.type, golden: item.golden, r: item.r });
           this.syncUI();
         }
 
@@ -1261,28 +2482,33 @@
           if (paused || this.finished || this.failed || this.undoLeft <= 0 || this.tray.length === 0) return;
           const popped = this.tray.pop();
           this.undoLeft--;
+          this.skillsUsed++;
           audio.playPick();
           const topZ = this.items.reduce((m, it) => Math.max(m, it.z), 0) + 1;
           this.items.push({
             uid: Math.random(),
             type: popped.type,
-            x: 0.5 + (Math.random() - 0.5) * 0.35,
-            y: 0.5 + (Math.random() - 0.5) * 0.3,
-            vx: (Math.random() - 0.5) * 0.008,
-            vy: -0.008,
-            angle: (Math.random() - 0.5) * 0.6,
-            vAngle: (Math.random() - 0.5) * 0.08,
-            r: popped.r || 0.064,
-            z: topZ
+            golden: popped.golden,
+            mystery: false,
+            x: 0.5 + (Math.random() - 0.5) * 0.32,
+            y: 0.52 + (Math.random() - 0.5) * 0.24,
+            vx: (Math.random() - 0.5) * 0.007,
+            vy: -0.007,
+            angle: (Math.random() - 0.5) * 0.45,
+            vAngle: (Math.random() - 0.5) * 0.05,
+            r: popped.r || 0.062,
+            z: topZ,
+            occluded: 0
           });
+          this.recomputeOcclusion();
           this.syncUI();
         }
 
-        spawnPop(x, y, color, count = 12) {
+        spawnPop(x, y, color, count = 14) {
           for (let i = 0; i < count; i++) {
             const a = Math.random() * Math.PI * 2;
-            const sp = 0.004 + Math.random() * 0.01;
-            this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color, r: 3 + Math.random() * 4 });
+            const sp = 0.004 + Math.random() * 0.011;
+            this.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, color, r: 3 + Math.random() * 4.5 });
           }
         }
 
@@ -1290,32 +2516,91 @@
           this.comboEl.textContent = msg;
           this.comboEl.classList.add('show');
           clearTimeout(this._cTimer);
-          this._cTimer = setTimeout(() => this.comboEl.classList.remove('show'), 1050);
+          this._cTimer = setTimeout(() => this.comboEl.classList.remove('show'), 1100);
+        }
+
+        clearedCount() {
+          return Math.max(0, this.totalItems - this.items.length - this.tray.length - this.shelf.length);
         }
 
         syncUI() {
-          this.remainEl.textContent = this.items.length;
+          const leftTotal = this.items.length + this.shelf.length;
+          const pct = Math.round((this.clearedCount() / Math.max(1, this.totalItems)) * 100);
+
+          this.remainEl.textContent = leftTotal;
           this.scoreEl.textContent = this.score.toLocaleString();
+          if (this.progEl) this.progEl.style.width = `${pct}%`;
+
+          if (this.feverEl) {
+            const isFever = this.combo >= 3 && (performance.now() - this.lastMatchT < 4200);
+            this.feverEl.style.display = isFever ? 'inline-flex' : 'none';
+            if (isFever) this.feverEl.textContent = `连消燃动 ×${this.combo}`;
+          }
+
+          // Sync Panoramic Wing (Trunk 1 Co-op)
+          if (this.id === 0) {
+            document.getElementById('w1-remain').textContent = leftTotal;
+            document.getElementById('w1-score').textContent = this.score.toLocaleString();
+            document.getElementById('w1-prog').style.width = `${pct}%`;
+            document.getElementById('w1-combo').textContent = `×${this.combo}`;
+          }
+
+          // Sync Versus race progress bar
+          if (currentMode === 'versus') {
+            if (this.id === 0) {
+              document.getElementById('vr-p1-bar').style.width = `${pct}%`;
+              document.getElementById('vr-p1-pct').textContent = `${pct}%`;
+            } else {
+              document.getElementById('vr-p2-bar').style.width = `${pct}%`;
+              document.getElementById('vr-p2-pct').textContent = `${pct}%`;
+            }
+          }
+
+          // Tray caution & danger alerts
+          this.trayEl.classList.toggle('caution', this.tray.length === 5);
           this.trayEl.classList.toggle('danger', this.tray.length >= 6);
 
           for (let i = 0; i < 7; i++) {
             const slot = this.slotEls[i];
             const item = this.tray[i];
-            slot.ctx.clearRect(0, 0, 64, 64);
+            slot.ctx.clearRect(0, 0, 72, 72);
             if (item) {
               slot.box.classList.add('filled');
-              slot.ctx.drawImage(SPRITES[item.type], 4, 4, 56, 56);
+              const spr = item.golden ? GOLD_SPRITES[item.type] : SPRITES[item.type];
+              slot.ctx.drawImage(spr, 3, 3, 66, 66);
             } else {
               slot.box.classList.remove('filled');
             }
           }
 
-          this.swirlBtn.disabled = this.swirlCD > 0;
-          this.swirlSub.textContent = this.swirlCD > 0 ? `冷却 ${Math.ceil(this.swirlCD / 60)}s` : '随时颠锅';
-          this.magnetBtn.disabled = this.magnetLeft <= 0;
-          this.magnetSub.textContent = `剩 ${this.magnetLeft} 次`;
-          this.undoBtn.disabled = this.undoLeft <= 0 || this.tray.length === 0;
-          this.undoSub.textContent = `剩 ${this.undoLeft} 次`;
+          // Render Staging Shelf
+          this.shelfWrapEl.classList.toggle('has-items', this.shelf.length > 0);
+          this.shelfEl.innerHTML = '';
+          this.shelf.forEach((item, idx) => {
+            const cell = document.createElement('button');
+            cell.className = 'shelf-slot';
+            cell.type = 'button';
+            const cv = document.createElement('canvas');
+            cv.width = 64; cv.height = 64;
+            const g = cv.getContext('2d');
+            g.drawImage(item.golden ? GOLD_SPRITES[item.type] : SPRITES[item.type], 2, 2, 60, 60);
+            cell.appendChild(cv);
+            cell.addEventListener('click', () => this.pickFromShelf(idx));
+            this.shelfEl.appendChild(cell);
+          });
+
+          const swirlTxt = this.swirlCD > 0 ? `冷却 ${Math.ceil(this.swirlCD / 60)}s` : '随时颠锅';
+          this.dom.swirlBtns.forEach(b => b && (b.disabled = this.swirlCD > 0));
+          this.dom.swirlSubs.forEach(s => s && (s.textContent = swirlTxt));
+
+          this.dom.magnetBtns.forEach(b => b && (b.disabled = this.magnetLeft <= 0));
+          this.dom.magnetSubs.forEach(s => s && (s.textContent = `剩 ${this.magnetLeft} 次`));
+
+          this.dom.stashBtns.forEach(b => b && (b.disabled = this.stashLeft <= 0 || this.tray.length === 0 || this.shelf.length >= 3));
+          this.dom.stashSubs.forEach(s => s && (s.textContent = `剩 ${this.stashLeft} 次`));
+
+          this.dom.undoBtns.forEach(b => b && (b.disabled = this.undoLeft <= 0 || this.tray.length === 0));
+          this.dom.undoSubs.forEach(s => s && (s.textContent = `剩 ${this.undoLeft} 次`));
         }
 
         step() {
@@ -1325,53 +2610,204 @@
           }
           if (this.swirlFX > 0) this.swirlFX--;
 
-          // Soft physics settling inside elliptical trunk
+          let moved = false;
           for (let i = 0; i < this.items.length; i++) {
             const a = this.items[i];
-            // Gentle inward centering pull
-            a.vx += (0.5 - a.x) * 0.00028;
-            a.vy += (0.5 - a.y) * 0.00028;
+            a.vx += (0.5 - a.x) * 0.00024;
+            a.vy += (0.51 - a.y) * 0.00024;
 
-            // Soft overlap push between nearby items on similar z-depth
             for (let j = i + 1; j < this.items.length; j++) {
               const b = this.items[j];
               const dx = b.x - a.x, dy = b.y - a.y;
               const d = Math.hypot(dx, dy);
-              const minD = (a.r + b.r) * 0.52;
+              const minD = (a.r + b.r) * 0.56;
               if (d < minD && d > 0.0005) {
-                const push = (minD - d) * 0.045;
+                const push = (minD - d) * 0.042;
                 const nx = dx / d, ny = dy / d;
                 a.vx -= nx * push; a.vy -= ny * push;
                 b.vx += nx * push; b.vy += ny * push;
               }
             }
 
-            a.vx *= 0.89;
-            a.vy *= 0.89;
-            a.vAngle *= 0.90;
+            a.vx *= 0.88;
+            a.vy *= 0.88;
+            a.vAngle *= 0.88;
             a.x += a.vx;
             a.y += a.vy;
-            a.angle += a.vAngle;
+            a.angle = Math.max(-0.42, Math.min(0.42, a.angle + a.vAngle));
 
-            // Keep inside padded trunk bounds
-            const padX = 0.085, padY = 0.115;
-            if (a.x < padX) { a.x = padX; a.vx = Math.abs(a.vx) * 0.6; }
-            if (a.x > 1 - padX) { a.x = 1 - padX; a.vx = -Math.abs(a.vx) * 0.6; }
-            if (a.y < padY) { a.y = padY; a.vy = Math.abs(a.vy) * 0.6; }
-            if (a.y > 1 - padY) { a.y = 1 - padY; a.vy = -Math.abs(a.vy) * 0.6; }
+            if (Math.abs(a.vx) > 0.0004 || Math.abs(a.vy) > 0.0004) moved = true;
+
+            const padX = 0.095, padY = 0.135;
+            if (a.x < padX) { a.x = padX; a.vx = Math.abs(a.vx) * 0.55; }
+            if (a.x > 1 - padX) { a.x = 1 - padX; a.vx = -Math.abs(a.vx) * 0.55; }
+            if (a.y < padY) { a.y = padY; a.vy = Math.abs(a.vy) * 0.55; }
+            if (a.y > 1 - padY) { a.y = 1 - padY; a.vy = -Math.abs(a.vy) * 0.55; }
+          }
+          if (moved && (this.swirlFX > 0 || (performance.now() | 0) % 4 === 0)) {
+            this.recomputeOcclusion();
           }
 
-          // Update flying items
           for (let i = this.flying.length - 1; i >= 0; i--) {
-            this.flying[i].t += 0.11;
+            this.flying[i].t += 0.115;
             if (this.flying[i].t >= 1) this.flying.splice(i, 1);
           }
 
-          // Update particles
           for (let i = this.particles.length - 1; i >= 0; i--) {
             const p = this.particles[i];
             p.x += p.vx; p.y += p.vy; p.life -= 0.032;
             if (p.life <= 0) this.particles.splice(i, 1);
+          }
+        }
+
+        drawTrunkInterior(ctx, tw, th, dpr) {
+          if (!this._pattern) this._pattern = ctx.createPattern(CARPET_TILE, 'repeat');
+
+          // Outer dark chassis recess
+          ctx.fillStyle = '#120f0d';
+          ctx.fillRect(0, 0, tw, th);
+
+          // Perspective SUV Cargo Floor Trapezoid
+          const topInset = Math.min(tw * 0.055, 58 * dpr);
+          const sidePad = 14 * dpr;
+          const topPad = 12 * dpr;
+          const sillH = 20 * dpr;
+          const botY = th - sillH;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(sidePad + topInset, topPad);
+          ctx.lineTo(tw - sidePad - topInset, topPad);
+          ctx.lineTo(tw - sidePad, botY);
+          ctx.lineTo(sidePad, botY);
+          ctx.closePath();
+          ctx.clip();
+
+          // Warm suede carpet fill + overhead warm cabin dome light
+          ctx.fillStyle = this._pattern || '#241e1a';
+          ctx.fillRect(0, 0, tw, th);
+
+          const dome = ctx.createRadialGradient(tw * 0.5, th * 0.42, tw * 0.05, tw * 0.5, th * 0.5, Math.max(tw, th) * 0.65);
+          dome.addColorStop(0, 'rgba(255, 224, 178, 0.13)');
+          dome.addColorStop(0.55, 'rgba(60, 44, 34, 0.05)');
+          dome.addColorStop(1, 'rgba(8, 6, 5, 0.58)');
+          ctx.fillStyle = dome;
+          ctx.fillRect(0, 0, tw, th);
+
+          // Subtle cargo mat fold-lines & quilted luxury stitching
+          ctx.strokeStyle = 'rgba(255, 220, 170, 0.08)';
+          ctx.lineWidth = 1.5 * dpr;
+          for (let r = 1; r <= 3; r++) {
+            const yy = topPad + ((botY - topPad) * r) / 4;
+            ctx.beginPath();
+            ctx.moveTo(sidePad, yy);
+            ctx.lineTo(tw - sidePad, yy);
+            ctx.stroke();
+          }
+
+          // Subtle embossed luxury emblem on back seat carpet
+          ctx.fillStyle = 'rgba(255, 224, 176, 0.11)';
+          ctx.font = `800 ${Math.round(11 * dpr)}px -apple-system, sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillText('LI AUTO · LUXURY CARGO', tw * 0.5, topPad + 20 * dpr);
+
+          // Sculpted Left & Right Wheel-Well Trim Arches
+          const archW = Math.min(tw * 0.065, 52 * dpr);
+          const archTop = topPad + (botY - topPad) * 0.14;
+          const archBot = topPad + (botY - topPad) * 0.68;
+
+          const drawArch = (isRight) => {
+            ctx.save();
+            const grad = ctx.createLinearGradient(isRight ? tw - sidePad - archW : sidePad, 0, isRight ? tw - sidePad : sidePad + archW, 0);
+            if (!isRight) {
+              grad.addColorStop(0, '#161210');
+              grad.addColorStop(0.7, '#2d241e');
+              grad.addColorStop(1, 'rgba(45, 36, 30, 0)');
+            } else {
+              grad.addColorStop(0, 'rgba(45, 36, 30, 0)');
+              grad.addColorStop(0.3, '#2d241e');
+              grad.addColorStop(1, '#161210');
+            }
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            if (!isRight) {
+              ctx.moveTo(sidePad, archTop);
+              ctx.quadraticCurveTo(sidePad + archW * 1.15, (archTop + archBot) * 0.5, sidePad, archBot);
+            } else {
+              ctx.moveTo(tw - sidePad, archTop);
+              ctx.quadraticCurveTo(tw - sidePad - archW * 1.15, (archTop + archBot) * 0.5, tw - sidePad, archBot);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.restore();
+          };
+          drawArch(false);
+          drawArch(true);
+
+          // Warm Side Ambient LED Light Strips (glows stronger during Fever combo!)
+          const isFever = this.combo >= 3 && (performance.now() - this.lastMatchT < 4200);
+          const glowAlpha = isFever ? 0.55 + 0.2 * Math.sin(performance.now() * 0.01) : 0.34;
+          const ledColor = isFever ? '#ffb84d' : this.accentColor;
+
+          ctx.save();
+          ctx.strokeStyle = ledColor;
+          ctx.globalAlpha = glowAlpha;
+          ctx.lineWidth = 3 * dpr;
+          ctx.shadowColor = ledColor;
+          ctx.shadowBlur = 14 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(sidePad + topInset * 0.72, topPad + 24 * dpr);
+          ctx.lineTo(sidePad + 12 * dpr, botY - 26 * dpr);
+          ctx.moveTo(tw - sidePad - topInset * 0.72, topPad + 24 * dpr);
+          ctx.lineTo(tw - sidePad - 12 * dpr, botY - 26 * dpr);
+          ctx.stroke();
+          ctx.restore();
+
+          // 4 Brushed-Aluminum Tie-Down D-Rings
+          const drawHook = (hx, hy) => {
+            ctx.strokeStyle = 'rgba(218, 210, 200, 0.32)';
+            ctx.lineWidth = 2 * dpr;
+            ctx.beginPath();
+            ctx.roundRect(hx - 6 * dpr, hy - 4 * dpr, 12 * dpr, 8 * dpr, 3 * dpr);
+            ctx.stroke();
+          };
+          drawHook(sidePad + topInset + 18 * dpr, topPad + 18 * dpr);
+          drawHook(tw - sidePad - topInset - 18 * dpr, topPad + 18 * dpr);
+          drawHook(sidePad + 22 * dpr, botY - 16 * dpr);
+          drawHook(tw - sidePad - 22 * dpr, botY - 16 * dpr);
+
+          ctx.restore();
+
+          // Trunk interior rim outline
+          ctx.save();
+          ctx.strokeStyle = 'rgba(235, 198, 138, 0.24)';
+          ctx.lineWidth = 2 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(sidePad + topInset, topPad);
+          ctx.lineTo(tw - sidePad - topInset, topPad);
+          ctx.lineTo(tw - sidePad, botY);
+          ctx.lineTo(sidePad, botY);
+          ctx.closePath();
+          ctx.stroke();
+          ctx.restore();
+
+          // Brushed-Aluminum Tailgate Scuff Plate Sill along bottom
+          const sillGrad = ctx.createLinearGradient(0, botY, 0, th);
+          sillGrad.addColorStop(0, '#3a3430');
+          sillGrad.addColorStop(0.35, '#59514b');
+          sillGrad.addColorStop(0.7, '#2f2a26');
+          sillGrad.addColorStop(1, '#191614');
+          ctx.fillStyle = sillGrad;
+          ctx.fillRect(0, botY, tw, sillH);
+
+          // Metallic scuff grip ribs
+          ctx.strokeStyle = 'rgba(255, 245, 230, 0.14)';
+          ctx.lineWidth = 1.2 * dpr;
+          for (let gx = tw * 0.22; gx <= tw * 0.78; gx += 18 * dpr) {
+            ctx.beginPath();
+            ctx.moveTo(gx, botY + 5 * dpr);
+            ctx.lineTo(gx, th - 5 * dpr);
+            ctx.stroke();
           }
         }
 
@@ -1388,81 +2824,86 @@
           const ctx = this.ctx;
           ctx.clearRect(0, 0, tw, th);
 
-          // Draw cozy trunk interior rug & stitching
-          ctx.save();
-          const pad = 16 * dpr;
-          ctx.fillStyle = 'rgba(18, 24, 42, 0.72)';
-          ctx.strokeStyle = 'rgba(255, 198, 110, 0.25)';
-          ctx.lineWidth = 2.5 * dpr;
-          ctx.beginPath();
-          ctx.roundRect(pad, pad, tw - pad * 2, th - pad * 2, 24 * dpr);
-          ctx.fill();
-          ctx.stroke();
+          // 1. Luxury Car Trunk Interior
+          this.drawTrunkInterior(ctx, tw, th, dpr);
 
-          ctx.setLineDash([7 * dpr, 7 * dpr]);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
-          ctx.lineWidth = 1.5 * dpr;
-          ctx.beginPath();
-          ctx.roundRect(pad + 10 * dpr, pad + 10 * dpr, tw - (pad + 10 * dpr) * 2, th - (pad + 10 * dpr) * 2, 18 * dpr);
-          ctx.stroke();
-          ctx.restore();
-
-          // Swirl golden wind vortex visual
+          // 2. Swirl Golden Vortex Effect
           if (this.swirlFX > 0) {
             ctx.save();
             ctx.translate(tw / 2, th / 2);
-            ctx.rotate((32 - this.swirlFX) * 0.25);
-            ctx.globalAlpha = (this.swirlFX / 32) * 0.5;
+            ctx.rotate((38 - this.swirlFX) * 0.26);
+            ctx.globalAlpha = (this.swirlFX / 38) * 0.56;
             ctx.strokeStyle = '#ffd166';
             ctx.lineWidth = 4 * dpr;
-            for (let k = 0; k < 3; k++) {
+            for (let k = 0; k < 4; k++) {
               ctx.beginPath();
-              ctx.arc(0, 0, (45 + k * 55) * dpr, k * 2, k * 2 + 2.4);
+              ctx.arc(0, 0, (42 + k * 48) * dpr, k * 1.6, k * 1.6 + 2.3);
               ctx.stroke();
             }
             ctx.restore();
           }
 
-          // Render items sorted bottom-to-top by z
+          // 3. Render 3D Stacked Items sorted bottom-to-top by z
           const sorted = [...this.items].sort((a, b) => a.z - b.z);
           const minDim = Math.min(tw, th);
           const maxZ = Math.max(1, sorted.length);
+          const nowT = performance.now() * 0.004;
 
           for (let i = 0; i < sorted.length; i++) {
             const it = sorted[i];
             const px = it.x * tw;
             const py = it.y * th;
-            const size = it.r * 2.15 * minDim;
+            const size = it.r * 2.18 * minDim;
             const depthRatio = i / maxZ;
 
             ctx.save();
             ctx.translate(px, py);
             ctx.rotate(it.angle);
 
-            // Soft 3D elevation shadow
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-            ctx.shadowBlur = (6 + depthRatio * 10) * dpr;
-            ctx.shadowOffsetY = (3 + depthRatio * 5) * dpr;
+            // Tactile elevation drop shadow (stronger for top items)
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.68)';
+            ctx.shadowBlur = (5 + depthRatio * 12) * dpr;
+            ctx.shadowOffsetY = (3 + depthRatio * 6) * dpr;
 
-            // Slightly dim deeper items for tactile depth hierarchy
-            ctx.globalAlpha = 0.78 + depthRatio * 0.22;
-            ctx.drawImage(SPRITES[it.type], -size / 2, -size / 2, size, size);
+            // Golden aura shimmer
+            if (it.golden && !it.mystery) {
+              ctx.save();
+              ctx.shadowColor = 'rgba(255, 210, 70, 0.85)';
+              ctx.shadowBlur = (14 + Math.sin(nowT + it.uid) * 4) * dpr;
+              ctx.shadowOffsetY = 0;
+              ctx.drawImage(GOLD_SPRITES[it.type], -size / 2, -size / 2, size, size);
+              ctx.restore();
+            } else {
+              const spr = it.mystery ? MYSTERY_SPRITE : SPRITES[it.type];
+              ctx.drawImage(spr, -size / 2, -size / 2, size, size);
+            }
+
+            // Occlusion darkening overlay for buried items (instant 3D layering readability!)
+            if (it.occluded > 0.12) {
+              ctx.shadowColor = 'transparent';
+              ctx.fillStyle = `rgba(12, 9, 7, ${Math.min(0.44, it.occluded * 0.42)})`;
+              ctx.beginPath();
+              ctx.arc(0, 0, size * 0.37, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
             ctx.restore();
           }
 
-          // Flying arc items
+          // 4. Flying Arc Items
           for (const fl of this.flying) {
             const t = fl.t;
             const cx = fl.sx + (fl.tx - fl.sx) * t;
-            const cy = fl.sy + (fl.ty - fl.sy) * t - Math.sin(t * Math.PI) * 0.18;
-            const size = (0.12 - t * 0.04) * minDim;
+            const cy = fl.sy + (fl.ty - fl.sy) * t - Math.sin(t * Math.PI) * 0.19;
+            const size = (0.125 - t * 0.042) * minDim;
             ctx.save();
             ctx.translate(cx * tw, cy * th);
-            ctx.drawImage(SPRITES[fl.type], -size / 2, -size / 2, size, size);
+            const spr = fl.golden ? GOLD_SPRITES[fl.type] : SPRITES[fl.type];
+            ctx.drawImage(spr, -size / 2, -size / 2, size, size);
             ctx.restore();
           }
 
-          // Sparkle particles
+          // 5. Sparkle Particles
           for (const p of this.particles) {
             ctx.save();
             ctx.globalAlpha = p.life;
@@ -1479,56 +2920,73 @@
       const appEl = document.getElementById('app');
       const unit2El = document.getElementById('trunk-unit-2');
       const overlayHome = document.getElementById('overlay-home');
+      const overlayStages = document.getElementById('overlay-stages');
+      const overlayPause = document.getElementById('overlay-pause');
       const overlayResult = document.getElementById('overlay-result');
       const overlaySettings = document.getElementById('overlay-settings');
 
       const trunk1 = new TrunkGame(0, {
         canvas: document.getElementById('trunk-canvas-1'),
         tray: document.getElementById('t1-tray'),
+        shelfWrap: document.getElementById('t1-shelf-wrap'),
+        shelf: document.getElementById('t1-shelf'),
         remain: document.getElementById('t1-remain'),
         score: document.getElementById('t1-score'),
         title: document.getElementById('t1-title'),
         combo: document.getElementById('t1-combo'),
-        swirlBtn: document.getElementById('t1-swirl'),
-        swirlSub: document.getElementById('t1-swirl-sub'),
-        magnetBtn: document.getElementById('t1-magnet'),
-        magnetSub: document.getElementById('t1-magnet-sub'),
-        undoBtn: document.getElementById('t1-undo'),
-        undoSub: document.getElementById('t1-undo-sub')
+        fever: document.getElementById('t1-fever'),
+        prog: document.getElementById('t1-prog'),
+        swirlBtns: [document.getElementById('t1-swirl'), document.getElementById('w1-swirl')],
+        swirlSubs: [document.getElementById('t1-swirl-sub'), document.getElementById('w1-swirl-sub')],
+        magnetBtns: [document.getElementById('t1-magnet'), document.getElementById('w1-magnet')],
+        magnetSubs: [document.getElementById('t1-magnet-sub'), document.getElementById('w1-magnet-sub')],
+        stashBtns: [document.getElementById('t1-stash'), document.getElementById('w1-stash')],
+        stashSubs: [document.getElementById('t1-stash-sub'), document.getElementById('w1-stash-sub')],
+        undoBtns: [document.getElementById('t1-undo'), document.getElementById('w1-undo')],
+        undoSubs: [document.getElementById('t1-undo-sub'), document.getElementById('w1-undo-sub')]
       });
 
       const trunk2 = new TrunkGame(1, {
         canvas: document.getElementById('trunk-canvas-2'),
         tray: document.getElementById('t2-tray'),
+        shelfWrap: document.getElementById('t2-shelf-wrap'),
+        shelf: document.getElementById('t2-shelf'),
         remain: document.getElementById('t2-remain'),
         score: document.getElementById('t2-score'),
         title: document.getElementById('t2-title'),
         combo: document.getElementById('t2-combo'),
-        swirlBtn: document.getElementById('t2-swirl'),
-        swirlSub: document.getElementById('t2-swirl-sub'),
-        magnetBtn: document.getElementById('t2-magnet'),
-        magnetSub: document.getElementById('t2-magnet-sub'),
-        undoBtn: document.getElementById('t2-undo'),
-        undoSub: document.getElementById('t2-undo-sub')
+        fever: document.getElementById('t2-fever'),
+        prog: null,
+        swirlBtns: [document.getElementById('t2-swirl')],
+        swirlSubs: [document.getElementById('t2-swirl-sub')],
+        magnetBtns: [document.getElementById('t2-magnet')],
+        magnetSubs: [document.getElementById('t2-magnet-sub')],
+        stashBtns: [document.getElementById('t2-stash')],
+        stashSubs: [document.getElementById('t2-stash-sub')],
+        undoBtns: [document.getElementById('t2-undo')],
+        undoSubs: [document.getElementById('t2-undo-sub')]
       });
-
-      const COOP_STAGES = [
-        { name: '第 1 关 · 郊游暖身', triplets: 6, types: 6, timeSec: 150 },
-        { name: '第 2 关 · 后备箱满载', triplets: 15, types: 10, timeSec: 240 },
-        { name: '第 3 关 · 露营终极寻宝', triplets: 24, types: 14, timeSec: 360 }
-      ];
 
       let currentMode = 'coop';
       let selectedHomeMode = 'coop';
       let coopStageIdx = 0;
+      let versusTierIdx = 0;
       let timerEnabled = true;
+      let stageTotalSec = 150;
       let remainSec = 150;
       let lastSecTick = 0;
       let aspectPref = 'auto';
       let paused = true;
 
-      function makeTripletList(tripletCount, typeCount) {
-        const usable = ITEM_DEFS.slice(0, Math.min(ITEM_DEFS.length, typeCount)).map(d => d.id);
+      function makeTripletList(tripletCount, typeCount, seed) {
+        const rng = createRng(seed ^ 0x9e3779b9);
+        const ids = ITEM_DEFS.map(d => d.id);
+        // Shuffle item pool per stage seed so stages feel fresh, while keeping deterministic fairness in Versus
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [ids[i], ids[j]] = [ids[j], ids[i]];
+        }
+        const usable = ids.slice(0, Math.min(ids.length, typeCount));
         const out = [];
         for (let i = 0; i < tripletCount; i++) {
           out.push(usable[i % usable.length]);
@@ -1536,86 +2994,226 @@
         return out;
       }
 
+      function starSvg(filled) {
+        return `<svg class="star-svg ${filled ? 'on' : 'off'}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+      }
+
+      function renderStageGrid() {
+        const grid = document.getElementById('stage-grid');
+        grid.innerHTML = '';
+        const tot = totalStars();
+        document.getElementById('home-stars-total').textContent = `${tot} / ${COOP_STAGES.length * 3} ★`;
+        document.getElementById('stages-summary').textContent = `共 ${COOP_STAGES.length} 大主题关卡 · 已集星 ${tot} / ${COOP_STAGES.length * 3} · 点击任意关卡即可畅玩`;
+
+        COOP_STAGES.forEach((st, idx) => {
+          const card = document.createElement('div');
+          card.className = 'stage-card' + (currentMode === 'coop' && idx === coopStageIdx ? ' active' : '');
+          const earned = saveData.stars[idx] || 0;
+          const best = saveData.bestScores[idx] || 0;
+          const itemsCount = st.triplets * 3;
+          card.innerHTML = `
+            <div class="st-top">
+              <span>第 ${idx + 1} 关</span>
+              <span style="color:${st.accent};">${itemsCount} 件</span>
+            </div>
+            <div class="st-name">${st.shortName}</div>
+            <div class="st-meta">${best > 0 ? `最高 ${best.toLocaleString()}` : `${st.types} 种好物`}</div>
+            <div class="st-stars">${starSvg(earned >= 1)}${starSvg(earned >= 2)}${starSvg(earned >= 3)}</div>
+          `;
+          card.addEventListener('click', () => {
+            overlayStages.classList.add('hidden');
+            startGame('coop', idx);
+          });
+          grid.appendChild(card);
+        });
+      }
+
       function startGame(mode, stageIndex = 0) {
         currentMode = mode;
         coopStageIdx = stageIndex;
         appEl.classList.toggle('mode-versus', mode === 'versus');
         document.querySelectorAll('#mode-pills .mode-pill').forEach(p => p.classList.toggle('active', p.dataset.mode === mode));
+        document.getElementById('btn-stages').style.display = mode === 'coop' ? 'inline-flex' : 'none';
+        document.getElementById('btn-versus-diff').style.display = mode === 'versus' ? 'inline-flex' : 'none';
+        document.getElementById('t1-timer-chip').style.display = mode === 'coop' ? 'inline-flex' : 'none';
+        document.getElementById('t1-prog-wrap').style.display = mode === 'coop' ? 'block' : 'none';
+
+        const isV = mode === 'versus';
+        document.getElementById('t1-swirl-lbl').textContent = isV ? '翻堆' : '旋风翻堆';
+        document.getElementById('t1-magnet-lbl').textContent = isV ? '凑三' : '智能凑三';
+        document.getElementById('t1-stash-lbl').textContent = isV ? '暂存' : '移出暂存';
+        document.getElementById('t1-undo-lbl').textContent = isV ? '放回' : '撤回放回';
+
+        const matchSeed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0;
 
         if (mode === 'coop') {
           unit2El.style.display = 'none';
           const st = COOP_STAGES[Math.min(COOP_STAGES.length - 1, coopStageIdx)];
           trunk1.titleEl.textContent = st.name;
-          trunk1.score = stageIndex === 0 ? 0 : trunk1.score;
-          trunk1.maxCombo = stageIndex === 0 ? 0 : trunk1.maxCombo;
-          trunk1.setup(makeTripletList(st.triplets, st.types), 3);
+          document.getElementById('w1-stage').textContent = st.name;
+          trunk1.score = 0;
+          trunk1.maxCombo = 0;
+          const triplets = makeTripletList(st.triplets, st.types, matchSeed);
+          trunk1.setup({
+            triplets,
+            mystery: st.mystery,
+            golden: st.golden,
+            accent: st.accent,
+            magnetUses: coopStageIdx >= 5 ? 4 : 3,
+            stashUses: coopStageIdx >= 4 ? 3 : 2,
+            undoUses: 3
+          }, matchSeed);
+          stageTotalSec = st.timeSec;
           remainSec = st.timeSec;
           updateTimerLabel();
         } else {
           unit2El.style.display = 'flex';
-          const sharedTriplets = makeTripletList(10, 10); // 30 items each
+          const tier = VERSUS_TIERS[versusTierIdx];
+          document.getElementById('btn-versus-diff').textContent = tier.label;
+          const sharedTriplets = makeTripletList(tier.triplets, tier.types, matchSeed);
           trunk1.titleEl.textContent = '主驾 · 露营后备箱';
           trunk2.titleEl.textContent = '副驾 · 露营后备箱';
           trunk1.score = 0; trunk1.maxCombo = 0;
           trunk2.score = 0; trunk2.maxCombo = 0;
-          trunk1.setup(sharedTriplets, 2);
-          trunk2.setup(sharedTriplets, 2);
-          remainSec = 180;
+          const vCfg = {
+            triplets: sharedTriplets,
+            mystery: tier.mystery,
+            golden: tier.golden,
+            accent: '#ffb84d',
+            magnetUses: 2,
+            stashUses: 1,
+            undoUses: 2
+          };
+          // Identical matchSeed guarantees 100% identical mirrored layout & order!
+          trunk1.setup(vCfg, matchSeed);
+          trunk2.setup({ ...vCfg, accent: '#5cc8ff' }, matchSeed);
+          stageTotalSec = tier.timeSec;
+          remainSec = tier.timeSec;
           updateTimerLabel();
         }
 
         overlayHome.classList.add('hidden');
+        overlayStages.classList.add('hidden');
+        overlayPause.classList.add('hidden');
         overlayResult.classList.add('hidden');
         paused = false;
+        syncPauseBtn();
         lastSecTick = performance.now();
+        applyLayoutClasses();
+      }
+
+      function formatSec(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
       }
 
       function updateTimerLabel() {
-        const el = document.getElementById('t1-timer');
-        if (!timerEnabled) {
-          el.textContent = '♾ 休闲无限时';
-          return;
+        const txt = timerEnabled ? formatSec(remainSec) : '无限时';
+        document.getElementById('t1-timer').textContent = txt;
+        document.getElementById('w1-timer').textContent = txt;
+        document.getElementById('vr-timer-txt').textContent = txt;
+      }
+
+      function syncPauseBtn() {
+        const ic = document.getElementById('ic-pause');
+        const txt = document.getElementById('txt-pause');
+        if (paused) {
+          ic.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+          txt.textContent = '继续';
+        } else {
+          ic.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/>';
+          txt.textContent = '暂停';
         }
-        const m = String(Math.floor(remainSec / 60)).padStart(2, '0');
-        const s = String(remainSec % 60).padStart(2, '0');
-        el.textContent = `⏱ ${m}:${s}`;
+      }
+
+      function openPause() {
+        if (!overlayHome.classList.contains('hidden') || !overlayResult.classList.contains('hidden')) return;
+        paused = true;
+        syncPauseBtn();
+        if (currentMode === 'coop') {
+          const st = COOP_STAGES[coopStageIdx];
+          document.getElementById('pause-desc').textContent = st.name;
+          document.getElementById('pause-score').textContent = trunk1.score.toLocaleString();
+          document.getElementById('pause-remain').textContent = trunk1.items.length + trunk1.shelf.length;
+          document.getElementById('btn-pause-stages').textContent = '切换关卡';
+        } else {
+          document.getElementById('pause-desc').textContent = `双人镜像竞速 · ${VERSUS_TIERS[versusTierIdx].label}`;
+          document.getElementById('pause-score').textContent = `${trunk1.score} : ${trunk2.score}`;
+          document.getElementById('pause-remain').textContent = `${trunk1.items.length} / ${trunk2.items.length}`;
+          document.getElementById('btn-pause-stages').textContent = '切换竞速难度';
+        }
+        overlayPause.classList.remove('hidden');
+      }
+
+      function closePauseAndResume() {
+        overlayPause.classList.add('hidden');
+        paused = false;
+        syncPauseBtn();
+        lastSecTick = performance.now();
       }
 
       function onTrunkEvent(trunkId, evt) {
         paused = true;
+        syncPauseBtn();
         const title = document.getElementById('res-title');
         const desc = document.getElementById('res-desc');
+        const starsEl = document.getElementById('res-stars');
         const nextBtn = document.getElementById('btn-res-next');
+        const stagesBtn = document.getElementById('btn-res-stages');
 
         if (currentMode === 'coop') {
+          stagesBtn.style.display = 'inline-flex';
           if (evt === 'cleared') {
             audio.playWin();
+            // Calculate 1-3 stars
+            let earned = 1;
+            const timeRatio = remainSec / Math.max(1, stageTotalSec);
+            if (timerEnabled) {
+              if (timeRatio >= 0.30) earned = 2;
+              if (timeRatio >= 0.52 && trunk1.maxCombo >= 3) earned = 3;
+            } else {
+              if (trunk1.skillsUsed <= 3) earned = 2;
+              if (trunk1.skillsUsed <= 1 && trunk1.maxCombo >= 4) earned = 3;
+            }
+
+            if (earned > (saveData.stars[coopStageIdx] || 0)) saveData.stars[coopStageIdx] = earned;
+            if (trunk1.score > (saveData.bestScores[coopStageIdx] || 0)) saveData.bestScores[coopStageIdx] = trunk1.score;
+            persistSave();
+            renderStageGrid();
+
+            starsEl.style.display = 'flex';
+            starsEl.innerHTML = starSvg(earned >= 1) + starSvg(earned >= 2) + starSvg(earned >= 3);
+
             const hasNext = coopStageIdx < COOP_STAGES.length - 1;
-            title.textContent = hasNext ? `🎉 第 ${coopStageIdx + 1} 关寻宝达成！` : '🏆 后备箱终极寻宝大满贯！';
+            title.textContent = hasNext ? `第 ${coopStageIdx + 1} 关寻宝达成！` : '理想大满贯终极通关！';
             desc.textContent = hasNext
-              ? '所有露营好物整齐归位，准备好迎接更丰富的后备箱挑战了吗？'
-              : '全车 3 大关卡全部清空！成功抱走终极露营小黄鸭！';
-            nextBtn.style.display = hasNext ? 'inline-block' : 'none';
+              ? `获得 ${earned} 星评价！所有露营好物整齐归位，准备开启下一站旅程吧。`
+              : `全车 ${COOP_STAGES.length} 大主题关卡全部清空！满载而归的理想露营大师！`;
+            nextBtn.style.display = hasNext ? 'inline-flex' : 'none';
           } else {
-            title.textContent = evt === 'timeout' ? '⏱ 寻宝时间到！' : '🧺 托盘已放满 7 件好物';
-            desc.textContent = '试试多用「🌪 旋风翻堆」和「🧲 智能凑三」，轻松盘活整箱好物！';
+            starsEl.style.display = 'none';
+            title.textContent = evt === 'timeout' ? '寻宝时间到！' : '托盘已放满 7 件好物';
+            desc.textContent = '试试巧用「旋风翻堆」、「移出暂存」和「智能凑三」，轻松盘活整箱好物。';
             nextBtn.style.display = 'none';
           }
           document.getElementById('res-score').textContent = trunk1.score.toLocaleString();
           document.getElementById('res-combo').textContent = '×' + trunk1.maxCombo;
         } else {
-          // Versus mode
+          starsEl.style.display = 'none';
+          stagesBtn.style.display = 'none';
           let winner = '';
           if (evt === 'cleared') {
             audio.playWin();
-            winner = trunkId === 0 ? '🏆 主驾率先清空获胜！' : '🏆 副驾率先清空获胜！';
+            winner = trunkId === 0 ? '主驾率先清空获胜！' : '副驾率先清空获胜！';
           } else if (evt === 'full') {
-            winner = trunkId === 0 ? '🏆 副驾获胜（主驾托盘已满）' : '🏆 主驾获胜（副驾托盘已满）';
+            winner = trunkId === 0 ? '副驾获胜（主驾托盘已满）' : '主驾获胜（副驾托盘已满）';
           } else {
-            winner = trunk1.score >= trunk2.score ? '🏆 时间到 · 主驾积分获胜！' : '🏆 时间到 · 副驾积分获胜！';
+            if (trunk1.score === trunk2.score) winner = '时间到 · 主副驾平分秋色！';
+            else winner = trunk1.score > trunk2.score ? '时间到 · 主驾积分获胜！' : '时间到 · 副驾积分获胜！';
           }
           title.textContent = winner;
-          desc.textContent = `主驾 ${trunk1.score} 分 vs 副驾 ${trunk2.score} 分，再来一局换手挑战！`;
+          desc.textContent = `主驾 ${trunk1.score.toLocaleString()} 分 vs 副驾 ${trunk2.score.toLocaleString()} 分，公平同源镜像对决！`;
           document.getElementById('res-score').textContent = `${trunk1.score} : ${trunk2.score}`;
           document.getElementById('res-combo').textContent = `×${Math.max(trunk1.maxCombo, trunk2.maxCombo)}`;
           nextBtn.style.display = 'none';
@@ -1633,20 +3231,88 @@
 
       document.getElementById('btn-start').addEventListener('click', () => {
         audio.init();
-        startGame(selectedHomeMode, 0);
+        startGame(selectedHomeMode, coopStageIdx);
+      });
+
+      let stageReturnTo = 'game';
+      function openStageModal(fromWhere) {
+        stageReturnTo = fromWhere;
+        wasPausedBeforeModal = paused;
+        paused = true;
+        syncPauseBtn();
+        renderStageGrid();
+        overlayPause.classList.add('hidden');
+        overlayResult.classList.add('hidden');
+        overlayStages.classList.remove('hidden');
+      }
+
+      document.getElementById('btn-home-stages').addEventListener('click', () => openStageModal('home'));
+      document.getElementById('btn-stages').addEventListener('click', () => openStageModal('game'));
+      document.getElementById('btn-res-stages').addEventListener('click', () => openStageModal('result'));
+      document.getElementById('btn-close-stages').addEventListener('click', () => {
+        overlayStages.classList.add('hidden');
+        if (stageReturnTo === 'home') {
+          overlayHome.classList.remove('hidden');
+        } else if (stageReturnTo === 'result') {
+          overlayResult.classList.remove('hidden');
+        } else if (overlayHome.classList.contains('hidden')) {
+          paused = wasPausedBeforeModal;
+          syncPauseBtn();
+          lastSecTick = performance.now();
+        }
       });
 
       document.querySelectorAll('#mode-pills .mode-pill').forEach(p => {
-        p.addEventListener('click', () => startGame(p.dataset.mode, 0));
+        p.addEventListener('click', () => startGame(p.dataset.mode, p.dataset.mode === 'coop' ? coopStageIdx : 0));
+      });
+
+      document.getElementById('btn-pause').addEventListener('click', () => {
+        if (!overlayPause.classList.contains('hidden')) closePauseAndResume();
+        else openPause();
+      });
+      document.getElementById('btn-resume').addEventListener('click', closePauseAndResume);
+      document.getElementById('btn-pause-restart').addEventListener('click', () => startGame(currentMode, currentMode === 'coop' ? coopStageIdx : 0));
+      document.getElementById('btn-pause-stages').addEventListener('click', () => {
+        if (currentMode === 'coop') {
+          openStageModal('game');
+        } else {
+          versusTierIdx = (versusTierIdx + 1) % VERSUS_TIERS.length;
+          syncSettingsUI();
+          startGame('versus', 0);
+        }
+      });
+      document.getElementById('btn-pause-home').addEventListener('click', () => {
+        overlayPause.classList.add('hidden');
+        overlayHome.classList.remove('hidden');
+        paused = true;
+        syncPauseBtn();
+      });
+
+      document.getElementById('btn-versus-diff').addEventListener('click', () => {
+        versusTierIdx = (versusTierIdx + 1) % VERSUS_TIERS.length;
+        syncSettingsUI();
+        startGame('versus', 0);
       });
 
       document.getElementById('btn-restart').addEventListener('click', () => startGame(currentMode, currentMode === 'coop' ? coopStageIdx : 0));
-      document.getElementById('btn-res-next').addEventListener('click', () => startGame('coop', coopStageIdx + 1));
+      document.getElementById('btn-res-next').addEventListener('click', () => startGame('coop', Math.min(COOP_STAGES.length - 1, coopStageIdx + 1)));
       document.getElementById('btn-res-retry').addEventListener('click', () => startGame(currentMode, currentMode === 'coop' ? coopStageIdx : 0));
 
-      document.getElementById('btn-sound').addEventListener('click', e => {
+      function syncSoundBtn() {
+        const ic = document.getElementById('ic-sound');
+        const txt = document.getElementById('txt-sound');
+        if (audio.enabled) {
+          ic.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>';
+          txt.textContent = '音效';
+        } else {
+          ic.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+          txt.textContent = '静音';
+        }
+      }
+
+      document.getElementById('btn-sound').addEventListener('click', () => {
         audio.enabled = !audio.enabled;
-        e.currentTarget.textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
+        syncSoundBtn();
         syncSettingsUI();
       });
 
@@ -1655,20 +3321,39 @@
         else document.exitFullscreen?.().catch(() => {});
       });
 
-      let wasPaused = false;
+      let wasPausedBeforeModal = false;
       document.getElementById('btn-settings').addEventListener('click', () => {
-        wasPaused = paused;
+        wasPausedBeforeModal = paused;
         paused = true;
+        syncPauseBtn();
         overlaySettings.classList.remove('hidden');
         syncSettingsUI();
       });
 
       document.getElementById('btn-close-settings').addEventListener('click', () => {
         overlaySettings.classList.add('hidden');
-        if (overlayHome.classList.contains('hidden') && overlayResult.classList.contains('hidden')) {
-          paused = wasPaused;
+        if (overlayHome.classList.contains('hidden') && overlayResult.classList.contains('hidden') && overlayPause.classList.contains('hidden') && overlayStages.classList.contains('hidden')) {
+          paused = wasPausedBeforeModal;
+          syncPauseBtn();
           lastSecTick = performance.now();
         }
+      });
+
+      let resetConfirmArm = false;
+      document.getElementById('btn-reset-save').addEventListener('click', e => {
+        const btn = e.currentTarget;
+        if (!resetConfirmArm) {
+          resetConfirmArm = true;
+          btn.textContent = '再次点击确认清空';
+          setTimeout(() => { resetConfirmArm = false; btn.textContent = '清空星级记录'; }, 3000);
+          return;
+        }
+        resetConfirmArm = false;
+        saveData = { stars: Array(COOP_STAGES.length).fill(0), bestScores: Array(COOP_STAGES.length).fill(0) };
+        persistSave();
+        renderStageGrid();
+        btn.textContent = '已清空记录';
+        setTimeout(() => { btn.textContent = '清空星级记录'; }, 1500);
       });
 
       function applyLayoutClasses() {
@@ -1677,7 +3362,11 @@
         if (aspectPref === '32:9') appEl.classList.add('force-32-9');
         requestAnimationFrame(() => {
           const r = appEl.getBoundingClientRect();
-          appEl.classList.toggle('compact-height', r.height < 560 || (r.width / Math.max(1, r.height) > 2.2));
+          const aspect = r.width / Math.max(1, r.height);
+          const isCompact = r.height < 560 || aspect > 2.2;
+          appEl.classList.toggle('compact-height', isCompact);
+          // Enable dedicated 3-column panoramic cockpit layout on wide 32:9 screens in Co-op mode
+          appEl.classList.toggle('pano-coop', currentMode === 'coop' && aspect > 2.15 && r.width >= 1100);
         });
       }
 
@@ -1685,6 +3374,7 @@
         document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.aspect === aspectPref));
         document.querySelectorAll('#seg-timer .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.timer === 'on') === timerEnabled));
         document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.audio === 'on') === audio.enabled));
+        document.querySelectorAll('#seg-vdiff .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.vdiff) === versusTierIdx));
       }
 
       document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.addEventListener('click', () => {
@@ -1694,10 +3384,22 @@
         timerEnabled = b.dataset.timer === 'on'; updateTimerLabel(); syncSettingsUI();
       }));
       document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.addEventListener('click', () => {
-        audio.enabled = b.dataset.audio === 'on';
-        document.getElementById('btn-sound').textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
-        syncSettingsUI();
+        audio.enabled = b.dataset.audio === 'on'; syncSoundBtn(); syncSettingsUI();
       }));
+      document.querySelectorAll('#seg-vdiff .seg-btn').forEach(b => b.addEventListener('click', () => {
+        versusTierIdx = Number(b.dataset.vdiff);
+        syncSettingsUI();
+        if (currentMode === 'versus' && overlayHome.classList.contains('hidden')) {
+          startGame('versus', 0);
+        }
+      }));
+
+      // Auto-pause when tab/app goes into background
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && !paused) {
+          openPause();
+        }
+      });
 
       // ===== Main Animation Loop =====
       function loop(now) {
@@ -1721,7 +3423,18 @@
 
       window.addEventListener('resize', applyLayoutClasses);
       applyLayoutClasses();
-      trunk1.setup(makeTripletList(6, 6), 3);
+      renderStageGrid();
+      const initStage = COOP_STAGES[0];
+      const initSeed = 20261231;
+      trunk1.setup({
+        triplets: makeTripletList(initStage.triplets, initStage.types, initSeed),
+        mystery: initStage.mystery,
+        golden: initStage.golden,
+        accent: initStage.accent
+      }, initSeed);
+      stageTotalSec = initStage.timeSec;
+      remainSec = initStage.timeSec;
+      updateTimerLabel();
       requestAnimationFrame(loop);
     })();
   </script>
