@@ -4,23 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>星环弹珠 · 充能柏青哥</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0f1f'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338e8ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23ffb84d'/%3E%3C/svg%3E" />
+  <meta name="description" content="专为理想汽车大屏打造的 5C 超充物理肉鸽弹珠游戏：8 大动态超充站、16 张分级肉鸽词条、真实碰撞反射预测线与 5C 超充脉冲大招。原创作者：老田有理想啊。" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23080e1d'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2338e8ff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23ffb84d'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg-0: #060a14;
-      --panel: rgba(14, 22, 42, 0.82);
-      --border: rgba(110, 178, 255, 0.2);
+      --bg-0: #050914;
+      --panel: rgba(13, 21, 40, 0.88);
+      --panel-strong: rgba(10, 16, 32, 0.96);
+      --border: rgba(110, 182, 255, 0.22);
+      --border-hi: rgba(56, 232, 255, 0.52);
       --cyan: #38e8ff;
       --gold: #ffb84d;
-      --coral: #ff527d;
+      --gold-hi: #ffe29e;
+      --coral: #ff5682;
       --violet: #a774ff;
       --emerald: #34e5a0;
-      --text: #eef5ff;
-      --muted: #8ea4c9;
+      --text: #f0f6ff;
+      --muted: #8fa6cc;
+      --ui-scale: 1;
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
@@ -28,12 +35,10 @@
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(ellipse at 50% 0%, #152344 0%, #091021 55%, #04070f 100%);
+      background: radial-gradient(ellipse at 50% 0%, #16264a 0%, #091124 54%, #04070f 100%);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
       touch-action: none;
@@ -54,65 +59,107 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: radial-gradient(circle at 15% 20%, rgba(56, 232, 255, 0.08), transparent 42%),
-                  radial-gradient(circle at 85% 80%, rgba(255, 184, 77, 0.08), transparent 45%),
-                  linear-gradient(180deg, #0b1326 0%, #060a14 100%);
+      background:
+        radial-gradient(circle at 15% 18%, rgba(56, 232, 255, 0.10), transparent 44%),
+        radial-gradient(circle at 85% 82%, rgba(255, 184, 77, 0.09), transparent 46%),
+        linear-gradient(180deg, #0b1428 0%, #050914 100%);
     }
 
     #app.force-16-9 {
       width: min(100vw, calc(100vh * 16 / 9));
       height: min(100vh, calc(100vw * 9 / 16));
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(110, 182, 255, 0.28);
       border-radius: 16px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
     }
 
     #app.force-32-9 {
       width: min(100vw, calc(100vh * 32 / 9));
       height: min(100vh, calc(100vw * 9 / 32));
-      border: 1px solid rgba(56, 232, 255, 0.28);
+      border: 1px solid rgba(56, 232, 255, 0.36);
       border-radius: 16px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.78);
+    }
+
+    /* Li Auto Star-Ring Optical Top Rail */
+    .star-ring-rail {
+      height: 5px;
+      width: 100%;
+      flex-shrink: 0;
+      background: linear-gradient(90deg, #060a14 0%, #101b32 50%, #060a14 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 0 26px;
+      z-index: 45;
+    }
+
+    .sr-amber {
+      width: 28px;
+      height: 2.5px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff7a18, #ffb84d);
+      box-shadow: 0 0 8px rgba(255, 152, 56, 0.9);
+      flex-shrink: 0;
+    }
+
+    .sr-blade {
+      flex: 1;
+      max-width: 920px;
+      height: 2.3px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.65) 0%, #ffffff 18%, #e8fbff 50%, #ffffff 82%, rgba(255,255,255,0.65) 100%);
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.85), 0 0 22px rgba(56, 232, 255, 0.45);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    #app.pulse-active .sr-blade {
+      background: linear-gradient(90deg, #38e8ff 0%, #ffffff 28%, #ffe29e 50%, #ffffff 72%, #38e8ff 100%);
+      box-shadow: 0 0 16px rgba(56, 232, 255, 1), 0 0 32px rgba(255, 184, 77, 0.75);
     }
 
     /* Top HUD */
     #hud-top {
       position: relative;
       z-index: 40;
-      height: 56px;
+      height: 54px;
       flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 18px;
-      background: rgba(8, 13, 26, 0.88);
+      gap: 10px;
+      padding: 0 16px;
+      background: rgba(8, 13, 26, 0.92);
       border-bottom: 1px solid var(--border);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
+      min-width: 0;
     }
 
     .brand-icon {
       width: 34px;
       height: 34px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, rgba(56, 232, 255, 0.28), rgba(255, 184, 77, 0.24));
+      border-radius: 10px;
+      background: linear-gradient(145deg, rgba(56, 232, 255, 0.26), rgba(255, 184, 77, 0.22));
       border: 1px solid rgba(56, 232, 255, 0.5);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 18px;
-      box-shadow: 0 0 16px rgba(56, 232, 255, 0.25);
+      flex-shrink: 0;
+      color: var(--cyan);
+      box-shadow: 0 0 14px rgba(56, 232, 255, 0.25);
     }
 
     .brand-title {
-      font-size: 17px;
+      font-size: 16px;
       font-weight: 800;
-      background: linear-gradient(90deg, #fff, #74f0ff 55%, #ffd27d 100%);
+      background: linear-gradient(90deg, #fff, #74f0ff 56%, #ffd27d 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       white-space: nowrap;
@@ -127,55 +174,59 @@
     .stage-pill {
       display: flex;
       align-items: center;
-      gap: 12px;
-      background: rgba(12, 21, 40, 0.86);
-      border: 1px solid rgba(56, 232, 255, 0.28);
+      gap: 10px;
+      background: rgba(12, 21, 42, 0.9);
+      border: 1px solid rgba(56, 232, 255, 0.34);
       border-radius: 999px;
-      padding: 6px 16px;
+      padding: 6px 15px;
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 800;
       white-space: nowrap;
     }
 
-    .stage-pill .s-num {
-      color: var(--cyan);
-    }
-
-    .stage-pill .s-map {
-      color: var(--gold);
+    .stage-pill .s-num { color: var(--cyan); }
+    .stage-pill .s-map { color: var(--gold-hi); }
+    .stage-pill .s-mode {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(255, 184, 77, 0.18);
+      color: var(--gold-hi);
+      border: 1px solid rgba(255, 184, 77, 0.35);
     }
 
     .hud-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-shrink: 0;
     }
 
     .icon-btn {
       height: 36px;
-      padding: 0 12px;
-      border-radius: 11px;
+      padding: 0 11px;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(18, 29, 52, 0.8);
+      background: rgba(18, 29, 52, 0.86);
       color: var(--text);
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
+      justify-content: center;
       gap: 5px;
       white-space: nowrap;
       transition: all 0.15s ease;
     }
 
     .icon-btn:hover {
-      border-color: rgba(56, 232, 255, 0.5);
-      background: rgba(28, 46, 80, 0.9);
+      border-color: var(--border-hi);
+      background: rgba(28, 46, 80, 0.94);
     }
 
-    .icon-btn:active {
-      transform: scale(0.96);
-    }
+    .icon-btn:active { transform: scale(0.96); }
+    .svg-ic { width: 15px; height: 15px; flex-shrink: 0; display: inline-block; }
 
     /* Main Stage */
     #main-stage {
@@ -186,13 +237,13 @@
       display: flex;
       align-items: stretch;
       justify-content: center;
-      padding: 12px 16px 14px;
+      padding: 10px 16px 12px;
       gap: 14px;
       overflow: hidden;
     }
 
     .side-col {
-      width: 265px;
+      width: 274px;
       flex-shrink: 0;
       display: flex;
       flex-direction: column;
@@ -203,25 +254,32 @@
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 18px;
+      border-radius: 17px;
       padding: 12px 14px;
       backdrop-filter: blur(12px);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.44);
     }
 
     .card-hd {
       font-size: 11px;
       font-weight: 700;
       color: var(--muted);
-      letter-spacing: 0.8px;
+      letter-spacing: 0.5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 8px;
+      margin-bottom: 7px;
+    }
+
+    .energy-top-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .energy-big {
-      font-size: 28px;
+      font-size: 27px;
       font-weight: 900;
       font-variant-numeric: tabular-nums;
       line-height: 1.1;
@@ -230,13 +288,24 @@
       -webkit-text-fill-color: transparent;
     }
 
+    .run-total-pill {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gold-hi);
+      background: rgba(255, 184, 77, 0.14);
+      border: 1px solid rgba(255, 184, 77, 0.34);
+      padding: 2px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
     .progress-track {
-      height: 12px;
+      height: 10px;
       border-radius: 999px;
-      background: rgba(6, 11, 22, 0.9);
-      border: 1px solid rgba(56, 232, 255, 0.25);
+      background: rgba(6, 11, 22, 0.92);
+      border: 1px solid rgba(56, 232, 255, 0.28);
       overflow: hidden;
-      margin: 8px 0 6px;
+      margin: 8px 0 7px;
     }
 
     .progress-fill {
@@ -244,7 +313,7 @@
       width: 0%;
       border-radius: 999px;
       background: linear-gradient(90deg, #38e8ff, #34e5a0, #ffb84d);
-      box-shadow: 0 0 14px rgba(56, 232, 255, 0.6);
+      box-shadow: 0 0 12px rgba(56, 232, 255, 0.65);
       transition: width 0.22s ease;
     }
 
@@ -252,21 +321,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(7, 13, 27, 0.78);
+      background: rgba(7, 13, 27, 0.82);
       border: 1px solid rgba(255, 184, 77, 0.25);
-      border-radius: 13px;
-      padding: 8px 11px;
-      margin-top: 6px;
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-top: 5px;
       font-variant-numeric: tabular-nums;
     }
 
-    .f-chip {
-      text-align: center;
-    }
-
+    .f-chip { text-align: center; }
     .f-chip .k { font-size: 10px; color: var(--muted); }
-    .f-chip .v { font-size: 16px; font-weight: 800; color: #fff; }
-    .f-chip.mult .v { color: var(--gold); }
+    .f-chip .v { font-size: 15px; font-weight: 800; color: #fff; }
+    .f-chip.mult .v { color: var(--gold-hi); }
     .f-chip.total .v { color: var(--cyan); }
 
     /* Remaining balls display */
@@ -275,7 +341,7 @@
       align-items: center;
       gap: 7px;
       flex-wrap: wrap;
-      min-height: 24px;
+      min-height: 22px;
     }
 
     .orb-dot {
@@ -283,7 +349,7 @@
       height: 18px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 30%, #ffffff, #38e8ff 55%, #0077cc 100%);
-      box-shadow: 0 0 10px rgba(56, 232, 255, 0.75);
+      box-shadow: 0 0 10px rgba(56, 232, 255, 0.78);
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
 
@@ -306,16 +372,26 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      color: #cfe0ff;
-      background: rgba(8, 14, 28, 0.55);
+      color: #d6e6ff;
+      background: rgba(8, 14, 28, 0.65);
       padding: 5px 8px;
       border-radius: 9px;
+      border: 1px solid rgba(110, 182, 255, 0.12);
     }
 
     .leg-dot {
-      width: 10px;
-      height: 10px;
+      width: 11px;
+      height: 11px;
       border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .leg-slot {
+      width: 14px;
+      height: 9px;
+      border-radius: 3px;
+      background: rgba(255, 184, 77, 0.3);
+      border: 1.5px solid #ffb84d;
       flex-shrink: 0;
     }
 
@@ -333,20 +409,20 @@
       position: relative;
       width: 100%;
       height: 100%;
-      max-width: 820px;
+      max-width: 920px;
       border-radius: 22px;
-      padding: 5px;
-      background: linear-gradient(155deg, rgba(56, 232, 255, 0.42), rgba(167, 116, 255, 0.28), rgba(255, 184, 77, 0.36));
-      box-shadow: 0 20px 52px rgba(0, 0, 0, 0.65);
+      padding: 4px;
+      background: linear-gradient(155deg, rgba(56, 232, 255, 0.48), rgba(167, 116, 255, 0.30), rgba(255, 184, 77, 0.42));
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.68);
     }
 
     #arena-inner {
       position: relative;
       width: 100%;
       height: 100%;
-      border-radius: 17px;
+      border-radius: 18px;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 12%, #132245 0%, #091022 52%, #050912 100%);
+      background: radial-gradient(circle at 50% 10%, #14254c 0%, #091124 52%, #050912 100%);
     }
 
     #pinball-canvas {
@@ -354,21 +430,6 @@
       width: 100%;
       height: 100%;
       cursor: crosshair;
-    }
-
-    .arena-hint {
-      position: absolute;
-      top: 10px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 4px 14px;
-      border-radius: 999px;
-      background: rgba(7, 13, 26, 0.78);
-      border: 1px solid rgba(56, 232, 255, 0.28);
-      font-size: 12px;
-      color: #c8e7ff;
-      white-space: nowrap;
-      pointer-events: none;
     }
 
     /* Relics list */
@@ -393,175 +454,381 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      background: rgba(9, 17, 34, 0.78);
-      border: 1px solid rgba(167, 116, 255, 0.34);
+      background: rgba(9, 17, 34, 0.84);
+      border: 1px solid rgba(56, 232, 255, 0.30);
       border-radius: 12px;
       padding: 7px 10px;
     }
 
+    .relic-chip.rare { border-color: rgba(167, 116, 255, 0.5); }
+    .relic-chip.legend { border-color: rgba(255, 184, 77, 0.6); background: linear-gradient(135deg, rgba(40, 30, 14, 0.72), rgba(10, 17, 34, 0.9)); }
+
     .relic-chip .r-ico {
-      font-size: 18px;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: rgba(56, 232, 255, 0.14);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
+    .relic-chip.rare .r-ico { background: rgba(167, 116, 255, 0.18); color: #d0b2ff; }
+    .relic-chip.legend .r-ico { background: rgba(255, 184, 77, 0.2); color: var(--gold-hi); }
 
-    .relic-chip .r-name {
-      font-size: 12px;
-      font-weight: 700;
-      color: #fff;
-    }
-
-    .relic-chip .r-desc {
-      font-size: 10px;
-      color: var(--muted);
-      line-height: 1.3;
-    }
+    .relic-chip .r-name { font-size: 12px; font-weight: 800; color: #fff; }
+    .relic-chip .r-desc { font-size: 10px; color: var(--muted); line-height: 1.32; }
 
     .empty-relics {
       font-size: 12px;
       color: var(--muted);
       text-align: center;
-      padding: 18px 8px;
-      opacity: 0.8;
+      padding: 20px 10px;
+      line-height: 1.55;
+      opacity: 0.86;
     }
+
+    /* 5C Supercharge Pulse & Fire Dock */
+    .action-dock {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pulse-btn {
+      width: 100%;
+      height: 44px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 184, 77, 0.42);
+      background: rgba(24, 30, 48, 0.9);
+      color: var(--gold-hi);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 13px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .pulse-btn .p-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 50%;
+      background: linear-gradient(90deg, rgba(56, 232, 255, 0.22), rgba(255, 184, 77, 0.30));
+      pointer-events: none;
+      transition: width 0.2s ease;
+    }
+
+    .pulse-btn > span { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 6px; }
+
+    .pulse-btn.ready {
+      border-color: #ffe29e;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 184, 77, 0.45);
+      animation: pulseGlow 1s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 8px rgba(56, 232, 255, 0.4); }
+      to { box-shadow: 0 0 22px rgba(255, 184, 77, 0.8); }
+    }
+
+    .pulse-btn:active { transform: scale(0.97); }
 
     .fire-btn {
       width: 100%;
       height: 50px;
-      border-radius: 15px;
+      border-radius: 14px;
       border: none;
       background: linear-gradient(135deg, #38e8ff, #3e8bff);
       color: #04101d;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.38);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.36);
       transition: transform 0.12s ease, opacity 0.2s ease;
     }
 
     .fire-btn:active { transform: scale(0.96); }
     .fire-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Compact height / 32:9 */
+    /* Compact height & 32:9 Panoramic Wide Cockpit (Zero Wasted Black Voids!) */
     #app.compact-height #hud-top { height: 46px; padding: 0 12px; }
     #app.compact-height .brand-sub { display: none; }
-    #app.compact-height #main-stage { padding: 7px 12px 9px; gap: 10px; }
-    #app.compact-height .side-col { width: 245px; gap: 7px; }
-    #app.compact-height .card { padding: 8px 11px; border-radius: 14px; }
+    #app.compact-height #main-stage { padding: 7px 14px 9px; gap: 12px; }
+    #app.compact-height .card { padding: 9px 12px; border-radius: 14px; }
     #app.compact-height .energy-big { font-size: 22px; }
-    #app.compact-height .fire-btn { height: 40px; font-size: 14px; }
-    #app.compact-height .legend-grid { gap: 4px; font-size: 10px; }
-    #app.compact-height .leg-item { padding: 3px 6px; }
+    #app.compact-height .fire-btn { height: 44px; font-size: 14px; }
+    #app.compact-height .pulse-btn { height: 40px; font-size: 12px; }
+    #app.compact-height .legend-grid { gap: 5px; font-size: 10.5px; }
+    #app.compact-height .leg-item { padding: 4px 7px; }
 
-    /* Overlays */
+    #app.pano-wide .side-col {
+      width: clamp(320px, 22vw, 410px);
+    }
+    #app.pano-wide #arena-frame {
+      max-width: 1020px;
+    }
+    #app.pano-wide .relic-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-content: start;
+      gap: 7px;
+    }
+    #app.pano-wide .empty-relics {
+      grid-column: 1 / -1;
+    }
+    #app.pano-wide .action-dock {
+      flex-direction: row;
+    }
+    #app.pano-wide .pulse-btn,
+    #app.pano-wide .fire-btn {
+      flex: 1;
+      height: 46px;
+    }
+
+    /* Full-Viewport Frosted Overlays (z-index 60 cleanly covers #hud-top) */
     .overlay {
       position: absolute;
-      inset: 56px 0 0 0;
-      z-index: 30;
-      background: rgba(5, 9, 19, 0.8);
-      backdrop-filter: blur(14px);
+      inset: 0;
+      z-index: 60;
+      background: rgba(5, 9, 19, 0.86);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      transition: opacity 0.2s ease;
+      padding: 18px;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
     }
 
-    #app.compact-height .overlay { inset: 46px 0 0 0; }
-    .overlay.hidden { opacity: 0; pointer-events: none; }
+    .overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .modal-box {
-      width: min(760px, 95%);
+      width: min(820px, 95%);
       max-height: 94%;
       overflow-y: auto;
-      background: linear-gradient(160deg, rgba(16, 26, 50, 0.97), rgba(8, 14, 28, 0.98));
-      border: 1px solid rgba(56, 232, 255, 0.36);
+      background: linear-gradient(160deg, rgba(16, 26, 50, 0.98), rgba(8, 14, 28, 0.99));
+      border: 1px solid rgba(56, 232, 255, 0.38);
       border-radius: 24px;
-      padding: 22px 24px;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+      padding: 22px 26px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.1);
       text-align: center;
     }
 
-    #app.compact-height .modal-box { padding: 14px 18px; border-radius: 18px; }
+    #app.compact-height .modal-box { padding: 15px 20px; border-radius: 18px; }
 
     .modal-title {
       font-size: 26px;
       font-weight: 900;
       margin: 0 0 6px;
-      background: linear-gradient(90deg, #fff, #74f0ff, #ffb84d);
+      background: linear-gradient(90deg, #fff, #74f0ff 54%, #ffb84d 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
 
-    #app.compact-height .modal-title { font-size: 20px; }
+    #app.compact-height .modal-title { font-size: 21px; }
 
     .modal-sub {
       font-size: 13px;
       color: var(--muted);
-      margin: 0 0 16px;
-      line-height: 1.5;
+      margin: 0 auto 15px;
+      max-width: 660px;
+      line-height: 1.55;
     }
 
     .draft-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 12px;
-      margin: 14px 0 6px;
+      margin: 12px 0 14px;
     }
 
     .draft-card {
-      background: linear-gradient(165deg, rgba(20, 34, 66, 0.92), rgba(10, 18, 36, 0.96));
-      border: 1px solid rgba(110, 178, 255, 0.28);
+      background: linear-gradient(165deg, rgba(20, 34, 66, 0.94), rgba(10, 18, 36, 0.98));
+      border: 1.5px solid rgba(110, 178, 255, 0.28);
       border-radius: 18px;
-      padding: 16px 13px;
+      padding: 15px 14px;
       cursor: pointer;
       text-align: left;
-      transition: all 0.18s ease;
+      transition: all 0.16s ease;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
     }
 
     .draft-card:hover {
       border-color: var(--gold);
-      transform: translateY(-4px);
-      box-shadow: 0 14px 32px rgba(255, 184, 77, 0.25);
+      transform: translateY(-3px);
+      box-shadow: 0 14px 30px rgba(255, 184, 77, 0.24);
     }
 
-    .draft-card .d-badge {
-      display: inline-block;
-      align-self: flex-start;
+    .draft-card.rare { border-color: rgba(167, 116, 255, 0.56); }
+    .draft-card.legend {
+      border-color: rgba(255, 184, 77, 0.68);
+      background: linear-gradient(165deg, rgba(46, 34, 16, 0.94), rgba(12, 18, 36, 0.98));
+    }
+
+    .d-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .d-badge {
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 800;
       background: rgba(56, 232, 255, 0.16);
       color: var(--cyan);
     }
+    .draft-card.rare .d-badge { background: rgba(167, 116, 255, 0.22); color: #d5b8ff; }
+    .draft-card.legend .d-badge { background: rgba(255, 184, 77, 0.24); color: var(--gold-hi); }
 
-    .draft-card .d-icon { font-size: 28px; }
-    .draft-card .d-name { font-size: 16px; font-weight: 800; color: #fff; }
-    .draft-card .d-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .d-icon-box {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: rgba(56, 232, 255, 0.14);
+      border: 1px solid rgba(56, 232, 255, 0.32);
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .draft-card.rare .d-icon-box { background: rgba(167, 116, 255, 0.18); border-color: rgba(167, 116, 255, 0.45); color: #d5b8ff; }
+    .draft-card.legend .d-icon-box { background: rgba(255, 184, 77, 0.18); border-color: rgba(255, 184, 77, 0.5); color: var(--gold-hi); }
+
+    .d-name { font-size: 15.5px; font-weight: 800; color: #fff; }
+    .d-desc { font-size: 12px; color: var(--muted); line-height: 1.48; }
+
+    /* Home Mode Cards */
+    .home-modes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .mode-card {
+      background: rgba(12, 20, 40, 0.9);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .mode-card.selected, .mode-card:hover {
+      border-color: var(--cyan);
+      background: rgba(20, 34, 64, 0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.18);
+    }
+
+    .mc-head { display: flex; align-items: center; gap: 9px; margin-bottom: 5px; }
+    .mc-ico {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: rgba(56, 232, 255, 0.16); color: var(--cyan);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .mc-t { font-size: 15px; font-weight: 800; color: #fff; }
+    .mc-d { font-size: 12px; color: var(--muted); line-height: 1.48; }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
     .primary-btn {
-      padding: 12px 34px;
+      height: 44px;
+      padding: 0 28px;
       border-radius: 999px;
       border: none;
       background: linear-gradient(135deg, #38e8ff, #3e8bff);
       color: #04101d;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.36);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 10px 26px rgba(56, 232, 255, 0.34);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .primary-btn:hover { filter: brightness(1.06); }
+    .primary-btn:active { transform: scale(0.97); }
+
+    .secondary-btn {
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: rgba(18, 30, 56, 0.9);
+      color: #dbeeff;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.14s ease;
+    }
+    .secondary-btn:hover { background: rgba(28, 46, 82, 0.95); }
+    .secondary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Intro Cards */
+    .intro-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 12px 0 16px;
+      text-align: left;
+    }
+    .intro-card {
+      background: rgba(10, 17, 34, 0.88);
+      border: 1px solid rgba(56, 232, 255, 0.24);
+      border-radius: 16px;
+      padding: 13px 15px;
+    }
+    .intro-card.wide {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(56, 232, 255, 0.12), rgba(255, 184, 77, 0.10));
+      border-color: rgba(56, 232, 255, 0.4);
+    }
+    .intro-card h3 { font-size: 14px; font-weight: 800; color: var(--gold-hi); margin-bottom: 5px; }
+    .intro-card p { font-size: 12.5px; color: #cfe0ff; line-height: 1.6; }
+    .intro-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .intro-tag {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(56, 232, 255, 0.14); border: 1px solid rgba(56, 232, 255, 0.34); color: #9cf2ff;
     }
 
     .creator-banner {
-      background: linear-gradient(135deg, rgba(255, 184, 77, 0.16), rgba(56, 232, 255, 0.12));
+      background: linear-gradient(135deg, rgba(255, 184, 77, 0.15), rgba(56, 232, 255, 0.12));
       border: 1px solid rgba(255, 184, 77, 0.42);
       border-radius: 14px;
-      padding: 10px 14px;
+      padding: 13px 15px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 8px;
       text-align: left;
       margin-bottom: 12px;
     }
@@ -575,7 +842,7 @@
     }
 
     .setting-item {
-      background: rgba(9, 15, 30, 0.8);
+      background: rgba(9, 15, 30, 0.85);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 11px 13px;
@@ -596,7 +863,7 @@
       padding: 7px 8px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: rgba(18, 30, 54, 0.8);
+      background: rgba(18, 30, 54, 0.85);
       color: var(--muted);
       font-size: 12px;
       font-weight: 600;
@@ -609,9 +876,9 @@
     }
 
     .safety-note { font-size: 11px; color: var(--muted); margin-top: 10px; }
-  
-    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen) */
-    #hud-top, .side-col, .arena-hint, .modal-box {
+
+    /* Car-screen adaptive UI scaling (2026 Li Auto i6 6K / 16:9 single-screen & 32:9 panoramic) */
+    #hud-top, .side-col, .modal-box {
       zoom: var(--ui-scale, 1);
     }
   </style>
@@ -619,40 +886,73 @@
 <body>
   <div id="viewport-shell">
     <div id="app">
+      <!-- Li Auto Star-Ring Optical Top Rail -->
+      <div class="star-ring-rail" aria-hidden="true">
+        <span class="sr-amber"></span>
+        <span class="sr-blade"></span>
+        <span class="sr-amber"></span>
+      </div>
+
       <!-- Top HUD -->
       <header id="hud-top">
         <div class="brand">
-          <div class="brand-icon">⚡</div>
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="13 7 8 13 12 13 11 17 16 11 12 11 13 7" fill="currentColor" stroke="none"/></svg>
+          </div>
           <div>
             <div class="brand-title">星环弹珠 · 充能柏青哥</div>
-            <div class="brand-sub">物理肉鸽弹珠构筑 · 充电碎片解压神器</div>
+            <div class="brand-sub">5C 超充物理肉鸽弹珠 · 8 大星环矩阵</div>
           </div>
         </div>
 
         <div class="stage-pill">
-          <span class="s-num" id="hud-stage">第 1 / 5 关</span>
+          <span class="s-num" id="hud-stage">第 1 / 8 关</span>
           <span>·</span>
           <span class="s-map" id="hud-map-name">星环超充矩阵</span>
+          <span class="s-mode" id="hud-mode-tag">标准挑战</span>
         </div>
 
         <div class="hud-actions">
-          <button class="icon-btn" id="btn-restart">↻ 新局</button>
-          <button class="icon-btn" id="btn-sound">🔊 音效</button>
-          <button class="icon-btn" id="btn-fullscreen">⛶ 全屏</button>
-          <button class="icon-btn" id="btn-settings">⚙ 设置</button>
+          <button class="icon-btn" id="btn-pause">
+            <svg class="svg-ic" id="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/></svg>
+            <span id="txt-pause">暂停</span>
+          </button>
+          <button class="icon-btn" id="btn-intro-hud">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            介绍
+          </button>
+          <button class="icon-btn" id="btn-restart">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            新局
+          </button>
+          <button class="icon-btn" id="btn-sound">
+            <svg class="svg-ic" id="ic-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+            <span id="txt-sound">音效</span>
+          </button>
+          <button class="icon-btn" id="btn-fullscreen">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            全屏
+          </button>
+          <button class="icon-btn" id="btn-settings">
+            <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            设置
+          </button>
         </div>
       </header>
 
       <!-- Main Stage -->
       <main id="main-stage">
-        <!-- Left HUD -->
+        <!-- Left Cockpit Column -->
         <aside class="side-col">
           <div class="card">
             <div class="card-hd">
               <span>本关充能进度</span>
-              <span id="goal-pct">0%</span>
+              <span class="run-total-pill">本局总分 <strong id="total-run-score">0</strong></span>
             </div>
-            <div class="energy-big"><span id="stage-energy">0</span> <span style="font-size:13px;font-weight:700;opacity:0.75">/ <span id="stage-goal">1,600</span></span></div>
+            <div class="energy-top-row">
+              <div class="energy-big"><span id="stage-energy">0</span> <span style="font-size:13px;font-weight:700;opacity:0.75">/ <span id="stage-goal">1,600</span></span></div>
+              <span id="goal-pct" style="font-size:13px;font-weight:800;color:var(--cyan);">0%</span>
+            </div>
             <div class="progress-track"><div class="progress-fill" id="goal-bar"></div></div>
 
             <div class="formula-box">
@@ -663,7 +963,7 @@
               <div style="color:var(--muted);font-weight:800;">×</div>
               <div class="f-chip mult">
                 <div class="k">连击倍率</div>
-                <div class="v" id="shot-mult">×1.0</div>
+                <div class="v" id="shot-mult">×1.00</div>
               </div>
               <div style="color:var(--muted);font-weight:800;">=</div>
               <div class="f-chip total">
@@ -676,100 +976,192 @@
           <div class="card">
             <div class="card-hd">
               <span>剩余充能弹珠</span>
-              <span id="balls-text">5 颗</span>
+              <span id="balls-text" style="color:var(--cyan);font-weight:800;">5 颗</span>
             </div>
             <div class="balls-row" id="balls-row"></div>
           </div>
 
           <div class="card" style="margin-top:auto;">
-            <div class="card-hd"><span>能量钉图鉴</span><span>总分 <strong id="total-run-score" style="color:#ffd27d">0</strong></span></div>
+            <div class="card-hd">
+              <span>能量钉图鉴</span>
+              <span>历史最高 <strong id="best-score" style="color:var(--gold-hi);">0</strong></span>
+            </div>
             <div class="legend-grid">
               <div class="leg-item"><span class="leg-dot" style="background:#38e8ff;box-shadow:0 0 6px #38e8ff"></span>能量钉 +30</div>
-              <div class="leg-item"><span class="leg-dot" style="background:#ffb84d;box-shadow:0 0 6px #ffb84d"></span>暴击环 ×2</div>
-              <div class="leg-item"><span class="leg-dot" style="background:#ff527d;box-shadow:0 0 6px #ff527d"></span>裂变一分二</div>
+              <div class="leg-item"><span class="leg-dot" style="background:#ffb84d;box-shadow:0 0 6px #ffb84d;border:1.5px solid #fff3c4;"></span>暴击星环</div>
+              <div class="leg-item"><span class="leg-dot" style="background:#ff5682;box-shadow:0 0 6px #ff5682"></span>裂变一分二</div>
               <div class="leg-item"><span class="leg-dot" style="background:#a774ff;box-shadow:0 0 6px #a774ff"></span>雷霆电弧</div>
               <div class="leg-item"><span class="leg-dot" style="background:#34e5a0;box-shadow:0 0 6px #34e5a0"></span>复位新生</div>
-              <div class="leg-item"><span class="leg-dot" style="background:#ffffff;box-shadow:0 0 6px #fff"></span>底槽加球</div>
+              <div class="leg-item"><span class="leg-slot"></span>底槽加球</div>
             </div>
           </div>
         </aside>
 
-        <!-- Center Pinball Arena -->
+        <!-- Center 5C Supercharge Pinball Arena -->
         <section id="arena-wrap">
           <div id="arena-frame">
             <div id="arena-inner">
               <canvas id="pinball-canvas"></canvas>
-              <div class="arena-hint" id="arena-hint">在弹珠台上滑动瞄准，松手发射能量弹珠！</div>
             </div>
           </div>
         </section>
 
-        <!-- Right HUD: Build Relics & Quick Fire -->
+        <!-- Right Cockpit Column: Relics + 5C Pulse + Fire -->
         <aside class="side-col">
           <div class="card relics-card">
             <div class="card-hd">
               <span>肉鸽强化词条</span>
-              <span id="relic-count">0 个已激活</span>
+              <span id="relic-count" style="color:var(--cyan);">0 个已激活</span>
             </div>
             <div class="relic-list" id="relic-list">
-              <div class="empty-relics">通过第 1 关后，可从 3 张随机肉鸽词条中挑选 1 张构筑专属弹珠流派！</div>
+              <div class="empty-relics">每突破一座超充站，即可从 3 张分级词条中挑选 1 张（含免费刷新），自由构筑专属弹珠流派。</div>
             </div>
           </div>
 
           <div class="card">
-            <div class="card-hd">
-              <span>历史最高总分</span>
-              <span id="best-score" style="color:var(--gold);font-weight:800;">0</span>
+            <div class="action-dock">
+              <button class="pulse-btn" id="btn-pulse">
+                <div class="p-fill" id="pulse-fill"></div>
+                <span>
+                  <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  5C 超充脉冲
+                </span>
+                <span id="pulse-txt">50%</span>
+              </button>
+              <button class="fire-btn" id="btn-fire">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span id="fire-txt">发射充能弹珠 (5)</span>
+              </button>
             </div>
-            <button class="fire-btn" id="btn-fire">⚡ 发射充能弹珠</button>
           </div>
         </aside>
       </main>
 
-      <!-- Home Overlay -->
+      <!-- Home Overlay (Full Viewport) -->
       <div class="overlay" id="overlay-home">
         <div class="modal-box">
           <h1 class="modal-title">星环弹珠 · 充能柏青哥</h1>
-          <p class="modal-sub">单手滑动瞄准，发射高能弹珠在星环钉阵中疯狂反弹、裂变、引弧！每过一关三选一强力肉鸽词条，越打越爽，5–8 分钟畅快通关。</p>
-          <div class="draft-grid" style="pointer-events:none;margin-bottom:18px;">
-            <div class="draft-card">
-              <span class="d-badge">物理爽感</span>
-              <div class="d-icon">💥</div>
-              <div class="d-name">分裂 + 闪电连击</div>
-              <div class="d-desc">一球触发多球裂变与电磁连锁，连击音阶随反弹飙升。</div>
+          <p class="modal-sub">专为理想 5C 超充碎片时间打造的物理肉鸽弹珠：精准反射预测瞄准、8 大动态星环超充矩阵、16 张分级词条构筑与主动「5C 超充脉冲」大招。</p>
+
+          <div class="home-modes" id="home-modes">
+            <div class="mode-card selected" data-mode="standard">
+              <div class="mc-head">
+                <div class="mc-ico">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <div class="mc-t">标准充能挑战（8 大超充站）</div>
+              </div>
+              <div class="mc-d">从零开始构筑流派，逐关突破星环公转阵、量子星门与 5C 核心护盾，通关后解锁无尽星域冲榜。</div>
             </div>
-            <div class="draft-card">
-              <span class="d-badge">肉鸽构筑</span>
-              <div class="d-icon">🃏</div>
-              <div class="d-name">10 大流派词条</div>
-              <div class="d-desc">双生弹珠、磁力黑洞、暴击过载、余震爆裂自由叠加。</div>
-            </div>
-            <div class="draft-card">
-              <span class="d-badge">大屏定制</span>
-              <div class="d-icon">🚘</div>
-              <div class="d-name">16:9 / 32:9 自适应</div>
-              <div class="d-desc">停车充电单手就能玩，带预测反射虚线，零广告纯享版。</div>
+            <div class="mode-card" data-mode="turbo">
+              <div class="mc-head">
+                <div class="mc-ico" style="background:rgba(255,184,77,0.18);color:var(--gold-hi);">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <div class="mc-t">5C 狂暴开局（自带初始词条）</div>
+              </div>
+              <div class="mc-d">开局即赠 1 张稀有或传奇星环词条且脉冲满能待发，第一球就能体验满屏裂变与雷霆连击！</div>
             </div>
           </div>
-          <button class="primary-btn" id="btn-start">▶ 开启充能挑战</button>
-          <div class="safety-note">操作：在弹珠盘内按住拖动瞄准并松手发射，或点击右侧发射按钮 · 仅限驻车 P 挡使用</div>
+
+          <div class="btn-row">
+            <button class="primary-btn" id="btn-start">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              开启充能挑战
+            </button>
+            <button class="secondary-btn" id="btn-home-intro">
+              <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+              作品介绍
+            </button>
+            <button class="secondary-btn" id="btn-home-settings">
+              <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              设置
+            </button>
+          </div>
+          <div class="safety-note">安全提示：请确保车辆处于驻车 P 挡状态下体验</div>
+        </div>
+      </div>
+
+      <!-- Work Intro Overlay (作品介绍) -->
+      <div class="overlay hidden" id="overlay-intro">
+        <div class="modal-box">
+          <h2 class="modal-title" style="font-size:22px;">作品介绍 · 星环弹珠 充能柏青哥</h2>
+          <div class="intro-grid">
+            <div class="intro-card wide">
+              <h3>创意理念：把理想 5C 超充等待变成 5 分钟爽快解压局</h3>
+              <p>灵感源自理想汽车 5C 超充站「充电 12 分钟续航 500 公里」的补能碎片场景。本作将车机大屏化作一座赛博星环能量舱，单手轻滑瞄准即可释放高能弹珠在钉阵中连锁裂变与引弧，每关三选一肉鸽强化词条，零广告纯离线运行，让充电等待瞬间变成越打越上头的构筑解压时刻。</p>
+              <div class="intro-tags">
+                <span class="intro-tag">5C 超充脉冲大招</span>
+                <span class="intro-tag">理想星环光学导轨</span>
+                <span class="intro-tag">真实首撞反射预测</span>
+                <span class="intro-tag">16:9 / 32:9 全景适配</span>
+              </div>
+            </div>
+            <div class="intro-card">
+              <h3>核心玩法与 8 大动态超充阵</h3>
+              <p>在弹珠舱内单指滑动瞄准并松手发射，内置真实碰撞点与反射折线预测。挑战 <strong>8 大主题超充站</strong>，逐步解锁<strong>公转星环钉圈</strong>、<strong>巡航暴击柱</strong>、<strong>量子传送星门</strong>与高血量 <strong>5C 核心电池靶</strong>，通关后可继续冲击无尽星域高分。</p>
+            </div>
+            <div class="intro-card">
+              <h3>理想汽车特色与 16 张肉鸽词条</h3>
+              <p>1. <strong>5C 超充脉冲</strong>：撞击蓄满能量一键释放全屏星环冲击波，震荡全场能量钉、提升倍率并短时加宽底部反弹盾。<br/>2. <strong>16 张分级构筑词条</strong>：涵盖多球裂变、雷霆电弧、磁力星涡、暴击过载与 5C 超级电池等流派，支持每关免费刷新词条。<br/>3. <strong>星环光影与五声音阶</strong>：连击触发清脆递升音阶与顶栏星环流光联动。</p>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="primary-btn" id="btn-intro-play">立即开启充能</button>
+            <button class="secondary-btn" id="btn-intro-close">返回</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause Overlay -->
+      <div class="overlay hidden" id="overlay-pause">
+        <div class="modal-box" style="max-width:460px;">
+          <h2 class="modal-title" style="font-size:24px;">超充弹珠舱已暂停</h2>
+          <p class="modal-sub" id="pause-desc">第 1 / 8 关 · 星环超充矩阵</p>
+          <div class="formula-box" style="margin-bottom:16px;justify-content:space-around;">
+            <div class="f-chip total">
+              <div class="k">本关进度</div>
+              <div class="v" id="pause-pct">0%</div>
+            </div>
+            <div class="f-chip mult">
+              <div class="k">本局总分</div>
+              <div class="v" id="pause-total">0</div>
+            </div>
+            <div class="f-chip">
+              <div class="k">剩余弹珠</div>
+              <div class="v" id="pause-balls">5</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <button class="primary-btn" id="btn-resume" style="width:100%;">继续充能</button>
+            <div style="display:flex;gap:10px;">
+              <button class="secondary-btn" id="btn-pause-restart" style="flex:1;">重新开局</button>
+              <button class="secondary-btn" id="btn-pause-home" style="flex:1;">返回主界面</button>
+            </div>
+          </div>
         </div>
       </div>
 
       <!-- Roguelike Draft Overlay -->
       <div class="overlay hidden" id="overlay-draft">
         <div class="modal-box">
-          <h2 class="modal-title" id="draft-title">⚡ 第 1 关充能达成！</h2>
-          <p class="modal-sub" id="draft-sub">请选择 1 张星环肉鸽强化词条，构筑你的超级弹珠台：</p>
+          <h2 class="modal-title" id="draft-title">第 1 关充能达成！</h2>
+          <p class="modal-sub" id="draft-sub">选择 1 张星环肉鸽强化词条，构筑你的超级弹珠台：</p>
           <div class="draft-grid" id="draft-grid"></div>
+          <div class="btn-row" style="margin-top:4px;">
+            <button class="secondary-btn" id="btn-reroll">
+              <svg class="svg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span id="reroll-txt">免费刷新词条（剩 1 次）</span>
+            </button>
+          </div>
         </div>
       </div>
 
       <!-- Result / Victory / Defeat Overlay -->
       <div class="overlay hidden" id="overlay-result">
-        <div class="modal-box" style="max-width:480px;">
-          <h2 class="modal-title" id="res-title">🏆 星环充能大满贯！</h2>
-          <p class="modal-sub" id="res-desc">成功突破全部 5 座超充弹珠阵！</p>
+        <div class="modal-box" style="max-width:500px;">
+          <h2 class="modal-title" id="res-title">星环充能大满贯！</h2>
+          <p class="modal-sub" id="res-desc">成功突破全部 8 座超充弹珠阵！</p>
           <div class="formula-box" style="margin-bottom:18px;justify-content:space-around;">
             <div class="f-chip total">
               <div class="k">本局总充能</div>
@@ -784,9 +1176,10 @@
               <div class="v" id="res-relics">0</div>
             </div>
           </div>
-          <div style="display:flex;gap:10px;justify-content:center;">
-            <button class="primary-btn" id="btn-res-endless" style="display:none;">🚀 继续无尽充能</button>
-            <button class="primary-btn" id="btn-res-retry">↻ 再开新局</button>
+          <div class="btn-row">
+            <button class="primary-btn" id="btn-res-endless" style="display:none;">继续无尽星域</button>
+            <button class="primary-btn" id="btn-res-retry">再开新局</button>
+            <button class="secondary-btn" id="btn-res-home">返回主页</button>
           </div>
         </div>
       </div>
@@ -795,7 +1188,7 @@
       <div class="overlay hidden" id="overlay-settings">
         <div class="modal-box" style="max-width:560px;">
           <h2 class="modal-title" style="font-size:22px;">座舱设置与作者信息</h2>
-          <div class="creator-banner" style="flex-direction:column;align-items:stretch;gap:8px;padding:13px 15px;">
+          <div class="creator-banner">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
               <span style="font-size:12px;color:var(--muted);">原创作者</span>
               <span style="font-size:14px;font-weight:800;color:#ffd27d;">老田有理想啊</span>
@@ -805,7 +1198,6 @@
               <span style="font-size:14px;font-weight:700;color:var(--text);">星环弹珠 · 充能柏青哥</span>
             </div>
           </div>
-
 
           <div class="settings-grid">
             <div class="setting-item">
@@ -831,14 +1223,18 @@
               </div>
             </div>
             <div class="setting-item">
-              <label>操作提示</label>
-              <div style="font-size:11px;color:var(--muted);line-height:1.45;">
-                手指在盘内拖动瞄准、松手发射；也可使用左右方向键微调角度、空格键发射。
+              <label>反射预测瞄准线</label>
+              <div class="seg-group" id="seg-aim">
+                <button class="seg-btn active" data-aim="long">长距反射</button>
+                <button class="seg-btn" data-aim="short">精简辅助</button>
               </div>
             </div>
           </div>
 
-          <button class="primary-btn" id="btn-close-settings" style="padding:10px 30px;font-size:14px;">完成并返回</button>
+          <div class="btn-row">
+            <button class="primary-btn" id="btn-close-settings">完成并返回</button>
+            <button class="secondary-btn" id="btn-settings-intro">作品介绍</button>
+          </div>
           <div class="safety-note">安全提示：为保障行车安全，请仅在车辆驻车 P 挡状态下体验。</div>
         </div>
       </div>
@@ -849,7 +1245,7 @@
     (() => {
       'use strict';
 
-      // ===== Web Audio Ascending Synth (Zero External Files) =====
+      // ===== Musical Web Audio Ascending Synth (Zero External Files) =====
       class PinballAudio {
         constructor() {
           this.ctx = null;
@@ -871,19 +1267,32 @@
           const t = this.ctx.currentTime;
           const idx = Math.min(this.scale.length - 1, combo % this.scale.length);
           let freq = this.scale[idx];
-          if (type === 'crit') freq *= 1.5;
+          if (type === 'crit' || type === 'core') freq *= 1.5;
           else if (type === 'split') freq *= 1.25;
 
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
-          osc.type = type === 'zap' ? 'sawtooth' : (type === 'crit' ? 'triangle' : 'sine');
+          osc.type = type === 'zap' ? 'sawtooth' : (type === 'crit' || type === 'core' ? 'triangle' : 'sine');
           osc.frequency.setValueAtTime(freq, t);
-          if (type === 'zap') osc.frequency.exponentialRampToValueAtTime(freq * 2.1, t + 0.09);
-          g.gain.setValueAtTime(type === 'crit' ? 0.14 : 0.09, t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + (type === 'crit' ? 0.24 : 0.13));
+          if (type === 'zap') osc.frequency.exponentialRampToValueAtTime(freq * 2.15, t + 0.085);
+          g.gain.setValueAtTime(type === 'crit' || type === 'core' ? 0.14 : 0.09, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + (type === 'crit' ? 0.24 : 0.14));
           osc.connect(g).connect(this.ctx.destination);
           osc.start(t);
           osc.stop(t + 0.25);
+
+          // Bass thump on crit / core hit
+          if (type === 'crit' || type === 'core') {
+            const sub = this.ctx.createOscillator();
+            const sg = this.ctx.createGain();
+            sub.type = 'sine';
+            sub.frequency.setValueAtTime(140, t);
+            sub.frequency.exponentialRampToValueAtTime(52, t + 0.16);
+            sg.gain.setValueAtTime(0.16, t);
+            sg.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+            sub.connect(sg).connect(this.ctx.destination);
+            sub.start(t); sub.stop(t + 0.18);
+          }
         }
         playShoot() {
           if (!this.enabled) return;
@@ -893,13 +1302,45 @@
           const osc = this.ctx.createOscillator();
           const g = this.ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(220, t);
-          osc.frequency.exponentialRampToValueAtTime(660, t + 0.12);
+          osc.frequency.setValueAtTime(240, t);
+          osc.frequency.exponentialRampToValueAtTime(720, t + 0.11);
           g.gain.setValueAtTime(0.14, t);
           g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
           osc.connect(g).connect(this.ctx.destination);
           osc.start(t);
           osc.stop(t + 0.15);
+        }
+        playPulse() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [196, 392, 587.33, 783.99, 1174.66].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t + i * 0.045);
+            g.gain.setValueAtTime(0.13, t + i * 0.045);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.045 + 0.36);
+            osc.connect(g).connect(this.ctx.destination);
+            osc.start(t + i * 0.045);
+            osc.stop(t + i * 0.045 + 0.38);
+          });
+        }
+        playWarp() {
+          if (!this.enabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(420, t);
+          osc.frequency.exponentialRampToValueAtTime(1180, t + 0.12);
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.14);
         }
         playFanfare() {
           if (!this.enabled) return;
@@ -910,81 +1351,120 @@
             const osc = this.ctx.createOscillator();
             const g = this.ctx.createGain();
             osc.type = 'triangle';
-            osc.frequency.setValueAtTime(f, t + i * 0.08);
-            g.gain.setValueAtTime(0.14, t + i * 0.08);
-            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.35);
+            osc.frequency.setValueAtTime(f, t + i * 0.075);
+            g.gain.setValueAtTime(0.14, t + i * 0.075);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.075 + 0.34);
             osc.connect(g).connect(this.ctx.destination);
-            osc.start(t + i * 0.08);
-            osc.stop(t + i * 0.08 + 0.38);
+            osc.start(t + i * 0.075);
+            osc.stop(t + i * 0.075 + 0.36);
           });
         }
       }
       const audio = new PinballAudio();
 
-      // ===== Roguelike Relic Pool (10 Synergistic Perks) =====
+      // ===== Crisp Inline SVG Icon Library for 16 Relics =====
+      const RELIC_SVGS = {
+        twin: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="12" r="4.5"/><circle cx="16" cy="12" r="4.5"/></svg>',
+        bolt: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+        star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
+        vortex: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3a9 9 0 0 1 9 9"/><path d="M12 21a9 9 0 0 1-9-9"/></svg>',
+        shield: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+        battery: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="17" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="M10 10l-2 2h4l-2 2"/></svg>',
+        nova: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+        crown: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round"><path d="M3 18h18l-2-10-4 4-3-6-3 6-4-4-2 10z"/></svg>'
+      };
+
+      // ===== 16 Synergistic Roguelike Relics with Rarity Tiers =====
       const RELIC_POOL = [
-        { id: 'twin', icon: '♊', tag: '多球流', name: '双生星核', desc: '每次发射额外释放 1 颗伴生能量弹珠（可叠加）' },
-        { id: 'supercond', icon: '⚡', tag: '数值流', name: '高频超导', desc: '所有能量钉基础分 +45%，连击倍率加速攀升' },
-        { id: 'chain', icon: '🌩', tag: '电弧流', name: '雷霆引弧', desc: '每累计撞击 4 次，自动释放闪电链击中 3 颗邻近钉' },
-        { id: 'critplus', icon: '🌟', tag: '暴击流', name: '暴击过载', desc: '暴击星环钉倍率由 ×2 升至 ×3，每关额外 +2 颗暴击钉' },
-        { id: 'magnet', icon: '🌀', tag: '引力流', name: '磁力星涡', desc: '弹珠吸附周围能量钉并扩大有效碰撞半径' },
-        { id: 'fission', icon: '🧬', tag: '分裂流', name: '裂变狂潮', desc: '每关额外增加 3 颗裂变钉，分裂弹珠爆发额外 +80 分' },
-        { id: 'shield', icon: '🛡', tag: '续航流', name: '超充反弹盾', desc: '底部反弹护盾加宽 50%，并有 35% 概率把出界球救回顶部' },
-        { id: 'nova', icon: '💥', tag: '爆破流', name: '余震星爆', desc: '击碎任意能量钉时产生冲击波，震荡周围钉柱额外得分' },
-        { id: 'ammo', icon: '🔋', tag: '续航流', name: '5C 超级电池', desc: '每关初始充能弹珠 +2 颗，且立即额外获得 1 颗' },
-        { id: 'resonance', icon: '👑', tag: '终极流', name: '星环共振', desc: '单球连击达到 12 次后，本球总倍率瞬间翻倍！' }
+        { id: 'supercond', rarity: 'common', icon: 'bolt',    tag: '普通 · 数值', name: '高频超导',   desc: '所有能量钉基础分 +45%，每次撞击连击倍率加速攀升' },
+        { id: 'ammo',      rarity: 'common', icon: 'battery', tag: '普通 · 续航', name: '5C 超级电池', desc: '每关初始充能弹珠 +2 颗，且立即额外获得 1 颗' },
+        { id: 'magnet',    rarity: 'common', icon: 'vortex',  tag: '普通 · 引力', name: '磁力星涡',   desc: '弹珠吸附周围能量钉并扩大有效碰撞判定半径' },
+        { id: 'shield',    rarity: 'common', icon: 'shield',  tag: '普通 · 续航', name: '超充反弹盾', desc: '底部反弹盾加宽 50%，并有 35% 概率把出界球救回顶部' },
+        { id: 'pulseplus', rarity: 'common', icon: 'bolt',    tag: '普通 · 脉冲', name: '快充电容',   desc: '5C 超充脉冲充能速度 +45%，释放后额外 +150 基础分' },
+        { id: 'bucketup',  rarity: 'common', icon: 'star',    tag: '普通 · 底槽', name: '黄金超充槽', desc: '底部所有能量槽倍率 +0.25，中槽额外回满 30% 脉冲' },
+
+        { id: 'twin',      rarity: 'rare',   icon: 'twin',    tag: '稀有 · 多球', name: '双生星核',   desc: '每次发射额外释放 1 颗伴生能量弹珠（可叠加）' },
+        { id: 'chain',     rarity: 'rare',   icon: 'bolt',    tag: '稀有 · 电弧', name: '雷霆引弧',   desc: '每累计撞击 4 次，自动释放闪电链击中邻近能量钉' },
+        { id: 'critplus',  rarity: 'rare',   icon: 'star',    tag: '稀有 · 暴击', name: '暴击过载',   desc: '暴击星环钉倍率大幅增强，且每关额外生成 2 颗暴击钉' },
+        { id: 'fission',   rarity: 'rare',   icon: 'twin',    tag: '稀有 · 分裂', name: '裂变狂潮',   desc: '每关额外增加 3 颗裂变钉，触发裂变时额外 +90 基础分' },
+        { id: 'nova',      rarity: 'rare',   icon: 'nova',    tag: '稀有 · 爆破', name: '余震星爆',   desc: '击碎能量钉时释放冲击波，震荡周围钉柱获得额外充能' },
+        { id: 'wallboost', rarity: 'rare',   icon: 'shield',  tag: '稀有 · 反弹', name: '星环导轨增压', desc: '弹珠撞击左右侧导轨时速度不衰减且倍率 +0.15' },
+
+        { id: 'resonance', rarity: 'legend', icon: 'crown',   tag: '传奇 · 星环', name: '星环共振',   desc: '单球连击达到 12 次后，本球总倍率瞬间翻倍并爆发全屏冲击！' },
+        { id: 'turret',    rarity: 'legend', icon: 'twin',    tag: '传奇 · 炮台', name: '三联超充炮', desc: '本球首次撞击暴击钉时，顶部自动补发 1 颗金色追踪弹珠' },
+        { id: 'overdrive', rarity: 'legend', icon: 'bolt',    tag: '传奇 · 5C',   name: '5C 极速过充', desc: '触发 5C 超充脉冲时同时引爆全场所有雷霆钉并直接 +1 颗弹珠' },
+        { id: 'singularity', rarity: 'legend', icon: 'vortex', tag: '传奇 · 黑洞', name: '奇点增幅器', desc: '每拥有 1 个已激活词条，所有能量钉基础分额外 +15%' }
       ];
 
-      // Logical Arena Coordinates (Normalized 800 x 600 internal space for crisp aspect-independent physics)
-      const AW = 800, AH = 600;
-      const LAUNCH_X = AW / 2, LAUNCH_Y = 44;
+      // Logical Arena Coordinates (Normalized 840 x 600 internal space)
+      const AW = 840, AH = 600;
+      const LAUNCH_X = AW / 2, LAUNCH_Y = 48;
 
+      // ===== 8 Handcrafted 5C Supercharge Stations with Dynamic Mechanics =====
       const STAGES = [
-        { name: '星环超充矩阵', goal: 1600, layout: 'ring' },
-        { name: '双峰山海峡谷', goal: 3800, layout: 'canyon' },
-        { name: '银河旋臂风暴', goal: 7800, layout: 'spiral' },
-        { name: '极光菱形阵列', goal: 14500, layout: 'diamond' },
-        { name: '2027 终极超充站', goal: 25000, layout: 'starburst' }
+        { name: '星环超充矩阵', goal: 1600,  layout: 'ring',       orbit: false, cruiser: false, portals: false, core: false },
+        { name: '双峰山海峡谷', goal: 3400,  layout: 'canyon',     orbit: false, cruiser: true,  portals: false, core: false },
+        { name: '银河旋臂风暴', goal: 6500,  layout: 'spiral',     orbit: true,  cruiser: false, portals: false, core: false },
+        { name: '星门跃迁阵列', goal: 11000, layout: 'diamond',    orbit: false, cruiser: false, portals: true,  core: false },
+        { name: '5C 能量核心舱', goal: 16800, layout: 'ring',      orbit: true,  cruiser: false, portals: false, core: true  },
+        { name: '极光双环矩阵', goal: 24000, layout: 'dualring',   orbit: true,  cruiser: true,  portals: false, core: false },
+        { name: '量子超导迷宫', goal: 33000, layout: 'canyon',     orbit: false, cruiser: true,  portals: true,  core: false },
+        { name: '2027 终极超充站', goal: 45000, layout: 'starburst', orbit: true, cruiser: true,  portals: true,  core: true  }
       ];
 
       const PEG_COLORS = {
         normal: '#38e8ff',
         crit: '#ffb84d',
-        split: '#ff527d',
+        split: '#ff5682',
         zap: '#a774ff',
-        refresh: '#34e5a0'
+        refresh: '#34e5a0',
+        core: '#ffe066'
       };
 
       // ===== Game State =====
       let stageIdx = 0;
-      let endlessStage = 0;
+      let runMode = 'standard'; // 'standard' | 'turbo'
       let stageEnergy = 0;
       let stageGoal = STAGES[0].goal;
       let totalRunScore = 0;
       let bestShotScore = 0;
-      let bestRunScore = Number(localStorage.getItem('starring_pinball_best') || 0);
+      let bestRunScore = Number(localStorage.getItem('starring_pinball_best_v2') || 0);
       let ballsLeft = 5;
-      let activeRelics = {}; // id -> stack count
+      let activeRelics = {};
 
       let pegs = [];
       let balls = [];
+      let portals = [];
       let particles = [];
       let lightnings = [];
       let floatTexts = [];
       let shockwaves = [];
+      let bgStars = Array.from({ length: 48 }, () => ({
+        x: 32 + Math.random() * (AW - 64),
+        y: 30 + Math.random() * (AH - 100),
+        r: 0.7 + Math.random() * 1.4,
+        p: Math.random() * Math.PI * 2
+      }));
 
       let shotBase = 0;
-      let shotMult = 1.0;
+      let shotMult = 1.00;
       let shotHits = 0;
       let resonanceTriggered = false;
-      let phase = 'home'; // home | aim | shooting | draft | result
-      let aimAngle = Math.PI * 0.5; // radians, downward
+      let turretFiredThisShot = false;
+      let pulseCharge = 50; // 0..100
+      let pulseShieldTimer = 0;
+      let shakeFrames = 0;
+
+      let phase = 'home'; // home | aim | shooting | paused | draft | result
+      let phaseBeforePause = 'aim';
+      let aimAngle = Math.PI * 0.5;
       let isDraggingAim = false;
       let paceMult = 1;
+      let aimMode = 'long'; // 'long' | 'short'
       let aspectPref = 'auto';
+      let rerollsLeft = 1;
 
-      // Bottom moving bumper & buckets
-      let bumper = { x: AW / 2, y: AH - 64, w: 120, h: 14, dir: 1, speed: 2.3 };
+      let bumper = { x: AW / 2, y: AH - 64, w: 124, h: 14, dir: 1, speed: 2.35 };
       const BUCKETS = [
         { label: '×0.9', mult: 0.9, freeBall: false, color: '#64748b' },
         { label: '×1.3', mult: 1.3, freeBall: false, color: '#38e8ff' },
@@ -998,11 +1478,13 @@
       const ctx = canvas.getContext('2d');
 
       function hasRelic(id) { return activeRelics[id] || 0; }
+      function totalRelicCount() { return Object.values(activeRelics).reduce((a, b) => a + b, 0); }
 
       // ===== Board Layout Generator =====
       function buildStageBoard(idx) {
         pegs = [];
         balls = [];
+        portals = [];
         particles = [];
         lightnings = [];
         floatTexts = [];
@@ -1010,94 +1492,102 @@
 
         const stageDef = idx < STAGES.length ? STAGES[idx] : {
           name: `无尽星域 · 第 ${idx + 1} 站`,
-          goal: Math.round(25000 * Math.pow(1.45, idx - STAGES.length + 1)),
-          layout: ['ring', 'canyon', 'spiral', 'diamond', 'starburst'][idx % 5]
+          goal: Math.round(45000 * Math.pow(1.42, idx - STAGES.length + 1)),
+          layout: ['ring', 'canyon', 'spiral', 'diamond', 'dualring', 'starburst'][idx % 6],
+          orbit: true,
+          cruiser: idx % 2 === 0,
+          portals: idx % 2 === 1,
+          core: idx % 3 === 0
         };
 
         stageGoal = stageDef.goal;
         stageEnergy = 0;
         ballsLeft = 5 + hasRelic('ammo') * 2;
         shotBase = 0;
-        shotMult = 1;
+        shotMult = 1.00;
         shotHits = 0;
         resonanceTriggered = false;
+        turretFiredThisShot = false;
+        pulseShieldTimer = 0;
 
-        bumper.w = 120 + hasRelic('shield') * 55;
+        bumper.w = 124 + hasRelic('shield') * 55;
         bumper.x = AW / 2;
 
         const pts = [];
+        const cx = AW / 2, cy = 300;
         const layout = stageDef.layout;
 
         if (layout === 'ring') {
-          // Concentric Star-Ring + side pillars
-          const cx = AW / 2, cy = 300;
           for (let i = 0; i < 12; i++) {
             const a = (i / 12) * Math.PI * 2;
-            pts.push([cx + Math.cos(a) * 165, cy + Math.sin(a) * 135]);
+            pts.push({ x: cx + Math.cos(a) * 172, y: cy + Math.sin(a) * 136, orbit: stageDef.orbit ? { cx, cy, rx: 172, ry: 136, a, spd: 0.0045 } : null });
           }
           for (let i = 0; i < 8; i++) {
             const a = (i / 8) * Math.PI * 2 + 0.2;
-            pts.push([cx + Math.cos(a) * 85, cy + Math.sin(a) * 70]);
+            pts.push({ x: cx + Math.cos(a) * 88, y: cy + Math.sin(a) * 72, orbit: stageDef.orbit ? { cx, cy, rx: 88, ry: 72, a, spd: -0.007 } : null });
           }
-          pts.push([cx, cy]);
+          if (!stageDef.core) pts.push({ x: cx, y: cy });
           for (let row = 0; row < 4; row++) {
-            pts.push([125 + (row % 2) * 30, 175 + row * 72]);
-            pts.push([AW - 125 - (row % 2) * 30, 175 + row * 72]);
+            pts.push({ x: 122 + (row % 2) * 32, y: 174 + row * 72 });
+            pts.push({ x: AW - 122 - (row % 2) * 32, y: 174 + row * 72 });
           }
+        } else if (layout === 'dualring') {
+          [-165, 165].forEach((ox, side) => {
+            for (let i = 0; i < 9; i++) {
+              const a = (i / 9) * Math.PI * 2;
+              const rx = 112, ry = 112;
+              pts.push({ x: cx + ox + Math.cos(a) * rx, y: cy + Math.sin(a) * ry, orbit: { cx: cx + ox, cy, rx, ry, a, spd: side === 0 ? 0.006 : -0.006 } });
+            }
+            pts.push({ x: cx + ox, y: cy });
+          });
+          pts.push({ x: cx, y: 180 }, { x: cx, y: 420 });
         } else if (layout === 'canyon') {
           for (let r = 0; r < 6; r++) {
             const cols = r % 2 === 0 ? 7 : 6;
-            const span = 580;
+            const span = 600;
             for (let c = 0; c < cols; c++) {
               const x = (AW - span) / 2 + (c + (r % 2 === 0 ? 0 : 0.5)) * (span / 6);
-              const y = 148 + r * 62 + Math.abs(c - (cols - 1) / 2) * 14;
-              if (y < 495) pts.push([x, y]);
+              const y = 148 + r * 60 + Math.abs(c - (cols - 1) / 2) * 13;
+              if (y < 490) pts.push({ x, y });
             }
           }
         } else if (layout === 'spiral') {
-          const cx = AW / 2, cy = 305;
           for (let i = 0; i < 34; i++) {
             const t = i * 0.48;
-            const rad = 28 + i * 6.8;
+            const rad = 32 + i * 6.8;
             const x = cx + Math.cos(t) * rad * 1.18;
             const y = cy + Math.sin(t) * rad * 0.78;
-            if (x > 75 && x < AW - 75 && y > 120 && y < 488) pts.push([x, y]);
+            if (x > 75 && x < AW - 75 && y > 120 && y < 486) {
+              pts.push({ x, y, orbit: stageDef.orbit ? { cx, cy, rx: rad * 1.18, ry: rad * 0.78, a: t, spd: 0.004 } : null });
+            }
           }
         } else if (layout === 'diamond') {
           const rows = [3, 5, 7, 9, 7, 5, 3];
           rows.forEach((cnt, r) => {
             for (let c = 0; c < cnt; c++) {
-              const x = AW / 2 + (c - (cnt - 1) / 2) * 74;
-              const y = 128 + r * 58;
-              pts.push([x, y]);
+              pts.push({ x: cx + (c - (cnt - 1) / 2) * 76, y: 128 + r * 58 });
             }
           });
         } else {
-          // Starburst
-          const cx = AW / 2, cy = 295;
           for (let arm = 0; arm < 5; arm++) {
             const baseA = -Math.PI / 2 + (arm / 5) * Math.PI * 2;
             for (let s = 1; s <= 4; s++) {
-              pts.push([cx + Math.cos(baseA) * s * 56, cy + Math.sin(baseA) * s * 44]);
+              pts.push({ x: cx + Math.cos(baseA) * s * 58, y: cy + Math.sin(baseA) * s * 45 });
             }
           }
           for (let i = 0; i < 10; i++) {
             const a = (i / 10) * Math.PI * 2 + 0.31;
-            pts.push([cx + Math.cos(a) * 260, cy + Math.sin(a) * 165]);
+            pts.push({ x: cx + Math.cos(a) * 270, y: cy + Math.sin(a) * 162, orbit: stageDef.orbit ? { cx, cy, rx: 270, ry: 162, a, spd: -0.004 } : null });
           }
-          pts.push([cx, cy]);
+          if (!stageDef.core) pts.push({ x: cx, y: cy });
         }
 
-        // Filter duplicates too close
         const clean = [];
-        for (const [x, y] of pts) {
-          if (x < 65 || x > AW - 65 || y < 115 || y > 492) continue;
-          if (!clean.some(([ox, oy]) => Math.hypot(ox - x, oy - y) < 38)) {
-            clean.push([x, y]);
-          }
+        for (const p of pts) {
+          if (p.x < 68 || p.x > AW - 68 || p.y < 120 || p.y > 488) continue;
+          if (!clean.some(o => Math.hypot(o.x - p.x, o.y - p.y) < 38)) clean.push(p);
         }
 
-        // Assign special peg types
         const indices = clean.map((_, i) => i).sort(() => Math.random() - 0.5);
         const critCount = Math.min(clean.length, 3 + hasRelic('critplus') * 2);
         const splitCount = Math.min(clean.length - critCount, 3 + hasRelic('fission') * 3);
@@ -1111,23 +1601,108 @@
         for (let i = 0; i < zapCount; i++) typeMap.set(indices[cursor++], 'zap');
         for (let i = 0; i < refreshCount; i++) typeMap.set(indices[cursor++], 'refresh');
 
-        pegs = clean.map(([x, y], i) => {
+        pegs = clean.map((p, i) => {
           const type = typeMap.get(i) || 'normal';
           return {
-            x, y,
-            r: type === 'crit' ? 14 : (type === 'split' ? 13 : 11),
+            x: p.x, y: p.y,
+            r: type === 'crit' ? 15 : (type === 'split' ? 13.5 : 11.5),
             type,
             hit: false,
             glow: 0,
-            hp: type === 'crit' ? 2 : 1
+            hp: type === 'crit' ? 2 : 1,
+            maxHp: type === 'crit' ? 2 : 1,
+            orbit: p.orbit || null,
+            cruiser: null
           };
         });
 
+        // Dynamic Mechanic: Cruising Crit Pillar
+        if (stageDef.cruiser) {
+          pegs.push({
+            x: cx, y: 158, r: 16, type: 'crit', hit: false, glow: 0, hp: 3, maxHp: 3,
+            orbit: null, cruiser: { minX: 170, maxX: AW - 170, dir: 1, speed: 1.7 }
+          });
+        }
+
+        // Dynamic Mechanic: 5C Super Battery Core Boss Target
+        if (stageDef.core) {
+          pegs.push({
+            x: cx, y: cy, r: 24, type: 'core', hit: false, glow: 0, hp: 4, maxHp: 4,
+            orbit: null, cruiser: null
+          });
+        }
+
+        // Dynamic Mechanic: Twin Quantum Warp Portals
+        if (stageDef.portals) {
+          portals = [
+            { x: 112, y: 360, r: 22, color: '#38e8ff', targetIdx: 1 },
+            { x: AW - 112, y: 192, r: 22, color: '#ffb84d', targetIdx: 0 }
+          ];
+        }
+
         document.getElementById('hud-stage').textContent = idx < STAGES.length ? `第 ${idx + 1} / ${STAGES.length} 关` : `无尽第 ${idx + 1} 关`;
         document.getElementById('hud-map-name').textContent = stageDef.name;
-        document.getElementById('arena-hint').textContent = '在弹珠台上滑动瞄准，松手发射能量弹珠！';
+        document.getElementById('hud-mode-tag').textContent = runMode === 'turbo' ? '5C 狂暴' : '标准挑战';
         phase = 'aim';
         updateHUD();
+      }
+
+      // ===== Active Skill: 5C Supercharge Pulse =====
+      function trigger5CPulse() {
+        if (phase !== 'aim' && phase !== 'shooting') return;
+        if (pulseCharge < 100) return;
+        pulseCharge = 0;
+        pulseShieldTimer = 420; // ~7 sec extra-wide shield
+        shakeFrames = 14;
+        appEl.classList.add('pulse-active');
+        setTimeout(() => appEl.classList.remove('pulse-active'), 1100);
+        audio.playPulse();
+
+        shockwaves.push({ x: AW / 2, y: AH / 2, r: 24, maxR: 460, color: '#38e8ff', life: 1 });
+        shockwaves.push({ x: AW / 2, y: AH / 2, r: 10, maxR: 380, color: '#ffb84d', life: 1 });
+
+        const bonusBase = 180 + hasRelic('pulseplus') * 150;
+        shotBase += bonusBase;
+        shotMult = +(shotMult + 0.6).toFixed(2);
+        addFloatingText(AW / 2, 230, `5C 超充脉冲！+${bonusBase} · 倍率+0.6`, '#ffe29e', 22);
+
+        // Jolt all live pegs visually and score nearby
+        const live = pegs.filter(p => !p.hit);
+        live.forEach(p => { p.glow = 1; });
+        const bonusTargets = live.slice(0, 6);
+        bonusTargets.forEach(p => {
+          spawnBurst(p.x, p.y, PEG_COLORS[p.type], 6);
+          shotBase += 35;
+        });
+
+        // Legendary Overdrive synergy
+        if (hasRelic('overdrive') > 0) {
+          ballsLeft += hasRelic('overdrive');
+          pegs.filter(p => !p.hit && p.type === 'zap').forEach(zp => fireLightningFrom(zp.x, zp.y, 3));
+          addFloatingText(AW / 2, 265, `5C 极速过充 · +${hasRelic('overdrive')} 弹珠！`, '#38e8ff', 18);
+        }
+
+        if (phase === 'aim') {
+          const gained = Math.round(shotBase * shotMult);
+          stageEnergy += gained;
+          totalRunScore += gained;
+          shotBase = 0;
+          shotMult = 1.00;
+          checkGoalReachedImmediate();
+        }
+        updateHUD();
+      }
+
+      function checkGoalReachedImmediate() {
+        if (totalRunScore > bestRunScore) {
+          bestRunScore = totalRunScore;
+          localStorage.setItem('starring_pinball_best_v2', String(bestRunScore));
+        }
+        if (stageEnergy >= stageGoal && phase !== 'draft' && phase !== 'result') {
+          audio.playFanfare();
+          if (stageIdx === STAGES.length - 1) showResult(true);
+          else openDraft();
+        }
       }
 
       // ===== Launch & Physics =====
@@ -1138,27 +1713,26 @@
 
         ballsLeft--;
         shotBase = 0;
-        shotMult = 1.0;
+        shotMult = 1.00;
         shotHits = 0;
         resonanceTriggered = false;
+        turretFiredThisShot = false;
         phase = 'shooting';
-        document.getElementById('arena-hint').textContent = '能量弹珠弹射充能中...';
 
         const count = 1 + hasRelic('twin');
-        const speed = 10.6;
+        const speed = 10.8;
         for (let i = 0; i < count; i++) {
           const spread = count === 1 ? 0 : (i - (count - 1) / 2) * 0.14;
           const a = aimAngle + spread;
           balls.push({
-            x: LAUNCH_X,
-            y: LAUNCH_Y,
-            vx: Math.cos(a) * speed,
-            vy: Math.sin(a) * speed,
-            r: 9 + Math.min(4, hasRelic('magnet') * 1.5),
+            x: LAUNCH_X, y: LAUNCH_Y,
+            vx: Math.cos(a) * speed, vy: Math.sin(a) * speed,
+            r: 9 + Math.min(4.5, hasRelic('magnet') * 1.5),
             trail: [],
             color: i === 0 ? '#38e8ff' : '#ffb84d',
             stuckFrames: 0,
-            rescued: false
+            rescued: false,
+            warpCD: 0
           });
         }
         updateHUD();
@@ -1166,23 +1740,16 @@
 
       function addFloatingText(x, y, text, color = '#fff', size = 16) {
         floatTexts.push({ x, y, text, color, size, life: 1, vy: -1.1 });
-        if (floatTexts.length > 45) floatTexts.shift();
+        if (floatTexts.length > 48) floatTexts.shift();
       }
 
       function spawnBurst(x, y, color, count = 10) {
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
-          const sp = 1.2 + Math.random() * 4.2;
-          particles.push({
-            x, y,
-            vx: Math.cos(a) * sp,
-            vy: Math.sin(a) * sp,
-            r: 2 + Math.random() * 3.2,
-            color,
-            life: 1
-          });
+          const sp = 1.2 + Math.random() * 4.4;
+          particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, r: 2 + Math.random() * 3.2, color, life: 1 });
         }
-        if (particles.length > 260) particles.splice(0, particles.length - 260);
+        if (particles.length > 280) particles.splice(0, particles.length - 280);
       }
 
       function triggerPegHit(peg, ball, isChain = false) {
@@ -1192,20 +1759,46 @@
         if (peg.hp <= 0) peg.hit = true;
 
         shotHits++;
-        const superBonus = 1 + hasRelic('supercond') * 0.45;
-        let pts = Math.round((peg.type === 'crit' ? 65 : 30) * superBonus);
+        const singBonus = 1 + hasRelic('singularity') * totalRelicCount() * 0.15;
+        const superBonus = (1 + hasRelic('supercond') * 0.45) * singBonus;
+        const baseVal = peg.type === 'core' ? 120 : (peg.type === 'crit' ? 65 : 30);
+        const pts = Math.round(baseVal * superBonus);
         shotBase += pts;
-        shotMult += (0.08 + hasRelic('supercond') * 0.04);
+        shotMult = +(shotMult + 0.08 + hasRelic('supercond') * 0.04).toFixed(2);
+
+        const pulseGain = (peg.type === 'crit' || peg.type === 'core' ? 7 : 3.5) * (1 + hasRelic('pulseplus') * 0.45);
+        pulseCharge = Math.min(100, pulseCharge + pulseGain);
 
         if (!isChain) audio.playPegHit(shotHits, peg.type);
-        spawnBurst(peg.x, peg.y, PEG_COLORS[peg.type], peg.type === 'crit' ? 16 : 9);
+        spawnBurst(peg.x, peg.y, PEG_COLORS[peg.type], peg.type === 'crit' || peg.type === 'core' ? 18 : 9);
 
-        if (peg.type === 'crit') {
-          const boost = hasRelic('critplus') > 0 ? 3 : 2;
-          shotMult = +(shotMult * (boost === 3 ? 1.55 : 1.35)).toFixed(2);
+        if (peg.type === 'core') {
+          shakeFrames = 8;
+          shotMult = +(shotMult + 0.35).toFixed(2);
+          shockwaves.push({ x: peg.x, y: peg.y, r: 14, maxR: 115, color: '#ffe066', life: 1 });
+          addFloatingText(peg.x, peg.y - 16, peg.hit ? '5C 核心击破 +500!' : `5C 核心 +${pts}`, '#ffe29e', peg.hit ? 20 : 16);
+          if (peg.hit) {
+            shotBase += 500;
+            pulseCharge = 100;
+          }
+        } else if (peg.type === 'crit') {
+          shakeFrames = 5;
+          const boost = hasRelic('critplus') > 0 ? 1.55 : 1.35;
+          shotMult = +(shotMult * boost).toFixed(2);
           shockwaves.push({ x: peg.x, y: peg.y, r: 10, maxR: 88, color: '#ffb84d', life: 1 });
-          addFloatingText(peg.x, peg.y - 12, `★ 暴击 ×${boost}!`, '#ffb84d', 18);
-        } else if (peg.type === 'split' && balls.length < 14 && ball) {
+          addFloatingText(peg.x, peg.y - 12, `暴击 ×${boost.toFixed(2)}`, '#ffd27d', 17);
+
+          // Legendary Turret synergy
+          if (!turretFiredThisShot && hasRelic('turret') > 0 && balls.length < 15) {
+            turretFiredThisShot = true;
+            balls.push({
+              x: LAUNCH_X, y: LAUNCH_Y + 6,
+              vx: (Math.random() - 0.5) * 4, vy: 9.5,
+              r: 9.5, trail: [], color: '#ffe066', stuckFrames: 0, rescued: false, warpCD: 0
+            });
+            addFloatingText(LAUNCH_X, LAUNCH_Y + 34, '三联超充炮补发!', '#ffe29e', 15);
+          }
+        } else if (peg.type === 'split' && balls.length < 15 && ball) {
           const speed = Math.max(8, Math.hypot(ball.vx, ball.vy));
           const baseA = Math.atan2(ball.vy, ball.vx);
           balls.push({
@@ -1213,51 +1806,45 @@
             y: peg.y + Math.sin(baseA + 0.55) * 18,
             vx: Math.cos(baseA + 0.55) * speed,
             vy: Math.sin(baseA + 0.55) * speed - 1.2,
-            r: ball.r,
-            trail: [],
-            color: '#ff527d',
-            stuckFrames: 0,
-            rescued: false
+            r: ball.r, trail: [], color: '#ff5682', stuckFrames: 0, rescued: false, warpCD: 0
           });
-          if (hasRelic('fission') > 0) shotBase += 80 * hasRelic('fission');
-          addFloatingText(peg.x, peg.y - 12, '🧬 裂变双球!', '#ff7a9c', 17);
+          if (hasRelic('fission') > 0) shotBase += 90 * hasRelic('fission');
+          addFloatingText(peg.x, peg.y - 12, '裂变双球!', '#ff85a6', 16);
         } else if (peg.type === 'zap') {
           fireLightningFrom(peg.x, peg.y, 3);
-          addFloatingText(peg.x, peg.y - 12, '⚡ 雷霆连锁!', '#c49bff', 17);
+          addFloatingText(peg.x, peg.y - 12, '雷霆连锁!', '#c49bff', 16);
         } else if (peg.type === 'refresh') {
           let revived = 0;
           pegs.forEach(p => {
-            if (p.hit && p !== peg && Math.random() < 0.55) {
-              p.hit = false; p.hp = 1; p.glow = 0.8; revived++;
+            if (p.hit && p !== peg && Math.random() < 0.58) {
+              p.hit = false; p.hp = p.maxHp; p.glow = 0.85; revived++;
             }
           });
-          addFloatingText(peg.x, peg.y - 12, `✦ 复位 +${revived} 钉`, '#34e5a0', 16);
+          addFloatingText(peg.x, peg.y - 12, `复位 +${revived} 钉`, '#34e5a0', 16);
         } else {
           addFloatingText(peg.x, peg.y - 10, `+${pts}`, '#8beeff', 13);
         }
 
-        // Relic: Chain Lightning every 4 hits
         if (!isChain && hasRelic('chain') > 0 && shotHits % 4 === 0) {
           fireLightningFrom(peg.x, peg.y, 2 + hasRelic('chain'));
         }
 
-        // Relic: Nova shockwave
         if (!isChain && hasRelic('nova') > 0 && peg.hit) {
-          shockwaves.push({ x: peg.x, y: peg.y, r: 8, maxR: 78, color: '#38e8ff', life: 1 });
-          const nearby = pegs.filter(p => !p.hit && Math.hypot(p.x - peg.x, p.y - peg.y) < 76);
+          shockwaves.push({ x: peg.x, y: peg.y, r: 8, maxR: 80, color: '#38e8ff', life: 1 });
+          const nearby = pegs.filter(p => !p.hit && Math.hypot(p.x - peg.x, p.y - peg.y) < 82);
           nearby.slice(0, 2).forEach(np => {
-            shotBase += Math.round(25 * hasRelic('nova'));
+            shotBase += Math.round(28 * hasRelic('nova'));
             np.glow = 1;
-            addFloatingText(np.x, np.y - 8, '💥余震', '#74f0ff', 12);
+            addFloatingText(np.x, np.y - 8, '余震', '#74f0ff', 12);
           });
         }
 
-        // Relic: Resonance at 12 hits
         if (!resonanceTriggered && hasRelic('resonance') > 0 && shotHits >= 12) {
           resonanceTriggered = true;
+          shakeFrames = 12;
           shotMult = +(shotMult * 2).toFixed(2);
-          shockwaves.push({ x: AW / 2, y: AH / 2, r: 20, maxR: 340, color: '#ffb84d', life: 1 });
-          addFloatingText(AW / 2, 220, '👑 星环共振 · 倍率翻倍！', '#ffd27d', 24);
+          shockwaves.push({ x: AW / 2, y: AH / 2, r: 20, maxR: 380, color: '#ffb84d', life: 1 });
+          addFloatingText(AW / 2, 215, '星环共振 · 倍率翻倍！', '#ffe29e', 24);
           audio.playFanfare();
         }
       }
@@ -1273,12 +1860,31 @@
         }
       }
 
+      function updateDynamicPegs(mult) {
+        for (const p of pegs) {
+          if (p.orbit) {
+            p.orbit.a += p.orbit.spd * mult;
+            p.x = p.orbit.cx + Math.cos(p.orbit.a) * p.orbit.rx;
+            p.y = p.orbit.cy + Math.sin(p.orbit.a) * p.orbit.ry;
+          }
+          if (p.cruiser) {
+            p.x += p.cruiser.dir * p.cruiser.speed * mult;
+            if (p.x < p.cruiser.minX) { p.x = p.cruiser.minX; p.cruiser.dir = 1; }
+            if (p.x > p.cruiser.maxX) { p.x = p.cruiser.maxX; p.cruiser.dir = -1; }
+          }
+        }
+      }
+
       function stepPhysics() {
-        // Move bottom bumper smoothly
+        if (pulseShieldTimer > 0) pulseShieldTimer--;
+        const activeBumperW = bumper.w + (pulseShieldTimer > 0 ? 90 : 0);
+
         bumper.x += bumper.dir * bumper.speed * paceMult;
-        const minBx = 75 + bumper.w / 2, maxBx = AW - 75 - bumper.w / 2;
+        const minBx = 64 + activeBumperW / 2, maxBx = AW - 64 - activeBumperW / 2;
         if (bumper.x < minBx) { bumper.x = minBx; bumper.dir = 1; }
         if (bumper.x > maxBx) { bumper.x = maxBx; bumper.dir = -1; }
+
+        updateDynamicPegs(paceMult);
 
         const subSteps = 2;
         const dt = paceMult / subSteps;
@@ -1286,64 +1892,94 @@
         for (let s = 0; s < subSteps; s++) {
           for (let i = balls.length - 1; i >= 0; i--) {
             const b = balls[i];
+            if (b.warpCD > 0) b.warpCD -= dt;
             b.vy += 0.26 * dt;
 
-            // Relic: Magnet attraction to nearby unhit pegs
             if (hasRelic('magnet') > 0) {
               for (const p of pegs) {
                 if (p.hit) continue;
                 const dx = p.x - b.x, dy = p.y - b.y;
                 const d = Math.hypot(dx, dy);
-                if (d > p.r + b.r && d < 64) {
+                if (d > p.r + b.r && d < 66) {
                   b.vx += (dx / d) * 0.14 * hasRelic('magnet') * dt;
                   b.vy += (dy / d) * 0.14 * hasRelic('magnet') * dt;
                 }
               }
             }
 
-            // Cap max velocity
             const spd = Math.hypot(b.vx, b.vy);
-            if (spd > 15.5) {
-              b.vx = (b.vx / spd) * 15.5;
-              b.vy = (b.vy / spd) * 15.5;
+            if (spd > 15.8) {
+              b.vx = (b.vx / spd) * 15.8;
+              b.vy = (b.vy / spd) * 15.8;
             }
 
             b.x += b.vx * dt;
             b.y += b.vy * dt;
 
-            // Anti-stuck nudge
-            if (spd < 0.7 && b.y > 90) {
+            if (spd < 0.7 && b.y > 95) {
               b.stuckFrames++;
-              if (b.stuckFrames > 35) {
-                b.vx += (Math.random() - 0.5) * 4;
-                b.vy -= 3;
+              if (b.stuckFrames > 32) {
+                b.vx += (Math.random() - 0.5) * 4.2;
+                b.vy -= 3.2;
                 b.stuckFrames = 0;
               }
             } else {
               b.stuckFrames = 0;
             }
 
-            // Wall bounces
-            if (b.x - b.r < 22) { b.x = 22 + b.r; b.vx = Math.abs(b.vx) * 0.86; }
-            if (b.x + b.r > AW - 22) { b.x = AW - 22 - b.r; b.vx = -Math.abs(b.vx) * 0.86; }
-            if (b.y - b.r < 16) { b.y = 16 + b.r; b.vy = Math.abs(b.vy) * 0.85; }
+            // Side Energy Rails Bounce
+            const wallDamp = hasRelic('wallboost') > 0 ? 1.0 : 0.87;
+            if (b.x - b.r < 22) {
+              b.x = 22 + b.r;
+              b.vx = Math.abs(b.vx) * wallDamp;
+              if (hasRelic('wallboost') > 0) {
+                shotMult = +(shotMult + 0.15 * hasRelic('wallboost')).toFixed(2);
+                spawnBurst(24, b.y, '#38e8ff', 6);
+              }
+            }
+            if (b.x + b.r > AW - 22) {
+              b.x = AW - 22 - b.r;
+              b.vx = -Math.abs(b.vx) * wallDamp;
+              if (hasRelic('wallboost') > 0) {
+                shotMult = +(shotMult + 0.15 * hasRelic('wallboost')).toFixed(2);
+                spawnBurst(AW - 24, b.y, '#38e8ff', 6);
+              }
+            }
+            if (b.y - b.r < 18) { b.y = 18 + b.r; b.vy = Math.abs(b.vy) * 0.85; }
 
-            // Bumper bounce
+            // Quantum Warp Portals
+            if (b.warpCD <= 0 && portals.length === 2) {
+              for (const pt of portals) {
+                if (Math.hypot(b.x - pt.x, b.y - pt.y) < pt.r + b.r * 0.4) {
+                  const dst = portals[pt.targetIdx];
+                  b.x = dst.x; b.y = dst.y;
+                  b.warpCD = 26;
+                  shotBase += 45;
+                  audio.playWarp();
+                  spawnBurst(pt.x, pt.y, pt.color, 10);
+                  spawnBurst(dst.x, dst.y, dst.color, 10);
+                  addFloatingText(dst.x, dst.y - 22, '星门跃迁 +45', dst.color, 14);
+                  break;
+                }
+              }
+            }
+
+            // Moving Bumper Shield Bounce
             if (b.vy > 0 &&
                 b.y + b.r >= bumper.y - bumper.h / 2 &&
                 b.y - b.r <= bumper.y + bumper.h / 2 &&
-                b.x >= bumper.x - bumper.w / 2 - b.r &&
-                b.x <= bumper.x + bumper.w / 2 + b.r) {
+                b.x >= bumper.x - activeBumperW / 2 - b.r &&
+                b.x <= bumper.x + activeBumperW / 2 + b.r) {
               b.y = bumper.y - bumper.h / 2 - b.r;
-              const rel = (b.x - bumper.x) / (bumper.w / 2);
-              b.vx = rel * 7.5 + bumper.dir * 1.4;
-              b.vy = -Math.max(9.2, Math.abs(b.vy) * 0.96);
-              spawnBurst(b.x, bumper.y - 6, '#38e8ff', 8);
+              const rel = (b.x - bumper.x) / (activeBumperW / 2);
+              b.vx = rel * 7.6 + bumper.dir * 1.4;
+              b.vy = -Math.max(9.4, Math.abs(b.vy) * 0.96);
+              spawnBurst(b.x, bumper.y - 6, '#38e8ff', 9);
               audio.playPegHit(shotHits + 2, 'crit');
-              addFloatingText(b.x, bumper.y - 18, '🛡 弹回充能!', '#38e8ff', 14);
+              addFloatingText(b.x, bumper.y - 18, '弹回充能!', '#38e8ff', 14);
             }
 
-            // Peg collisions
+            // Peg Collisions
             const magBonus = hasRelic('magnet') > 0 ? 2.5 : 0;
             for (const p of pegs) {
               if (p.hit) continue;
@@ -1361,33 +1997,34 @@
                 if (dot < 0) {
                   b.vx -= 1.84 * dot * nx;
                   b.vy -= 1.84 * dot * ny;
-                  b.vx += (Math.random() - 0.5) * 0.35;
+                  b.vx += (Math.random() - 0.5) * 0.3;
                 }
                 triggerPegHit(p, b, false);
               }
             }
 
-            // Bottom bucket collection
+            // Bottom Bucket Collection
             if (b.y > AH - 24) {
-              // Shield rescue chance
               if (hasRelic('shield') > 0 && !b.rescued && Math.random() < 0.35) {
-                b.y = LAUNCH_Y + 12;
+                b.y = LAUNCH_Y + 14;
                 b.x = AW / 2 + (Math.random() - 0.5) * 140;
-                b.vy = 4;
+                b.vy = 4.2;
                 b.rescued = true;
-                addFloatingText(b.x, 90, '🛡 护盾救球重生！', '#34e5a0', 16);
+                addFloatingText(b.x, 94, '护盾救球重生！', '#34e5a0', 16);
                 continue;
               }
               const bw = (AW - 44) / BUCKETS.length;
               const bi = Math.max(0, Math.min(BUCKETS.length - 1, Math.floor((b.x - 22) / bw)));
               const bk = BUCKETS[bi];
-              shotMult = +(shotMult * bk.mult).toFixed(2);
+              const effMult = +(bk.mult + hasRelic('bucketup') * 0.25).toFixed(2);
+              shotMult = +(shotMult * effMult).toFixed(2);
               if (bk.freeBall) {
                 ballsLeft++;
-                addFloatingText(b.x, AH - 48, '★ 落入超充槽 +1 弹珠！', '#ffd27d', 18);
+                if (hasRelic('bucketup') > 0) pulseCharge = Math.min(100, pulseCharge + 30);
+                addFloatingText(b.x, AH - 48, '落入超充槽 +1 弹珠！', '#ffe29e', 18);
                 audio.playFanfare();
               } else {
-                addFloatingText(b.x, AH - 48, `槽位 ${bk.label}`, bk.color, 15);
+                addFloatingText(b.x, AH - 48, `槽位 ×${effMult}`, bk.color, 15);
               }
               spawnBurst(b.x, AH - 24, bk.color, 14);
               balls.splice(i, 1);
@@ -1395,13 +2032,12 @@
           }
         }
 
-        // Update ball trails
         for (const b of balls) {
           b.trail.push({ x: b.x, y: b.y });
-          if (b.trail.length > 14) b.trail.shift();
+          if (b.trail.length > 15) b.trail.shift();
         }
 
-        // End of shot resolution
+        // End of Shot Resolution
         if (phase === 'shooting' && balls.length === 0) {
           const gained = Math.round(shotBase * shotMult);
           stageEnergy += gained;
@@ -1409,87 +2045,91 @@
           if (gained > bestShotScore) bestShotScore = gained;
           if (totalRunScore > bestRunScore) {
             bestRunScore = totalRunScore;
-            localStorage.setItem('starring_pinball_best', String(bestRunScore));
+            localStorage.setItem('starring_pinball_best_v2', String(bestRunScore));
           }
 
-          // Clear permanently hit pegs & refresh if too few remain
           const remaining = pegs.filter(p => !p.hit).length;
           if (remaining < 8) {
-            pegs.forEach(p => { p.hit = false; p.hp = p.type === 'crit' ? 2 : 1; p.glow = 0.7; });
-            addFloatingText(AW / 2, AH / 2, '✦ 钉阵能量重铸！', '#34e5a0', 22);
+            pegs.forEach(p => { p.hit = false; p.hp = p.maxHp; p.glow = 0.75; });
+            addFloatingText(AW / 2, AH / 2, '钉阵能量重铸！', '#34e5a0', 22);
           }
 
           updateHUD();
 
           if (stageEnergy >= stageGoal) {
             audio.playFanfare();
-            if (stageIdx === STAGES.length - 1) {
-              showResult(true);
-            } else {
-              openDraft();
-            }
+            if (stageIdx === STAGES.length - 1) showResult(true);
+            else openDraft();
           } else if (ballsLeft <= 0) {
             showResult(false);
           } else {
             phase = 'aim';
-            document.getElementById('arena-hint').textContent = `上球充能 +${gained.toLocaleString()}！拖动瞄准下一发`;
           }
         }
       }
 
-      // ===== Draft & Result Modals =====
-      function openDraft() {
-        phase = 'draft';
-        const overlay = document.getElementById('overlay-draft');
-        document.getElementById('draft-title').textContent = `⚡ 第 ${stageIdx + 1} 关充能达成！`;
-        document.getElementById('draft-sub').textContent = `已累计 ${totalRunScore.toLocaleString()} 能量 · 选择 1 张肉鸽强化词条进入下一站：`;
-
-        const choices = [...RELIC_POOL].sort(() => Math.random() - 0.5).slice(0, 3);
+      // ===== Draft, Pause & Result Modals =====
+      function renderDraftChoices() {
+        // Weighted rarity sampling
+        const pool = [...RELIC_POOL].sort(() => Math.random() - 0.5);
+        const choices = pool.slice(0, 3);
         const grid = document.getElementById('draft-grid');
         grid.innerHTML = '';
         choices.forEach(r => {
           const el = document.createElement('div');
-          el.className = 'draft-card';
+          el.className = `draft-card ${r.rarity}`;
           const owned = hasRelic(r.id);
           el.innerHTML = `
-            <span class="d-badge">${r.tag}${owned ? ` · 已拥 ×${owned}` : ''}</span>
-            <div class="d-icon">${r.icon}</div>
+            <div class="d-top">
+              <span class="d-badge">${r.tag}${owned ? ` · ×${owned}` : ''}</span>
+            </div>
+            <div class="d-icon-box">${RELIC_SVGS[r.icon]}</div>
             <div class="d-name">${r.name}</div>
             <div class="d-desc">${r.desc}</div>
           `;
           el.addEventListener('click', () => {
             activeRelics[r.id] = (activeRelics[r.id] || 0) + 1;
             audio.playShoot();
-            overlay.classList.add('hidden');
+            document.getElementById('overlay-draft').classList.add('hidden');
             stageIdx++;
             buildStageBoard(stageIdx);
             renderRelicList();
           });
           grid.appendChild(el);
         });
-        overlay.classList.remove('hidden');
+      }
+
+      function openDraft() {
+        phase = 'draft';
+        rerollsLeft = 1;
+        document.getElementById('btn-reroll').disabled = false;
+        document.getElementById('reroll-txt').textContent = '免费刷新词条（剩 1 次）';
+        document.getElementById('draft-title').textContent = `第 ${stageIdx + 1} 关充能达成！`;
+        document.getElementById('draft-sub').textContent = `已累计 ${totalRunScore.toLocaleString()} 能量 · 挑选 1 张星环肉鸽词条进入下一站`;
+        renderDraftChoices();
+        document.getElementById('overlay-draft').classList.remove('hidden');
       }
 
       function showResult(victory) {
         phase = 'result';
-        document.getElementById('res-title').textContent = victory ? '🏆 星环充能大满贯！' : '🔋 本次充能结束';
+        document.getElementById('res-title').textContent = victory ? '星环充能大满贯！' : '本次充能结束';
         document.getElementById('res-desc').textContent = victory
-          ? '太强了！你已通关全部 5 座星环超充站，可以继续挑战无尽模式！'
-          : `止步于第 ${stageIdx + 1} 关（达成 ${Math.round((stageEnergy / stageGoal) * 100)}%），换套词条流派再来一局吧！`;
+          ? `已突破全部 ${STAGES.length} 座 5C 超充矩阵，可继续挑战无尽星域冲榜！`
+          : `止步于第 ${stageIdx + 1} 关（达成 ${Math.round((stageEnergy / stageGoal) * 100)}%），换套词条流派再来一局吧。`;
         document.getElementById('res-total').textContent = totalRunScore.toLocaleString();
         document.getElementById('res-best-shot').textContent = bestShotScore.toLocaleString();
-        document.getElementById('res-relics').textContent = Object.values(activeRelics).reduce((a, b) => a + b, 0);
-        document.getElementById('btn-res-endless').style.display = victory ? 'inline-block' : 'none';
+        document.getElementById('res-relics').textContent = totalRelicCount();
+        document.getElementById('btn-res-endless').style.display = victory ? 'inline-flex' : 'none';
         document.getElementById('overlay-result').classList.remove('hidden');
       }
 
       function renderRelicList() {
         const list = document.getElementById('relic-list');
         const entries = Object.entries(activeRelics);
-        const total = entries.reduce((a, [, c]) => a + c, 0);
+        const total = totalRelicCount();
         document.getElementById('relic-count').textContent = `${total} 个已激活`;
         if (entries.length === 0) {
-          list.innerHTML = '<div class="empty-relics">通过第 1 关后，可从 3 张随机肉鸽词条中挑选 1 张构筑专属弹珠流派！</div>';
+          list.innerHTML = '<div class="empty-relics">每突破一座超充站，即可从 3 张分级词条中挑选 1 张（含免费刷新），自由构筑专属弹珠流派。</div>';
           return;
         }
         list.innerHTML = '';
@@ -1497,11 +2137,11 @@
           const r = RELIC_POOL.find(x => x.id === id);
           if (!r) continue;
           const div = document.createElement('div');
-          div.className = 'relic-chip';
+          div.className = `relic-chip ${r.rarity}`;
           div.innerHTML = `
-            <div class="r-ico">${r.icon}</div>
+            <div class="r-ico">${RELIC_SVGS[r.icon]}</div>
             <div>
-              <div class="r-name">${r.name} ${count > 1 ? `<span style="color:#ffb84d">×${count}</span>` : ''}</div>
+              <div class="r-name">${r.name} ${count > 1 ? `<span style="color:#ffd27d">×${count}</span>` : ''}</div>
               <div class="r-desc">${r.desc}</div>
             </div>
           `;
@@ -1510,7 +2150,8 @@
       }
 
       function updateHUD() {
-        const liveGain = phase === 'shooting' ? Math.round(shotBase * shotMult) : 0;
+        const exactShotTotal = Math.round(shotBase * shotMult);
+        const liveGain = phase === 'shooting' ? exactShotTotal : 0;
         const shownEnergy = stageEnergy + liveGain;
         const pct = Math.min(100, Math.round((shownEnergy / Math.max(1, stageGoal)) * 100));
 
@@ -1520,8 +2161,8 @@
         document.getElementById('goal-bar').style.width = pct + '%';
 
         document.getElementById('shot-base').textContent = shotBase.toLocaleString();
-        document.getElementById('shot-mult').textContent = '×' + shotMult.toFixed(1);
-        document.getElementById('shot-total').textContent = Math.round(shotBase * shotMult).toLocaleString();
+        document.getElementById('shot-mult').textContent = '×' + shotMult.toFixed(2);
+        document.getElementById('shot-total').textContent = exactShotTotal.toLocaleString();
         document.getElementById('total-run-score').textContent = (totalRunScore + liveGain).toLocaleString();
         document.getElementById('best-score').textContent = bestRunScore.toLocaleString();
 
@@ -1537,7 +2178,131 @@
 
         const fireBtn = document.getElementById('btn-fire');
         fireBtn.disabled = phase !== 'aim' || ballsLeft <= 0;
-        fireBtn.textContent = phase === 'shooting' ? '⚡ 弹珠充能中...' : `⚡ 发射充能弹珠 (${ballsLeft})`;
+        document.getElementById('fire-txt').textContent = phase === 'shooting' ? '弹珠充能中...' : `发射充能弹珠 (${ballsLeft})`;
+
+        const pBtn = document.getElementById('btn-pulse');
+        document.getElementById('pulse-fill').style.width = `${Math.floor(pulseCharge)}%`;
+        const pReady = pulseCharge >= 100;
+        pBtn.classList.toggle('ready', pReady);
+        document.getElementById('pulse-txt').textContent = pReady ? '点击释放!' : `${Math.floor(pulseCharge)}%`;
+      }
+
+      // ===== True First-Impact + Reflection Prediction Ray =====
+      function drawPredictiveAim(ctx) {
+        let sx = LAUNCH_X, sy = LAUNCH_Y;
+        let svx = Math.cos(aimAngle) * 10.8;
+        let svy = Math.sin(aimAngle) * 10.8;
+        const ballR = 9 + Math.min(4.5, hasRelic('magnet') * 1.5);
+        const magBonus = hasRelic('magnet') > 0 ? 2.5 : 0;
+        const maxSteps = aimMode === 'long' ? 56 : 26;
+        let hitDone = false;
+        let bounceSteps = 0;
+
+        for (let step = 0; step < maxSteps; step++) {
+          // Sub-step 2x for crisp peg intersection
+          for (let sub = 0; sub < 2; sub++) {
+            svy += 0.13;
+            sx += svx * 0.5;
+            sy += svy * 0.5;
+
+            if (sx - ballR < 22) {
+              sx = 22 + ballR; svx = Math.abs(svx) * 0.87;
+              if (!hitDone) { hitDone = true; drawImpactMarker(ctx, sx, sy, '#38e8ff'); }
+            } else if (sx + ballR > AW - 22) {
+              sx = AW - 22 - ballR; svx = -Math.abs(svx) * 0.87;
+              if (!hitDone) { hitDone = true; drawImpactMarker(ctx, sx, sy, '#38e8ff'); }
+            }
+
+            if (!hitDone) {
+              for (const p of pegs) {
+                if (p.hit) continue;
+                const dx = sx - p.x, dy = sy - p.y;
+                const minD = ballR + p.r + magBonus;
+                const d2 = dx * dx + dy * dy;
+                if (d2 < minD * minD && d2 > 0.01) {
+                  const d = Math.sqrt(d2);
+                  const nx = dx / d, ny = dy / d;
+                  sx = p.x + nx * (minD + 0.5);
+                  sy = p.y + ny * (minD + 0.5);
+                  const dot = svx * nx + svy * ny;
+                  if (dot < 0) {
+                    svx -= 1.84 * dot * nx;
+                    svy -= 1.84 * dot * ny;
+                  }
+                  hitDone = true;
+                  drawImpactMarker(ctx, sx, sy, PEG_COLORS[p.type]);
+                  break;
+                }
+              }
+            }
+          }
+
+          if (hitDone) bounceSteps++;
+          if (hitDone && bounceSteps > (aimMode === 'long' ? 14 : 6)) break;
+          if (sy > AH - 42) break;
+
+          if (step % 2 === 1) {
+            ctx.fillStyle = hitDone ? 'rgba(255, 210, 125, 0.78)' : 'rgba(116, 240, 255, 0.78)';
+            ctx.globalAlpha = Math.max(0.14, 1 - step / (maxSteps + 6));
+            ctx.beginPath();
+            ctx.arc(sx, sy, hitDone ? 2.8 : 3.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawImpactMarker(ctx, x, y, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(x, y, 10, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ===== Bespoke Peg Glyph Renderer =====
+      function drawPegGlyph(ctx, p) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.strokeStyle = '#ffffff';
+        ctx.fillStyle = '#ffffff';
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        if (p.type === 'crit') {
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            ctx.moveTo(0, 0);
+            ctx.lineTo(Math.cos(a) * 6.5, Math.sin(a) * 6.5);
+          }
+          ctx.stroke();
+        } else if (p.type === 'split') {
+          ctx.beginPath();
+          ctx.arc(-3.5, 0, 2.7, 0, Math.PI * 2);
+          ctx.arc(3.5, 0, 2.7, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (p.type === 'zap') {
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(1.5, -5.5); ctx.lineTo(-3, 0.5); ctx.lineTo(0.8, 0.5); ctx.lineTo(-1.5, 5.5);
+          ctx.stroke();
+        } else if (p.type === 'refresh') {
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, 4.8, 0.3, Math.PI * 1.75);
+          ctx.stroke();
+        } else if (p.type === 'core') {
+          ctx.fillStyle = '#1c1205';
+          ctx.font = '900 11px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`5C·${p.hp}`, 0, 0.5);
+        }
+        ctx.restore();
       }
 
       // ===== Canvas Renderer =====
@@ -1555,122 +2320,120 @@
         ctx.save();
         ctx.clearRect(0, 0, tw, th);
 
-        // Fit 800x600 coordinate space cleanly inside canvas
         const scale = Math.min(tw / AW, th / AH);
-        const ox = (tw - AW * scale) / 2;
-        const oy = (th - AH * scale) / 2;
+        let ox = (tw - AW * scale) / 2;
+        let oy = (th - AH * scale) / 2;
+        if (shakeFrames > 0) {
+          ox += (Math.random() - 0.5) * 6 * dpr;
+          oy += (Math.random() - 0.5) * 6 * dpr;
+          shakeFrames--;
+        }
         ctx.translate(ox, oy);
         ctx.scale(scale, scale);
 
-        // Subtle Star-Ring backdrop grid
-        ctx.strokeStyle = 'rgba(56, 232, 255, 0.06)';
+        const now = performance.now() * 0.002;
+
+        // Ambient Starfield Dust
+        for (const st of bgStars) {
+          ctx.fillStyle = `rgba(180, 230, 255, ${0.15 + 0.25 * (0.5 + 0.5 * Math.sin(now + st.p))})`;
+          ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // 5C Supercharge Concentric Star-Ring Gauge Backdrop
+        ctx.strokeStyle = 'rgba(56, 232, 255, 0.075)';
         ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(AW / 2, 300, 172, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(AW / 2, 300, 272, 0, Math.PI * 2); ctx.stroke();
+
+        // Outer Energy Chamber Frame
+        ctx.strokeStyle = pulseShieldTimer > 0 ? 'rgba(255, 184, 77, 0.55)' : 'rgba(56, 232, 255, 0.28)';
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.arc(AW / 2, 300, 165, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(AW / 2, 300, 265, 0, Math.PI * 2);
+        ctx.roundRect(22, 18, AW - 44, AH - 36, 16);
         ctx.stroke();
 
-        // Side energy rails
-        ctx.strokeStyle = 'rgba(56, 232, 255, 0.25)';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(22, 16, AW - 44, AH - 36);
+        // Twin Quantum Warp Portals
+        for (const pt of portals) {
+          ctx.save();
+          ctx.translate(pt.x, pt.y);
+          ctx.rotate(now * 1.4);
+          ctx.strokeStyle = pt.color;
+          ctx.shadowColor = pt.color;
+          ctx.shadowBlur = 14;
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, pt.r, 0, Math.PI * 1.45); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.62, Math.PI, Math.PI * 2.4); ctx.stroke();
+          ctx.restore();
+        }
 
-        // Bottom collector buckets
+        // Bottom Collector Buckets
         const bw = (AW - 44) / BUCKETS.length;
         BUCKETS.forEach((bk, i) => {
           const bx = 22 + i * bw;
           const by = AH - 38;
-          ctx.fillStyle = bk.freeBall ? 'rgba(255, 184, 77, 0.24)' : 'rgba(20, 34, 64, 0.72)';
+          const effMult = +(bk.mult + hasRelic('bucketup') * 0.25).toFixed(2);
+          ctx.fillStyle = bk.freeBall ? 'rgba(255, 184, 77, 0.24)' : 'rgba(20, 34, 64, 0.78)';
           ctx.strokeStyle = bk.color;
           ctx.lineWidth = bk.freeBall ? 2.2 : 1.2;
-          ctx.beginPath();
-          ctx.roundRect(bx + 4, by, bw - 8, 28, 8);
-          ctx.fill();
-          ctx.stroke();
+          ctx.beginPath(); ctx.roundRect(bx + 4, by, bw - 8, 28, 8); ctx.fill(); ctx.stroke();
           ctx.fillStyle = bk.freeBall ? '#ffe39c' : '#cfe5ff';
           ctx.font = 'bold 13px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(bk.label, bx + bw / 2, by + 14);
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(bk.freeBall ? '★ +1 球' : `×${effMult}`, bx + bw / 2, by + 14);
         });
 
         // Moving Star-Ring Bumper Shield
+        const activeBumperW = bumper.w + (pulseShieldTimer > 0 ? 90 : 0);
         ctx.save();
-        ctx.shadowColor = '#38e8ff';
-        ctx.shadowBlur = 16;
-        const bg = ctx.createLinearGradient(bumper.x - bumper.w / 2, 0, bumper.x + bumper.w / 2, 0);
-        bg.addColorStop(0, '#38e8ff');
+        ctx.shadowColor = pulseShieldTimer > 0 ? '#ffb84d' : '#38e8ff';
+        ctx.shadowBlur = 18;
+        const bg = ctx.createLinearGradient(bumper.x - activeBumperW / 2, 0, bumper.x + activeBumperW / 2, 0);
+        bg.addColorStop(0, pulseShieldTimer > 0 ? '#ffb84d' : '#38e8ff');
         bg.addColorStop(0.5, '#ffffff');
-        bg.addColorStop(1, '#38e8ff');
+        bg.addColorStop(1, pulseShieldTimer > 0 ? '#ffb84d' : '#38e8ff');
         ctx.fillStyle = bg;
         ctx.beginPath();
-        ctx.roundRect(bumper.x - bumper.w / 2, bumper.y - bumper.h / 2, bumper.w, bumper.h, 7);
+        ctx.roundRect(bumper.x - activeBumperW / 2, bumper.y - bumper.h / 2, activeBumperW, bumper.h, 7);
         ctx.fill();
         ctx.restore();
 
-        // Launcher turret & predictive trajectory arc
+        // Embedded Top Launcher Turret & True Predictive Aiming Arc
         ctx.save();
-        ctx.fillStyle = '#0e1b35';
+        ctx.fillStyle = '#0c1830';
         ctx.strokeStyle = '#38e8ff';
         ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(LAUNCH_X, LAUNCH_Y, 20, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.beginPath(); ctx.arc(LAUNCH_X, LAUNCH_Y, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
         ctx.strokeStyle = '#ffb84d';
         ctx.lineWidth = 6;
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(LAUNCH_X, LAUNCH_Y);
-        ctx.lineTo(LAUNCH_X + Math.cos(aimAngle) * 32, LAUNCH_Y + Math.sin(aimAngle) * 32);
+        ctx.lineTo(LAUNCH_X + Math.cos(aimAngle) * 30, LAUNCH_Y + Math.sin(aimAngle) * 30);
         ctx.stroke();
 
-        if (phase === 'aim') {
-          let sx = LAUNCH_X, sy = LAUNCH_Y;
-          let svx = Math.cos(aimAngle) * 10.6;
-          let svy = Math.sin(aimAngle) * 10.6;
-          ctx.fillStyle = 'rgba(116, 240, 255, 0.72)';
-          for (let step = 0; step < 30; step++) {
-            svy += 0.26;
-            sx += svx;
-            sy += svy;
-            if (sx < 31 || sx > AW - 31) svx *= -0.86;
-            if (step % 2 === 1) {
-              ctx.globalAlpha = Math.max(0.1, 1 - step / 32);
-              ctx.beginPath();
-              ctx.arc(sx, sy, 3.2, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
+        if (phase === 'aim') drawPredictiveAim(ctx);
         ctx.restore();
 
         // Shockwaves
         for (let i = shockwaves.length - 1; i >= 0; i--) {
           const sw = shockwaves[i];
           sw.r += (sw.maxR - sw.r) * 0.16;
-          sw.life -= 0.045;
+          sw.life -= 0.042;
           if (sw.life <= 0) { shockwaves.splice(i, 1); continue; }
           ctx.save();
-          ctx.globalAlpha = sw.life * 0.65;
+          ctx.globalAlpha = sw.life * 0.68;
           ctx.strokeStyle = sw.color;
           ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
-          ctx.stroke();
+          ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
           ctx.restore();
         }
 
-        // Pegs
+        // Pegs with Bespoke Inner Glyphs
         for (const p of pegs) {
           if (p.hit) {
             ctx.fillStyle = 'rgba(120, 150, 200, 0.12)';
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2); ctx.fill();
             continue;
           }
           if (p.glow > 0) p.glow = Math.max(0, p.glow - 0.06);
@@ -1679,22 +2442,18 @@
           ctx.shadowColor = col;
           ctx.shadowBlur = 10 + p.glow * 18;
           ctx.fillStyle = col;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r + p.glow * 3, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r + p.glow * 3, 0, Math.PI * 2); ctx.fill();
 
-          // Inner ring highlight
-          ctx.fillStyle = 'rgba(255,255,255,0.68)';
-          ctx.beginPath();
-          ctx.arc(p.x - p.r * 0.28, p.y - p.r * 0.28, p.r * 0.34, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (p.type === 'crit') {
-            ctx.strokeStyle = '#fff3c4';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r + 4, 0, Math.PI * 2);
-            ctx.stroke();
+          if (p.type === 'normal') {
+            ctx.fillStyle = 'rgba(255,255,255,0.72)';
+            ctx.beginPath(); ctx.arc(p.x - p.r * 0.28, p.y - p.r * 0.28, p.r * 0.34, 0, Math.PI * 2); ctx.fill();
+          } else {
+            if (p.type === 'crit' || p.type === 'core') {
+              ctx.strokeStyle = '#fff3c4';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath(); ctx.arc(p.x, p.y, p.r + 4.5, 0, Math.PI * 2); ctx.stroke();
+            }
+            drawPegGlyph(ctx, p);
           }
           ctx.restore();
         }
@@ -1712,62 +2471,48 @@
           ctx.lineWidth = 3;
           ctx.beginPath();
           ctx.moveTo(l.x1, l.y1);
-          const mx = (l.x1 + l.x2) / 2 + (Math.random() - 0.5) * 26;
-          const my = (l.y1 + l.y2) / 2 + (Math.random() - 0.5) * 26;
-          ctx.lineTo(mx, my);
+          ctx.lineTo((l.x1 + l.x2) / 2 + (Math.random() - 0.5) * 26, (l.y1 + l.y2) / 2 + (Math.random() - 0.5) * 26);
           ctx.lineTo(l.x2, l.y2);
           ctx.stroke();
           ctx.restore();
         }
 
-        // Balls & glowing trails
+        // Balls & Glowing Trails
         for (const b of balls) {
           for (let j = 0; j < b.trail.length; j++) {
             const tp = b.trail[j];
             const ratio = (j + 1) / b.trail.length;
             ctx.fillStyle = b.color;
-            ctx.globalAlpha = ratio * 0.35;
-            ctx.beginPath();
-            ctx.arc(tp.x, tp.y, b.r * ratio * 0.85, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.globalAlpha = ratio * 0.36;
+            ctx.beginPath(); ctx.arc(tp.x, tp.y, b.r * ratio * 0.85, 0, Math.PI * 2); ctx.fill();
           }
           ctx.globalAlpha = 1;
           ctx.save();
           ctx.shadowColor = b.color;
           ctx.shadowBlur = 18;
           const g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r);
-          g.addColorStop(0, '#ffffff');
-          g.addColorStop(0.55, b.color);
-          g.addColorStop(1, '#083b66');
+          g.addColorStop(0, '#ffffff'); g.addColorStop(0.55, b.color); g.addColorStop(1, '#083b66');
           ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
         // Particles
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.08;
-          p.life -= 0.032;
+          p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.life -= 0.032;
           if (p.life <= 0) { particles.splice(i, 1); continue; }
           ctx.save();
           ctx.globalAlpha = p.life;
           ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); ctx.fill();
           ctx.restore();
         }
 
-        // Floating numbers
+        // Floating Numbers
         for (let i = floatTexts.length - 1; i >= 0; i--) {
           const ft = floatTexts[i];
-          ft.y += ft.vy;
-          ft.life -= 0.022;
+          ft.y += ft.vy; ft.life -= 0.022;
           if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
           ctx.save();
           ctx.globalAlpha = Math.min(1, ft.life * 1.4);
@@ -1816,32 +2561,144 @@
         }
       });
 
-      // ===== UI & Settings Wiring =====
-      function startNewRun() {
+      // ===== UI, Pause, Intro & Settings Wiring =====
+      function startNewRun(mode = runMode) {
+        runMode = mode;
         stageIdx = 0;
         totalRunScore = 0;
         bestShotScore = 0;
         activeRelics = {};
+        pulseCharge = mode === 'turbo' ? 100 : 50;
+
+        if (mode === 'turbo') {
+          const highRelics = RELIC_POOL.filter(r => r.rarity !== 'common');
+          const pick = highRelics[Math.floor(Math.random() * highRelics.length)];
+          activeRelics[pick.id] = 1;
+        }
+
         document.getElementById('overlay-home').classList.add('hidden');
         document.getElementById('overlay-draft').classList.add('hidden');
+        document.getElementById('overlay-pause').classList.add('hidden');
         document.getElementById('overlay-result').classList.add('hidden');
+        document.getElementById('overlay-intro').classList.add('hidden');
         renderRelicList();
         buildStageBoard(0);
+        syncPauseBtn();
       }
 
-      document.getElementById('btn-start').addEventListener('click', () => { audio.init(); startNewRun(); });
-      document.getElementById('btn-restart').addEventListener('click', startNewRun);
-      document.getElementById('btn-res-retry').addEventListener('click', startNewRun);
+      document.querySelectorAll('#home-modes .mode-card').forEach(c => {
+        c.addEventListener('click', () => {
+          runMode = c.dataset.mode;
+          document.querySelectorAll('#home-modes .mode-card').forEach(x => x.classList.toggle('selected', x === c));
+        });
+      });
+
+      document.getElementById('btn-start').addEventListener('click', () => { audio.init(); startNewRun(runMode); });
+      document.getElementById('btn-restart').addEventListener('click', () => startNewRun(runMode));
+      document.getElementById('btn-res-retry').addEventListener('click', () => startNewRun(runMode));
+      document.getElementById('btn-res-home').addEventListener('click', () => {
+        document.getElementById('overlay-result').classList.add('hidden');
+        document.getElementById('overlay-home').classList.remove('hidden');
+        phase = 'home';
+      });
       document.getElementById('btn-res-endless').addEventListener('click', () => {
         document.getElementById('overlay-result').classList.add('hidden');
         openDraft();
       });
-      document.getElementById('btn-fire').addEventListener('click', fireShot);
 
-      document.getElementById('btn-sound').addEventListener('click', e => {
-        audio.enabled = !audio.enabled;
-        e.currentTarget.textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
-        syncSettingsUI();
+      document.getElementById('btn-fire').addEventListener('click', fireShot);
+      document.getElementById('btn-pulse').addEventListener('click', trigger5CPulse);
+
+      document.getElementById('btn-reroll').addEventListener('click', () => {
+        if (rerollsLeft <= 0) return;
+        rerollsLeft--;
+        audio.playShoot();
+        renderDraftChoices();
+        document.getElementById('btn-reroll').disabled = true;
+        document.getElementById('reroll-txt').textContent = '已使用本关刷新';
+      });
+
+      // Global Pause
+      function syncPauseBtn() {
+        const ic = document.getElementById('ic-pause');
+        const txt = document.getElementById('txt-pause');
+        if (phase === 'paused') {
+          ic.innerHTML = '<polygon points="6 4 20 12 6 20 6 4"/>';
+          txt.textContent = '继续';
+        } else {
+          ic.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.2"/><rect x="14" y="4" width="4" height="16" rx="1.2"/>';
+          txt.textContent = '暂停';
+        }
+      }
+
+      function openPause() {
+        if (phase !== 'aim' && phase !== 'shooting') return;
+        phaseBeforePause = phase;
+        phase = 'paused';
+        syncPauseBtn();
+        document.getElementById('pause-desc').textContent = `${document.getElementById('hud-stage').textContent} · ${document.getElementById('hud-map-name').textContent}`;
+        document.getElementById('pause-pct').textContent = document.getElementById('goal-pct').textContent;
+        document.getElementById('pause-total').textContent = document.getElementById('total-run-score').textContent;
+        document.getElementById('pause-balls').textContent = `${ballsLeft} 颗`;
+        document.getElementById('overlay-pause').classList.remove('hidden');
+      }
+
+      function closePause() {
+        document.getElementById('overlay-pause').classList.add('hidden');
+        phase = phaseBeforePause;
+        syncPauseBtn();
+      }
+
+      document.getElementById('btn-pause').addEventListener('click', () => {
+        if (phase === 'paused') closePause();
+        else openPause();
+      });
+      document.getElementById('btn-resume').addEventListener('click', closePause);
+      document.getElementById('btn-pause-restart').addEventListener('click', () => startNewRun(runMode));
+      document.getElementById('btn-pause-home').addEventListener('click', () => {
+        document.getElementById('overlay-pause').classList.add('hidden');
+        document.getElementById('overlay-home').classList.remove('hidden');
+        phase = 'home';
+        syncPauseBtn();
+      });
+
+      // Work Intro Modal
+      let introReturnTo = 'home';
+      function openIntro(from) {
+        introReturnTo = from;
+        if (phase === 'aim' || phase === 'shooting') { phaseBeforePause = phase; phase = 'paused'; syncPauseBtn(); }
+        document.getElementById('overlay-settings').classList.add('hidden');
+        document.getElementById('overlay-intro').classList.remove('hidden');
+      }
+      function closeIntro() {
+        document.getElementById('overlay-intro').classList.add('hidden');
+        if (introReturnTo === 'settings') document.getElementById('overlay-settings').classList.remove('hidden');
+        else if (phase === 'paused') { phase = phaseBeforePause; syncPauseBtn(); }
+      }
+      document.getElementById('btn-home-intro').addEventListener('click', () => openIntro('home'));
+      document.getElementById('btn-intro-hud').addEventListener('click', () => openIntro('game'));
+      document.getElementById('btn-settings-intro').addEventListener('click', () => openIntro('settings'));
+      document.getElementById('btn-intro-close').addEventListener('click', closeIntro);
+      document.getElementById('btn-intro-play').addEventListener('click', () => {
+        document.getElementById('overlay-intro').classList.add('hidden');
+        if (phase === 'paused') { phase = phaseBeforePause; syncPauseBtn(); }
+        else startNewRun(runMode);
+      });
+
+      // Audio & Fullscreen
+      function syncSoundBtn() {
+        const ic = document.getElementById('ic-sound');
+        const txt = document.getElementById('txt-sound');
+        if (audio.enabled) {
+          ic.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>';
+          txt.textContent = '音效';
+        } else {
+          ic.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+          txt.textContent = '静音';
+        }
+      }
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        audio.enabled = !audio.enabled; syncSoundBtn(); syncSettingsUI();
       });
 
       document.getElementById('btn-fullscreen').addEventListener('click', () => {
@@ -1849,13 +2706,23 @@
         else document.exitFullscreen?.().catch(() => {});
       });
 
-      document.getElementById('btn-settings').addEventListener('click', () => {
+      // Settings
+      let settingsFromGame = false;
+      function openSettings() {
+        settingsFromGame = (phase === 'aim' || phase === 'shooting');
+        if (settingsFromGame) { phaseBeforePause = phase; phase = 'paused'; syncPauseBtn(); }
         document.getElementById('overlay-settings').classList.remove('hidden');
         syncSettingsUI();
-      });
-      document.getElementById('btn-close-settings').addEventListener('click', () => {
+      }
+      function closeSettings() {
         document.getElementById('overlay-settings').classList.add('hidden');
-      });
+        if (settingsFromGame && document.getElementById('overlay-pause').classList.contains('hidden')) {
+          phase = phaseBeforePause; syncPauseBtn();
+        }
+      }
+      document.getElementById('btn-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-home-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
 
       function applyLayoutClasses() {
         appEl.classList.remove('force-16-9', 'force-32-9');
@@ -1863,7 +2730,9 @@
         if (aspectPref === '32:9') appEl.classList.add('force-32-9');
         requestAnimationFrame(() => {
           const r = appEl.getBoundingClientRect();
-          appEl.classList.toggle('compact-height', r.height < 560 || (r.width / Math.max(1, r.height) > 2.2));
+          const aspect = r.width / Math.max(1, r.height);
+          appEl.classList.toggle('compact-height', r.height < 560 || aspect > 2.2);
+          appEl.classList.toggle('pano-wide', aspect > 2.15 && r.width >= 1200);
         });
       }
 
@@ -1871,6 +2740,7 @@
         document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.aspect === aspectPref));
         document.querySelectorAll('#seg-pace .seg-btn').forEach(b => b.classList.toggle('active', Number(b.dataset.pace) === paceMult));
         document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.audio === 'on') === audio.enabled));
+        document.querySelectorAll('#seg-aim .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.aim === aimMode));
       }
 
       document.querySelectorAll('#seg-aspect .seg-btn').forEach(b => b.addEventListener('click', () => {
@@ -1880,16 +2750,14 @@
         paceMult = Number(b.dataset.pace); syncSettingsUI();
       }));
       document.querySelectorAll('#seg-audio .seg-btn').forEach(b => b.addEventListener('click', () => {
-        audio.enabled = b.dataset.audio === 'on';
-        document.getElementById('btn-sound').textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
-        syncSettingsUI();
+        audio.enabled = b.dataset.audio === 'on'; syncSoundBtn(); syncSettingsUI();
+      }));
+      document.querySelectorAll('#seg-aim .seg-btn').forEach(b => b.addEventListener('click', () => {
+        aimMode = b.dataset.aim; syncSettingsUI();
       }));
 
-      window.addEventListener('keydown', e => {
-        if (phase !== 'aim') return;
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') aimAngle = Math.min(Math.PI - 0.18, aimAngle + 0.06);
-        else if (e.code === 'ArrowRight' || e.code === 'KeyD') aimAngle = Math.max(0.18, aimAngle - 0.06);
-        else if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); fireShot(); }
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && (phase === 'aim' || phase === 'shooting')) openPause();
       });
 
       // ===== Main Loop =====
@@ -1899,10 +2767,12 @@
           stepPhysics();
           if (++uiFrame % 3 === 0) updateHUD();
         } else if (phase === 'aim') {
+          const activeBumperW = bumper.w + (pulseShieldTimer > 0 ? 90 : 0);
           bumper.x += bumper.dir * bumper.speed * 0.65;
-          const minBx = 75 + bumper.w / 2, maxBx = AW - 75 - bumper.w / 2;
+          const minBx = 64 + activeBumperW / 2, maxBx = AW - 64 - activeBumperW / 2;
           if (bumper.x < minBx) { bumper.x = minBx; bumper.dir = 1; }
           if (bumper.x > maxBx) { bumper.x = maxBx; bumper.dir = -1; }
+          updateDynamicPegs(0.65);
         }
         renderArena();
         requestAnimationFrame(loop);
